@@ -147,7 +147,9 @@ numero per scelta dell'utente.
   stesso modo. In alto il nome, che cos'è e il pulsante `Homepage` (fino al 2026-11-24 `Sito`, in un
   corpo più piccolo per sua richiesta), che è il collegamento principale al mini-sito; sotto una linea, una voce per ogni versione dell'app, col segno della piattaforma come
   nel titolo dei DF (la mela e il portatile per macOS, la testa di Android più grande) e il link
-  `Feedback` al DF di quella versione. Le app sono due: **AIV**, solo Android, e **Aomidori**, una
+  `Feedback` al DF di quella versione. Le app sono tre: **Difform**, per macOS, la prima (dal
+  2026-11-29, sua richiesta; la riga della versione e del DF entra quando il DF è online), **AIV**,
+  solo Android, e **Aomidori**, una
   sola app e un solo sito per le due versioni (macOS dal Mac App Store, Android da GitHub), coi due DF
   separati; nella riga di Aomidori c'è anche il `Registro di Flex`, a destra e fuori dalle versioni
   (su un telefono va a capo sotto di esse). Il titolo della scheda di AIV è la sola sigla `AIV`,
