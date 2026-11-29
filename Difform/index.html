@@ -8,7 +8,18 @@
 <link rel="icon" href="images/icon.png">
 <meta property="og:title" content="Difform">
 <meta property="og:description" content="Compare text files and folders on your Mac. Fast, native, free.">
-<meta property="og:image" content="https://roccobot.github.io/Difform/images/01-side-by-side-light.jpg">
+<!-- The link preview (Telegram, WhatsApp, X): images/preview.jpg, 1200 x 630, the large picture
+     that services show under the link. It is composed of the site's own icon and light screenshot,
+     as they are, on the page's light background, with no text: the services write the title and
+     the description beside it. Whoever changes the icon or the screenshot composes it again. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://roccobot.github.io/Difform/">
+<meta property="og:image" content="https://roccobot.github.io/Difform/images/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Difform's icon beside two text files compared side by side in the app.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   /* Difform's own colours: the icon's teal and the app's accent. Each colour is written once with
      its two values, light and dark: light-dark() picks one by the colour scheme in use, the
@@ -59,9 +70,20 @@
   section { padding: 56px 0 8px; }
   h2 { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 22px; text-align: center; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  /* The features: four columns on a desktop, two below 960px, one on a phone. The last two cards
+     take two columns each, so on a desktop they fill the row under the four, shorter and wider. */
+  .grid.features { grid-template-columns: repeat(4, 1fr); }
+  .grid.features .wide { grid-column: span 2; }
+  @media (max-width: 960px) { .grid.features { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid.features { grid-template-columns: 1fr; } .grid.features .wide { grid-column: auto; } }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
   .card h3 { margin: 0 0 6px; font-size: 17px; }
   .card p { margin: 0; color: var(--soft); font-size: 15px; }
+  /* No line ends with a word of one or two letters, and no word stays alone on the last line
+     (the house rule): the short words are tied to the next one, the rest is the browser's. */
+  .card p, .lead, footer, figcaption { text-wrap: pretty; }
+  /* A phrase that must not break, even at its hyphen. */
+  .keep { white-space: nowrap; }
   kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bar);
         border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -117,43 +139,43 @@
   </div>
 
   <section>
-    <h2><span class="en">Made for reading differences</span><span class="it">Fatta per leggere le differenze</span></h2>
-    <div class="grid">
+    <h2><span class="en">Made for reading differences</span><span class="it">Fatta per leggere le&nbsp;differenze</span></h2>
+    <div class="grid features">
       <div class="card">
-        <h3><span class="en">Every change, at a glance</span><span class="it">Ogni modifica, a colpo d'occhio</span></h3>
-        <p><span class="en">Side by side or unified, with the changed words highlighted and a minimap of the whole file.</span>
-           <span class="it">Affiancata o unificata, con le parole cambiate evidenziate e la minimappa dell'intero file.</span></p>
+        <h3><span class="en">Every change, at&nbsp;a&nbsp;glance</span><span class="it">Ogni modifica<br>a&nbsp;colpo d'occhio.</span></h3>
+        <p><span class="en">Side by&nbsp;side or&nbsp;unified, with the changed words highlighted and a&nbsp;minimap of&nbsp;the whole file.</span>
+           <span class="it">Affiancata o&nbsp;unificata, con le&nbsp;parole cambiate evidenziate e&nbsp;la&nbsp;mappa dell'intero file.</span></p>
       </div>
       <div class="card">
-        <h3><span class="en">From the keyboard</span><span class="it">Dalla tastiera</span></h3>
-        <p><span class="en"><kbd>↓</kbd> <kbd>↑</kbd> move between differences, <kbd>⌘←</kbd> <kbd>⌘→</kbd> copy one side into the other, <kbd>⌘\</kbd> swaps A and B.</span>
-           <span class="it"><kbd>↓</kbd> <kbd>↑</kbd> passano da una differenza all'altra, <kbd>⌘←</kbd> <kbd>⌘→</kbd> copiano un lato nell'altro, <kbd>⌘\</kbd> scambia A e B.</span></p>
+        <h3><span class="en">From the keyboard</span><span class="it">Tasti fisici:<br>un&nbsp;amore a&nbsp;prima vista.</span></h3>
+        <p><span class="en"><b>↓</b> <b>↑</b> move between differences, <b>⌘←</b> <b>⌘→</b> copy one side into the other, <b>⌘\</b>&nbsp;swaps&nbsp;A&nbsp;and&nbsp;B.</span>
+           <span class="it"><b>↓</b> <b>↑</b> passano da&nbsp;una differenza all'altra, <b>⌘←</b> <b>⌘→</b> copiano un&nbsp;lato nell'altro, <b>⌘\</b>&nbsp;scambia&nbsp;A&nbsp;e&nbsp;B.</span></p>
       </div>
       <div class="card">
-        <h3><span class="en">Edit safely</span><span class="it">Modifiche al sicuro</span></h3>
-        <p><span class="en">Files open read-only. Edit one difference, or both files whole, and save only when you choose.</span>
-           <span class="it">I file si aprono in sola lettura. Modifichi una differenza, o i due file per intero, e salvi solo quando vuoi.</span></p>
+        <h3><span class="en">Edit safely</span><span class="it">Modifiche sempre<br>al&nbsp;sicuro</span></h3>
+        <p><span class="en">Files open read-only. Edit one difference, or&nbsp;both files whole, and save only when you choose.</span>
+           <span class="it">I&nbsp;file si&nbsp;aprono in&nbsp;sola lettura. Modifichi una differenza, o&nbsp;i&nbsp;due file per intero, e&nbsp;salvi solo quando vuoi.</span></p>
       </div>
       <div class="card">
-        <h3><span class="en">Huge folders, no wait</span><span class="it">Cartelle enormi, senza attese</span></h3>
-        <p><span class="en">50,000 files a side compared in about two seconds, on every core, with a few dozen megabytes of memory.</span>
-           <span class="it">50.000 file per lato confrontati in circa due secondi, su tutti i core, con poche decine di megabyte di memoria.</span></p>
+        <h3><span class="en">Huge folders, no&nbsp;wait</span><span class="it">Cartelle enormi?<br>Detto fatto.</span></h3>
+        <p><span class="en">50,000 files a&nbsp;side compared in&nbsp;about two seconds, on&nbsp;every core, with a&nbsp;few dozen megabytes of&nbsp;memory.</span>
+           <span class="it">50.000 file per lato confrontati in&nbsp;circa due secondi, su&nbsp;tutti i&nbsp;core, con poche decine di&nbsp;megabyte di&nbsp;memoria.</span></p>
       </div>
-      <div class="card">
-        <h3><span class="en">Line by line, or by blocks</span><span class="it">Riga per riga, o a blocchi</span></h3>
-        <p><span class="en">Count every changed line as its own difference, ignore whitespace, wrap long lines, show invisible characters.</span>
-           <span class="it">Ogni riga cambiata come differenza a sé, spazi ignorati, righe lunghe a capo, caratteri invisibili.</span></p>
+      <div class="card wide">
+        <h3><span class="en">Line by&nbsp;line, or&nbsp;by&nbsp;blocks</span><span class="it">Riga per riga, o&nbsp;a&nbsp;blocchi</span></h3>
+        <p><span class="en">Count every changed line as&nbsp;its own difference, ignore whitespace, wrap long lines, show invisible&nbsp;characters.</span>
+           <span class="it">Ogni riga cambiata come differenza a&nbsp;sé, spazi ignorati, righe lunghe a&nbsp;capo, caratteri invisibili.</span></p>
       </div>
-      <div class="card">
-        <h3><span class="en">Made for macOS</span><span class="it">Fatta per macOS</span></h3>
+      <div class="card wide">
+        <h3><span class="en">Made for macOS and Apple silicon</span><span class="it">Fatta per macOS e&nbsp;Apple Silicon</span></h3>
         <p><span class="en">Native Swift, Liquid Glass, light and dark themes, English and Italian.</span>
-           <span class="it">Swift nativo, Liquid Glass, tema chiaro e scuro, inglese e italiano.</span></p>
+           <span class="it">Swift nativo, Liquid Glass, tema chiaro e&nbsp;scuro, inglese e&nbsp;italiano.</span></p>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span class="en">Light or dark, blocks or lines</span><span class="it">Chiaro o scuro, blocchi o righe</span></h2>
+    <h2><span class="en">Light or&nbsp;dark, blocks or&nbsp;lines</span><span class="it">Chiaro o&nbsp;scuro, blocchi o&nbsp;righe</span></h2>
     <div class="pair">
       <img src="images/03-line-by-line-light.jpg" alt="Line-by-line comparison, light theme">
       <img src="images/04-unified-dark.jpg" alt="Unified view, dark theme">
@@ -161,14 +183,14 @@
   </section>
 
   <section>
-    <h2><span class="en">Save a comparison</span><span class="it">Salva un confronto</span></h2>
+    <h2><span class="en">Save a&nbsp;comparison</span><span class="it">Salva un&nbsp;confronto</span></h2>
     <div class="files">
       <figure><img src="images/doc-dre.png" alt=".dre file icon">
-        <figcaption><span class="en"><b>.dre</b>: references to the two files, found again after a move or rename.</span>
-          <span class="it"><b>.dre</b>: i riferimenti ai due file, ritrovati anche dopo uno spostamento o un cambio di nome.</span></figcaption></figure>
+        <figcaption><span class="en"><b>.dre</b>: references to&nbsp;the two files, found again after a&nbsp;move or&nbsp;rename.</span>
+          <span class="it"><b>.dre</b>: i&nbsp;riferimenti ai&nbsp;due file, ritrovati anche dopo uno spostamento o&nbsp;un&nbsp;cambio di&nbsp;nome.</span></figcaption></figure>
       <figure><img src="images/doc-difform.png" alt=".difform file icon">
-        <figcaption><span class="en"><b>.difform</b>: a package with copies of both and a history of every change.</span>
-          <span class="it"><b>.difform</b>: un pacchetto con le copie di entrambi e la cronologia di ogni modifica.</span></figcaption></figure>
+        <figcaption><span class="en"><b>.difform</b>: a&nbsp;package with copies of&nbsp;both and a&nbsp;history of&nbsp;every change.</span>
+          <span class="it"><b>.difform</b>: un&nbsp;pacchetto con le&nbsp;copie di&nbsp;entrambi e&nbsp;la&nbsp;cronologia di&nbsp;ogni modifica.</span></figcaption></figure>
     </div>
   </section>
 
@@ -176,25 +198,25 @@
     <h2><span class="en">For developers</span><span class="it">Per chi sviluppa</span></h2>
     <div class="grid">
       <div class="card">
-        <h3><span class="en">Terminal and Git</span><span class="it">Terminale e Git</span></h3>
-        <p><span class="en"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, and one command to make it your <kbd>git difftool</kbd>.</span>
-           <span class="it"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, e un comando per usarla come <kbd>git difftool</kbd>.</span></p>
+        <h3><span class="en">Terminal and Git</span><span class="it">Terminale e&nbsp;Git</span></h3>
+        <p><span class="en"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, and one command to&nbsp;make it&nbsp;your <kbd>git difftool</kbd>.</span>
+           <span class="it"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, e&nbsp;un&nbsp;comando per usarla come <kbd>git difftool</kbd>.</span></p>
       </div>
       <div class="card">
-        <h3><span class="en">AI agents</span><span class="it">Agenti AI</span></h3>
-        <p><span class="en">An MCP connector lets an agent such as Claude Code open comparisons, read differences and work in the window while you watch.</span>
-           <span class="it">Un connettore MCP permette a un agente come Claude Code di aprire confronti, leggere le differenze e lavorare nella finestra mentre guardi.</span></p>
+        <h3><span class="en">AI&nbsp;agents</span><span class="it">Agenti AI</span></h3>
+        <p><span class="en">An&nbsp;MCP connector lets an&nbsp;agent such as&nbsp;Claude Code open comparisons, read differences and work in&nbsp;the window while you watch.</span>
+           <span class="it">Un&nbsp;connettore MCP permette a&nbsp;un&nbsp;agente come Claude Code di&nbsp;aprire confronti, leggere le&nbsp;differenze e&nbsp;lavorare nella finestra mentre guardi.</span></p>
       </div>
     </div>
     <p class="req" style="text-align:center">
-      <span class="en">The full version: everything in the Mac App Store edition, plus the command line tool, Git and the agent connector.</span>
-      <span class="it">La versione completa: tutto quello dell'edizione Mac App Store, più il comando per il Terminale, Git e il connettore per gli agenti.</span>
+      <span class="en">The full version: everything in&nbsp;the Mac App Store edition, plus the command line tool, Git and the agent connector.</span>
+      <span class="it">La&nbsp;versione completa: tutto quello dell'edizione Mac App Store, più il&nbsp;comando per il&nbsp;Terminale, Git e&nbsp;il&nbsp;connettore per gli agenti.</span>
     </p>
   </section>
 
   <footer>
-    <span class="en">Difform is free for personal and non-commercial use. <a href="https://github.com/Roccobot/Difform">Source code on GitHub</a>.</span>
-    <span class="it">Difform è gratuita per l'uso personale e non commerciale. <a href="https://github.com/Roccobot/Difform">Codice sorgente su GitHub</a>.</span>
+    <span class="en">Difform is&nbsp;free for personal and <span class="keep">non-commercial use.</span> <a href="https://github.com/Roccobot/Difform">Source code on&nbsp;GitHub</a>.</span>
+    <span class="it">Difform è&nbsp;gratuita per uso personale e&nbsp;non commerciale. <a href="https://github.com/Roccobot/Difform">Codice sorgente su&nbsp;GitHub</a>.</span>
   </footer>
 </div>
 <script>
