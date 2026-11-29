@@ -87,7 +87,7 @@ def _clone(nome):
 AIV = _clone("AIV")
 PROGETTI = {nome: _clone(nome) for nome in (
     "earthsea", "arda", "ratiolab", "CleanSVG", "ABP", "userscripts", "RoccobotOS",
-    "cheparolae", "Aomidori", "rocco.bot", "Haul", "CraftLook", "Roccobot", "monochromenewtab")}
+    "cheparolae", "Aomidori", "rocco.bot", "Haul", "CraftLook", "Roccobot", "monochromenewtab", "Difform")}
 
 RULEFILES = [
     SITO / "CLAUDE.md",
