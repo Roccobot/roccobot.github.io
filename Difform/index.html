@@ -10,20 +10,25 @@
 <meta property="og:description" content="Compare text files and folders on your Mac. Fast, native, free.">
 <meta property="og:image" content="https://roccobot.github.io/Difform/images/01-side-by-side-light.jpg">
 <style>
-  /* Difform's own colours: the icon's teal and the app's accent. */
+  /* Difform's own colours: the icon's teal and the app's accent. Each colour is written once with
+     its two values, light and dark: light-dark() picks one by the colour scheme in use, the
+     system's or the one the T key sets on the root (as on RoccoHub). */
   :root {
-    --page: #FCFBF8; --surface: #FFFEFC; --bar: #F3F1EE; --line: #DAD9D5;
-    --text: #1A1C1B; --soft: #5B6360; --accent: #43B59E; --accent-text: #0B6B5B;
+    color-scheme: light dark;
+    --page: light-dark(#FCFBF8, #1E1E1E); --surface: light-dark(#FFFEFC, #232323);
+    --bar: light-dark(#F3F1EE, #262626); --line: light-dark(#DAD9D5, #3A3A3A);
+    --text: light-dark(#1A1C1B, #F2F2F2); --soft: light-dark(#5B6360, #A8A8A8);
+    --accent: #43B59E; --accent-text: light-dark(#0B6B5B, #4FD9BE);
     --teal-top: #5CC3CB; --teal-bottom: #00727B;
     --shot-light: block; --shot-dark: none;
   }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  /* The screenshot of the theme in use: a display value, which light-dark() cannot pick. */
   @media (prefers-color-scheme: dark) {
-    :root {
-      --page: #1E1E1E; --surface: #232323; --bar: #262626; --line: #3A3A3A;
-      --text: #F2F2F2; --soft: #A8A8A8; --accent-text: #4FD9BE;
-      --shot-light: none; --shot-dark: block;
-    }
+    :root:not([data-theme="light"]) { --shot-light: none; --shot-dark: block; }
   }
+  :root[data-theme="dark"] { --shot-light: none; --shot-dark: block; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--text);
          font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
@@ -193,18 +198,30 @@
   </footer>
 </div>
 <script>
-  // English by default; Italian for visitors whose browser asks for it, or who choose it.
-  const saved = localStorage.getItem("lang");
-  const lang = saved || ((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en");
+  // The browser's language at every load: Italian when it asks for it, English otherwise. The
+  // buttons and the L key change it for the open page only: nothing is stored, and a reload brings
+  // back the browser's.
   function apply(l) {
     document.body.dataset.lang = l;
     document.documentElement.lang = l;
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
   }
-  apply(lang);
-  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
-    localStorage.setItem("lang", b.dataset.set); apply(b.dataset.set);
-  }));
+  apply((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en");
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => apply(b.dataset.set)));
+
+  // L turns the language over and T the theme, for the open page only, as on RoccoHub: nothing is
+  // stored, and a reload brings back the system's. Not with a modifier, so the browser's own
+  // shortcuts stay, and not while typing.
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.closest("input, textarea, [contenteditable]")) return;
+    const key = e.key.toLowerCase();
+    if (key === "l") apply(document.body.dataset.lang === "it" ? "en" : "it");
+    if (key === "t") {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+    }
+  });
 
   // ⚠️ The Mac App Store page of Difform: its number (id…) is on App Store Connect, in the app's
   // App Information, as "Apple ID". Until it is set the button opens the Mac App Store search.
