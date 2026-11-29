@@ -33,7 +33,7 @@
 | **Haul**, l'app per macOS che dà un'interfaccia nativa a gallery-dl (repo nato il 2026-11-21, pubblico e ancora da costruire, con la mappa di `/wayfinder`) | repo `Roccobot/Haul` | l'`AGENTS.md` e il `Rules.md` di quel repo |
 | **CraftLook** (fino alla 0.2.5 'ArtCraft Quick Look'), l'app per macOS che mostra nel Finder miniature e anteprime dei file della suite ArtCraft (repo pubblico, principale dal 2026-11-22, sessione titolare `CraftWorks`; le versioni escono come release del repo) | repo `Roccobot/CraftLook` (fino al 2026-11-22 `artcraft-quick-look`) | l'`AGENTS.md` e il `Rules.md` di quel repo |
 | **Monochrome New Tab**, l'estensione per Vivaldi e Chrome che rende la scheda nuova un riempimento uniforme col colore della barra (repo nato il 2026-11-25, pubblico, creato da Grok Bot e reso principale da Rocco) | repo `Roccobot/monochromenewtab` | l'`AGENTS.md` e il `Rules.md` di quel repo |
-| **Difform**, l'app per macOS che confronta file di testo e cartelle (repo pubblico, 1.0 pubblicata il 2026-11-29, sessione titolare `Difform | Aomidori`; il clone vive in `~/Developer/Difform`, e `app/` del progetto di Craft Anything è un collegamento a lui; la pagina di download andrà in `Difform/` di questo repo, <https://roccobot.github.io/Difform/>) | repo `Roccobot/Difform` | l'`AGENTS.md` e il `Rules.md` di quel repo |
+| **Difform**, l'app per macOS che confronta file di testo e cartelle (repo pubblico, 1.0 pubblicata il 2026-11-29, sessione titolare `Difform | Aomidori`; il clone vive in `~/Developer/Difform`, e `app/` del progetto di Craft Anything è un collegamento a lui; la pagina di download vive in `Difform/` di questo repo dal 2026-11-29, <https://roccobot.github.io/Difform/>) | repo `Roccobot/Difform` | l'`AGENTS.md` e il `Rules.md` di quel repo |
 | **Il profilo GitHub di Rocco**, il cui `README.md` GitHub mostra su <https://github.com/Roccobot> (repo pubblico, creato e reso principale da Rocco il 2026-11-23, sessione titolare `Tools`) | repo `Roccobot/Roccobot` | l'`AGENTS.md` e il `Rules.md` di quel repo |
 | **Aomidori**, il lettore EPUB e di fumetti per macOS (nato il 2026-10-09 in un repo suo, **privato dal 2026-10-15**; la pagina di download e l'appcast vivono qui, in `Aomidori/`, e le release nel repo pubblico `Roccobot/Aomidori-releases`) | repo `Roccobot/Aomidori` | l'`AGENTS.md` e il `Rules.md` di quel repo |
 
@@ -138,7 +138,7 @@ numero per scelta dell'utente.
   vivono qui (dal 2026-10-04, blocco G del lavoro sui siti gemelli): `robots.txt`, `sitemap.xml` e
   `llms.txt`, l'indice dei progetti per gli agenti, che rimanda al `llms.txt` di ciascun sito.
 - ⚠️ **La mappa elenca i soli progetti pubblici con una pagina** (Arda, Terramare, AIV, CleanSVG,
-  RatioLab, 'Ma che parola è', entrata il 2026-10-16, e Aomidori): RoccobotOS, il sito di riferimento personale, resta fuori finché l'utente non dice
+  RatioLab, 'Ma che parola è', entrata il 2026-10-16, Aomidori e Difform, entrata il 2026-11-29): RoccobotOS, il sito di riferimento personale, resta fuori finché l'utente non dice
   altrimenti. Un progetto nuovo con una pagina entra in `sitemap.xml` e in `llms.txt`.
 - **`hub/` è RoccoHub, la pagina di servizio coi link di uso comune** (nata il 2026-11-02 in
   `feedback/` per i documenti di feedback; titolo `RoccoHub`, seconda sezione e indirizzo `hub/` dal

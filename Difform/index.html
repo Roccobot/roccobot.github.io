@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difform: compare text files and folders on your Mac</title>
+<meta name="description" content="Difform is a fast, native macOS app for comparing text files and folders. Free.">
+<link rel="icon" href="images/icon.png">
+<meta property="og:title" content="Difform">
+<meta property="og:description" content="Compare text files and folders on your Mac. Fast, native, free.">
+<meta property="og:image" content="https://roccobot.github.io/Difform/images/01-side-by-side-light.jpg">
+<style>
+  /* Difform's own colours: the icon's teal and the app's accent. */
+  :root {
+    --page: #FCFBF8; --surface: #FFFEFC; --bar: #F3F1EE; --line: #DAD9D5;
+    --text: #1A1C1B; --soft: #5B6360; --accent: #43B59E; --accent-text: #0B6B5B;
+    --teal-top: #5CC3CB; --teal-bottom: #00727B;
+    --shot-light: block; --shot-dark: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #1E1E1E; --surface: #232323; --bar: #262626; --line: #3A3A3A;
+      --text: #F2F2F2; --soft: #A8A8A8; --accent-text: #4FD9BE;
+      --shot-light: none; --shot-dark: block;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  a { color: var(--accent-text); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 19px; color: var(--text); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  .lang button { border: 1px solid var(--line); background: var(--surface); color: var(--soft);
+                 padding: 4px 10px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+  .hero { text-align: center; padding: 56px 0 28px; }
+  .hero img.icon { width: 148px; height: 148px; filter: drop-shadow(0 12px 24px rgba(0,60,64,.25)); }
+  h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.1; margin: 22px 0 12px; letter-spacing: -0.02em; }
+  .lead { font-size: 20px; color: var(--soft); max-width: 640px; margin: 0 auto 30px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px;
+         font-weight: 600; text-decoration: none; font-size: 16px; }
+  .btn.main { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(67,181,158,.35); }
+  .btn.main:hover { filter: brightness(1.06); }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+  .btn.ghost[aria-disabled="true"] { color: var(--soft); cursor: default; }
+  .req { color: var(--soft); font-size: 14px; margin-top: 14px; }
+  .shot { margin: 40px auto 10px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+          box-shadow: 0 30px 60px rgba(0,0,0,.18); }
+  .shot img { width: 100%; height: auto; }
+  .shot .light { display: var(--shot-light); } .shot .dark { display: var(--shot-dark); }
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 22px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--soft); font-size: 15px; }
+  kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bar);
+        border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .files { display: flex; gap: 28px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .files figure { margin: 0; text-align: center; color: var(--soft); font-size: 14px; max-width: 260px; }
+  .files img { width: 120px; }
+  footer { color: var(--soft); font-size: 14px; text-align: center; padding: 56px 0 40px; }
+  [data-lang="it"] .en, [data-lang="en"] .it { display: none; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-lang="en">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="images/icon.png" alt="">Difform</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">English</button>
+      <button type="button" data-set="it" aria-pressed="false">Italiano</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <!-- The easter egg, as on AIV's page: seven taps in a row on this icon turn the button
+         into the download of the full version (from GitHub, with the command line tool and the
+         agent connector). No pointer and no sign: who doesn't know doesn't find it. -->
+    <img class="icon" id="icona" src="images/icon.png" alt="Difform icon">
+    <h1>
+      <span class="en">See what changed. Instantly.</span>
+      <span class="it">Vedi cosa è cambiato. Subito.</span>
+    </h1>
+    <p class="lead">
+      <span class="en">Difform compares text files and folders on your Mac: fast, native, with every difference one keystroke away. Free.</span>
+      <span class="it">Difform confronta file di testo e cartelle sul tuo Mac: veloce, nativa, con ogni differenza a un tasto di distanza. Gratuita.</span>
+    </p>
+    <div class="buttons">
+      <!-- The Mac App Store edition; after the easter egg, the full version from GitHub. -->
+      <a class="btn main" id="scarica" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="scarica-logo" fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        <span class="en" id="scarica-en">Download on the Mac App Store</span><span class="it" id="scarica-it">Scarica dal Mac App Store</span>
+      </a>
+    </div>
+    <p class="req">
+      <span class="en">macOS 26 or later · Apple silicon · Free</span>
+      <span class="it">macOS 26 o successivo · Apple silicon · Gratuita</span>
+    </p>
+    <div class="shot">
+      <img class="light" src="images/01-side-by-side-light.jpg" alt="Two files compared side by side in Difform">
+      <img class="dark" src="images/02-side-by-side-dark.jpg" alt="Two files compared side by side in Difform, dark theme">
+    </div>
+  </div>
+
+  <section>
+    <h2><span class="en">Made for reading differences</span><span class="it">Fatta per leggere le differenze</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="en">Every change, at a glance</span><span class="it">Ogni modifica, a colpo d'occhio</span></h3>
+        <p><span class="en">Side by side or unified, with the changed words highlighted and a minimap of the whole file.</span>
+           <span class="it">Affiancata o unificata, con le parole cambiate evidenziate e la minimappa dell'intero file.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">From the keyboard</span><span class="it">Dalla tastiera</span></h3>
+        <p><span class="en"><kbd>↓</kbd> <kbd>↑</kbd> move between differences, <kbd>⌘←</kbd> <kbd>⌘→</kbd> copy one side into the other, <kbd>⌘\</kbd> swaps A and B.</span>
+           <span class="it"><kbd>↓</kbd> <kbd>↑</kbd> passano da una differenza all'altra, <kbd>⌘←</kbd> <kbd>⌘→</kbd> copiano un lato nell'altro, <kbd>⌘\</kbd> scambia A e B.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Edit safely</span><span class="it">Modifiche al sicuro</span></h3>
+        <p><span class="en">Files open read-only. Edit one difference, or both files whole, and save only when you choose.</span>
+           <span class="it">I file si aprono in sola lettura. Modifichi una differenza, o i due file per intero, e salvi solo quando vuoi.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Huge folders, no wait</span><span class="it">Cartelle enormi, senza attese</span></h3>
+        <p><span class="en">50,000 files a side compared in about two seconds, on every core, with a few dozen megabytes of memory.</span>
+           <span class="it">50.000 file per lato confrontati in circa due secondi, su tutti i core, con poche decine di megabyte di memoria.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Line by line, or by blocks</span><span class="it">Riga per riga, o a blocchi</span></h3>
+        <p><span class="en">Count every changed line as its own difference, ignore whitespace, wrap long lines, show invisible characters.</span>
+           <span class="it">Ogni riga cambiata come differenza a sé, spazi ignorati, righe lunghe a capo, caratteri invisibili.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Made for macOS</span><span class="it">Fatta per macOS</span></h3>
+        <p><span class="en">Native Swift, Liquid Glass, light and dark themes, English and Italian.</span>
+           <span class="it">Swift nativo, Liquid Glass, tema chiaro e scuro, inglese e italiano.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">Light or dark, blocks or lines</span><span class="it">Chiaro o scuro, blocchi o righe</span></h2>
+    <div class="pair">
+      <img src="images/03-line-by-line-light.jpg" alt="Line-by-line comparison, light theme">
+      <img src="images/04-unified-dark.jpg" alt="Unified view, dark theme">
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">Save a comparison</span><span class="it">Salva un confronto</span></h2>
+    <div class="files">
+      <figure><img src="images/doc-dre.png" alt=".dre file icon">
+        <figcaption><span class="en"><b>.dre</b>: references to the two files, found again after a move or rename.</span>
+          <span class="it"><b>.dre</b>: i riferimenti ai due file, ritrovati anche dopo uno spostamento o un cambio di nome.</span></figcaption></figure>
+      <figure><img src="images/doc-difform.png" alt=".difform file icon">
+        <figcaption><span class="en"><b>.difform</b>: a package with copies of both and a history of every change.</span>
+          <span class="it"><b>.difform</b>: un pacchetto con le copie di entrambi e la cronologia di ogni modifica.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="sviluppo" hidden>
+    <h2><span class="en">For developers</span><span class="it">Per chi sviluppa</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="en">Terminal and Git</span><span class="it">Terminale e Git</span></h3>
+        <p><span class="en"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, and one command to make it your <kbd>git difftool</kbd>.</span>
+           <span class="it"><kbd>difform a.txt b.txt</kbd>, <kbd>difform --print</kbd>, e un comando per usarla come <kbd>git difftool</kbd>.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">AI agents</span><span class="it">Agenti AI</span></h3>
+        <p><span class="en">An MCP connector lets an agent such as Claude Code open comparisons, read differences and work in the window while you watch.</span>
+           <span class="it">Un connettore MCP permette a un agente come Claude Code di aprire confronti, leggere le differenze e lavorare nella finestra mentre guardi.</span></p>
+      </div>
+    </div>
+    <p class="req" style="text-align:center">
+      <span class="en">The full version: everything in the Mac App Store edition, plus the command line tool, Git and the agent connector.</span>
+      <span class="it">La versione completa: tutto quello dell'edizione Mac App Store, più il comando per il Terminale, Git e il connettore per gli agenti.</span>
+    </p>
+  </section>
+
+  <footer>
+    <span class="en">Difform is free for personal and non-commercial use. <a href="https://github.com/Roccobot/Difform">Source code on GitHub</a>.</span>
+    <span class="it">Difform è gratuita per l'uso personale e non commerciale. <a href="https://github.com/Roccobot/Difform">Codice sorgente su GitHub</a>.</span>
+  </footer>
+</div>
+<script>
+  // English by default; Italian for visitors whose browser asks for it, or who choose it.
+  const saved = localStorage.getItem("lang");
+  const lang = saved || ((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en");
+  function apply(l) {
+    document.body.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
+  }
+  apply(lang);
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+    localStorage.setItem("lang", b.dataset.set); apply(b.dataset.set);
+  }));
+
+  // ⚠️ The Mac App Store page of Difform: its number (id…) is on App Store Connect, in the app's
+  // App Information, as "Apple ID". Until it is set the button opens the Mac App Store search.
+  const APP_STORE_URL = "https://apps.apple.com/search?term=Difform";
+  const FULL_URL = "https://github.com/Roccobot/Difform/releases/latest";
+  const LOGO = { apple: "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701", github: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" };
+  const button = document.getElementById("scarica");
+  button.href = APP_STORE_URL;
+
+  // Seven taps in a row on the icon, like Android's build number for the developer options; a
+  // pause longer than 1.5 seconds starts the count again. No sign along the way.
+  const TAPS = 7, PAUSE_MS = 1500;
+  let taps = 0, last = 0, unlocked = false;
+  document.getElementById("icona").addEventListener("click", () => {
+    if (unlocked) return;
+    const now = Date.now();
+    taps = now - last > PAUSE_MS ? 1 : taps + 1;
+    last = now;
+    if (taps < TAPS) return;
+    unlocked = true;
+    document.getElementById("scarica-logo").setAttribute("d", LOGO.github);
+    document.getElementById("scarica-en").textContent = "Download the full version";
+    document.getElementById("scarica-it").textContent = "Scarica la versione completa";
+    document.getElementById("sviluppo").hidden = false;
+    button.href = FULL_URL;
+    // The latest release's app itself, when GitHub answers; its page otherwise.
+    fetch("https://api.github.com/repos/Roccobot/Difform/releases/latest")
+      .then(r => r.ok ? r.json() : null)
+      .then(release => {
+        const asset = release && (release.assets || []).find(a => a.name.endsWith(".zip") || a.name.endsWith(".dmg"));
+        if (asset) button.href = asset.browser_download_url;
+      })
+      .catch(() => {});
+  });
+</script>
+</body>
+</html>
