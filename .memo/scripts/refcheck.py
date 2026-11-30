@@ -830,7 +830,8 @@ NOMI_PROGETTI = {"earthsea": ("Terramare",), "arda": ("Arda",), "ratiolab": ("Ra
                  "cheparolae": ("Ma che parola è", "cheparolae"), "rocco.bot": ("Roccobot.me", "rocco.bot"),
                  "Haul": ("Haul",), "CraftLook": ("ArtCraft Quick Look", "CraftLook"),
                  "Roccobot": ("profilo GitHub",),
-                 "monochromenewtab": ("Monochrome New Tab", "monochromenewtab")}
+                 "monochromenewtab": ("Monochrome New Tab", "monochromenewtab"),
+                 "Difform": ("Difform",)}
 
 
 def cita_progetto_assente(righe, i, intorno=1):
