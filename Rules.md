@@ -151,8 +151,11 @@ numero per scelta dell'utente.
   2026-11-29, sua richiesta; la riga macOS col suo DF dal 2026-11-30, quando il DF è andato online), **AIV**,
   solo Android, e **Aomidori**, una
   sola app e un solo sito per le due versioni (macOS dal Mac App Store, Android da GitHub), coi due DF
-  separati; nella riga di Aomidori c'è anche il `Registro di Flex`, a destra e fuori dalle versioni
-  (su un telefono va a capo sotto di esse). Il titolo della scheda di AIV è la sola sigla `AIV`,
+  separati; nella riga di Aomidori c'è anche `Flex`, il link al registro dello stile Aomidori Flex
+  (il suo `aria-label` dice per esteso di che registro si tratta), a destra e fuori dalle versioni.
+  Su un telefono (sotto i 30 rem) i due DF si avvicinano e `Flex` li segue sulla stessa riga (sua
+  richiesta del 2026-11-30): misurato con Archivo caricato, la riga è unica da 350 px di larghezza in
+  su, e sotto i 350 px (320 px) `Flex` va a capo. Il titolo della scheda di AIV è la sola sigla `AIV`,
   senza il nome per esteso (sua scelta del 2026-11-13: sui telefoni stretti il nome faceva uscire il
   riquadro dallo schermo). Sotto il titolo della sezione, prima delle schede, una riga discreta
   e centrata coi due link alle console degli store, `Google Dev Console` e `App Store Connect`:
