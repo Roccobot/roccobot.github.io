@@ -201,6 +201,11 @@ numero per scelta dell'utente.
   scuro è il fondo a metà fra chiaro e scuro della prima versione; fuori dalla mappa e
   dall'indicizzazione (`noindex`). Il vecchio indirizzo `feedback/` resta come rimando automatico a
   `hub/`, per i segnalibri.
+  ⚠️ **`hub/firma/` tiene i segni di macOS e di Android di questa pagina resi in PNG** (dal
+  2026-11-30, sessione `Cose`, richiesta dell'utente): `macos.png` (la mela e il portatile) e
+  `android.png` (la testa), resi dai disegni SVG della pagina così come sono, a densità 4, nel grigio
+  `#5b6360`. Li usa la sua firma di Gmail, che non mostra gli SVG, quindi l'indirizzo non cambia e la
+  cartella non si toglie per pulizia; se cambiano i segni della pagina, i PNG si rifanno.
   ⚠️ **Un DF nuovo entra in questa pagina** nello stesso giro in cui nasce, come voce della versione
   a cui appartiene nella scheda della sua app, e uno tolto ne esce; il collegamento principale della
   scheda è sempre il sito, e un'app senza mini-sito (oggi nessuna) avrebbe il pulsante spento o
