@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sparkle appcast of Difform's download edition, served at https://roccobot.github.io/Difform/appcast.xml
+  (SUFeedURL in Resources/Info.plist of Roccobot/Difform). Items are written by Difform's
+  make release (build/Release/appcast-item.xml) and go at the top of the channel, newest first,
+  after the GitHub release they point at is published. Each carries its zip's EdDSA signature.
+  Author: Rocco Casadei, a.k.a. Roccobot
+-->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>Difform</title>
+        <link>https://roccobot.github.io/Difform/appcast.xml</link>
+        <description>Updates of Difform, the download edition</description>
+        <language>en</language>
+        <item>
+            <title>Difform 1.1</title>
+            <pubDate>Mon, 30 Nov 2026 09:46:17 GMT</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://github.com/Roccobot/Difform/releases/tag/v1.1</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/Roccobot/Difform/releases/download/v1.1/Difform-1.1.zip" sparkle:edSignature="jMe4/RH2WvC6xA1Gc0Iz2cWe1j6+W9gBPYlrJKvlq03c24DyNicb5lOVDTnulxdv8q8Q4RxwhUTb1UfS1pPUAg==" length="6963081" type="application/octet-stream"/>
+        </item>
+    </channel>
+</rss>
