@@ -154,8 +154,11 @@ numero per scelta dell'utente.
   separati; nella riga di Aomidori c'è anche `Flex`, il link al registro dello stile Aomidori Flex
   (il suo `aria-label` dice per esteso di che registro si tratta), a destra e fuori dalle versioni.
   Su un telefono (sotto i 30 rem) i due DF si avvicinano e `Flex` li segue sulla stessa riga (sua
-  richiesta del 2026-11-30): misurato con Archivo caricato, la riga è unica da 350 px di larghezza in
-  su, e sotto i 350 px (320 px) `Flex` va a capo. Il titolo della scheda di AIV è la sola sigla `AIV`,
+  richiesta del 2026-11-30): misurato con Archivo caricato, la riga è unica da 349 px di larghezza in
+  su. Sotto i 21,75 rem (348 px) `Flex` non entra più e sparisce (sua richiesta dello stesso giorno,
+  per 320 px, estesa a tutto l'intervallo in cui altrimenti andrebbe a capo da solo), e i due DF
+  riempiono la riga, uno a ciascun bordo come il titolo e il pulsante `Homepage`; da 304 px in su
+  entrano in una riga, sotto vanno a capo uno sotto l'altro. Il titolo della scheda di AIV è la sola sigla `AIV`,
   senza il nome per esteso (sua scelta del 2026-11-13: sui telefoni stretti il nome faceva uscire il
   riquadro dallo schermo). Sotto il titolo della sezione, prima delle schede, una riga discreta
   e centrata coi due link alle console degli store, `Google Dev Console` e `App Store Connect`:

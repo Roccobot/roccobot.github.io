@@ -95,9 +95,12 @@
   a.fb:hover { text-decoration-thickness: 2px; }
   /* The register of Flex is not a version of the app: on the right of the line, apart from the DFs;
      on a phone the two DFs come closer and the register follows them on the same line, as a single
-     word (Rocco's request of 2026-11-30) */
+     word (Rocco's request of 2026-11-30). Below 21.75 rem (348 px, measured with Archivo loaded:
+     the line is single from 349 px) the register does not fit any more: it disappears and the two
+     DFs fill the line, one at each edge, as the title and the button do above them. */
   a.reg { margin-left: auto; }
   @media (max-width: 30rem) { .plats { column-gap: 1.1rem; } a.reg { margin-left: 0; } }
+  @media (max-width: 21.75rem) { .plats { justify-content: space-between; } a.reg { display: none; } }
   /* The two consoles of the stores, under the section title: they serve the apps but no app in
      particular, so they are a quiet line of their own, centred, before the cards (Rocco's request
      of 2026-11-27). Underlined like the second links of the tiles, with a 44 px touch area that
