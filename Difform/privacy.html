@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difform - Privacy</title>
+<meta name="description" content="Privacy policy of Difform, the macOS app that compares text files and folders: it collects and shares no personal data.">
+<meta name="author" content="Rocco Casadei, a.k.a. Roccobot">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://roccobot.github.io/Difform/privacy.html">
+<!--
+  THE PRIVACY POLICY OF DIFFORM, since 1.2.2: the Mac App Store wants one address for it. The same
+  form as Aomidori's (Aomidori/privacy.html of this repo), in two languages in separate sections,
+  English first, as a public and mandatory document (Roccobot.md, the entry on documents). It
+  covers both editions, the one downloaded from GitHub and the Mac App Store's.
+
+  ⚠️ Every sentence here is a claim about the code of Roccobot/Difform, and the code is what makes
+  it true: no analytics, ads or crash reporting library (Package.swift); the only connection to
+  the internet is Sparkle's, in the download edition (Updater.swift, UpdatePolicy); the agent
+  server listens on 127.0.0.1 only (AgentServer.swift); the App Store edition has no network
+  entitlement (Resources/AppStore.entitlements). Whoever adds a library or a request that sends
+  something changes this page in the same release, and the App Store's privacy answers with it.
+  Author: Rocco Casadei, a.k.a. Roccobot
+-->
+<link rel="icon" href="images/icon.png">
+<style>
+  /* The download page's colors, light and dark. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--accent:light-dark(#0B6B5B,#4FD9BE);--rule:light-dark(#DAD9D5,#3A3A3A)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:2.5rem 1.25rem 4rem;
+    font:1rem/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  h1{font-size:1.6rem;line-height:1.25;margin:0 0 .25rem;text-wrap:balance}
+  h2{font-size:1.15rem;margin:2rem 0 .5rem}
+  p{margin:.5rem 0;text-wrap:pretty}
+  a{color:var(--accent)}
+  .date{color:var(--muted);margin:0 0 1.5rem}
+  .languages{display:flex;gap:1rem;margin:0 0 2rem}
+  hr{border:0;border-top:1px solid var(--rule);margin:3rem 0}
+</style>
+</head>
+<body>
+<nav class="languages" aria-label="Language / Lingua"><a href="#en" hreflang="en">English</a> <a href="#it" hreflang="it">Italiano</a></nav>
+
+<section id="en" lang="en">
+  <h1>Difform: privacy policy</h1>
+  <p class="date">Updated November&nbsp;30, 2026</p>
+
+  <p>Difform is&nbsp;a&nbsp;macOS app by&nbsp;Rocco Casadei (Roccobot) that compares text files and folders. It&nbsp;comes in&nbsp;two editions, one downloaded from GitHub and one from the Mac App Store: this policy covers&nbsp;both.</p>
+
+  <h2>In short</h2>
+  <p>Difform does not collect, store or&nbsp;share personal&nbsp;data. It&nbsp;has&nbsp;no&nbsp;accounts, ads, usage analytics or&nbsp;crash reports, and it&nbsp;contains no&nbsp;third-party library that&nbsp;does.</p>
+
+  <h2>Your files</h2>
+  <p>The files and folders you compare stay on&nbsp;your Mac: Difform reads them and saves them only where you choose, and never uploads them anywhere.</p>
+
+  <h2>Settings</h2>
+  <p>Settings, recent comparisons and saved comparisons stay on&nbsp;the Mac, in&nbsp;the app's&nbsp;preferences and in&nbsp;the files you&nbsp;save.</p>
+
+  <h2>Network</h2>
+  <p>The Mac App Store edition never connects to&nbsp;the internet, and the App Store handles its&nbsp;updates. The&nbsp;edition downloaded from GitHub connects only for its own updates: when automatic updates are on, it&nbsp;asks this site once a&nbsp;day for the latest version, and downloads it&nbsp;from&nbsp;GitHub. As&nbsp;with&nbsp;any site, those requests show the Mac's&nbsp;IP&nbsp;address.</p>
+
+  <h2>AI agents</h2>
+  <p>In&nbsp;the edition downloaded from GitHub, AI agents on&nbsp;your Mac can work with Difform through its connector, which accepts requests only from the Mac itself. Difform sends nothing to&nbsp;those agents' services; what an&nbsp;agent sends to&nbsp;its own service follows that service's&nbsp;policy.</p>
+
+  <h2>Changes</h2>
+  <p>If&nbsp;Difform's&nbsp;behavior changes, this page changes in&nbsp;the same version, with the date at&nbsp;the top updated.</p>
+
+  <h2>Contact</h2>
+  <p>For questions about this policy you can open an&nbsp;issue on <a href="https://github.com/Roccobot/Difform/issues">GitHub</a>.</p>
+</section>
+
+<hr>
+
+<section id="it" lang="it">
+  <h1>Difform: informativa sulla privacy</h1>
+  <p class="date">Aggiornata il&nbsp;30&nbsp;novembre 2026</p>
+
+  <p>Difform è&nbsp;un'app per macOS di&nbsp;Rocco Casadei (Roccobot) che confronta file di&nbsp;testo e&nbsp;cartelle. Esiste in&nbsp;due edizioni, una da&nbsp;scaricare da&nbsp;GitHub e&nbsp;una dal Mac App Store: questa informativa vale per&nbsp;tutte&nbsp;e&nbsp;due.</p>
+
+  <h2>In breve</h2>
+  <p>Difform non raccoglie, non conserva e&nbsp;non condivide dati personali. Non&nbsp;ha&nbsp;account, pubblicità, statistiche d'uso né&nbsp;rapporti sugli errori, e&nbsp;non contiene librerie di&nbsp;terze parti che lo&nbsp;facciano.</p>
+
+  <h2>I tuoi file</h2>
+  <p>I&nbsp;file e&nbsp;le&nbsp;cartelle che confronti restano sul tuo Mac: Difform li&nbsp;legge, li&nbsp;salva solo dove scegli&nbsp;tu e&nbsp;non li&nbsp;carica mai da&nbsp;nessuna&nbsp;parte.</p>
+
+  <h2>Le impostazioni</h2>
+  <p>Impostazioni, confronti recenti e&nbsp;confronti salvati restano sul Mac, nelle preferenze dell'app e&nbsp;nei file che&nbsp;salvi.</p>
+
+  <h2>La rete</h2>
+  <p>L'edizione del Mac App Store non si&nbsp;collega mai a&nbsp;internet, e&nbsp;i&nbsp;suoi aggiornamenti li&nbsp;gestisce l'App&nbsp;Store. Quella scaricata da&nbsp;GitHub si&nbsp;collega solo per i&nbsp;propri aggiornamenti: se&nbsp;l'aggiornamento automatico è&nbsp;acceso, una volta al&nbsp;giorno chiede a&nbsp;questo sito qual è&nbsp;l'ultima versione, e&nbsp;la&nbsp;scarica da&nbsp;GitHub. Come&nbsp;per ogni sito, quelle richieste fanno vedere l'indirizzo IP&nbsp;del&nbsp;Mac.</p>
+
+  <h2>Gli agenti AI</h2>
+  <p>Nell'edizione scaricata da&nbsp;GitHub, gli agenti AI del tuo Mac possono lavorare con Difform attraverso il&nbsp;suo connettore, che accetta richieste solo dal Mac stesso. Difform non manda niente ai&nbsp;servizi di&nbsp;quegli agenti; quello che un&nbsp;agente manda al&nbsp;proprio servizio segue l'informativa di&nbsp;quel&nbsp;servizio.</p>
+
+  <h2>Modifiche</h2>
+  <p>Se&nbsp;il&nbsp;comportamento di&nbsp;Difform cambia, questa pagina cambia nella stessa versione, con la&nbsp;data aggiornata in&nbsp;testa.</p>
+
+  <h2>Contatti</h2>
+  <p>Per domande su&nbsp;questa informativa puoi aprire una segnalazione su <a href="https://github.com/Roccobot/Difform/issues">GitHub</a>.</p>
+</section>
+</body>
+</html>
