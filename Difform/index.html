@@ -8,18 +8,30 @@
 <link rel="icon" href="images/icon.png">
 <meta property="og:title" content="Difform">
 <meta property="og:description" content="Compare text files and folders on your Mac. Fast, native, free.">
-<!-- The link preview (Telegram, WhatsApp, X): images/preview.jpg, 1200 x 630, the large picture
-     that services show under the link. It is composed of the site's own icon and light screenshot,
-     as they are, on the page's light background, with no text: the services write the title and
-     the description beside it. Whoever changes the icon or the screenshot composes it again. -->
+<!-- The link preview (Telegram, WhatsApp, X, Facebook, LinkedIn, iMessage, Slack, Discord):
+     images/preview.jpg, 1200 x 630, under 300 KB, the large picture that services show with the
+     link. It is drawn by Assets/Preview/preview.html of the Difform repo (the icon, the name, the
+     title of this page and the light screenshot), rendered at twice the size and scaled down; the
+     name and the title sit in the middle, so a square crop keeps them. Whoever changes the icon,
+     the title or the screenshot renders it again and raises the v= number below, which makes the
+     services read the new picture instead of the one they keep in their cache. -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Difform">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="it_IT">
 <meta property="og:url" content="https://roccobot.github.io/Difform/">
-<meta property="og:image" content="https://roccobot.github.io/Difform/images/preview.jpg">
+<meta property="og:image" content="https://roccobot.github.io/Difform/images/preview.jpg?v=2">
+<meta property="og:image:secure_url" content="https://roccobot.github.io/Difform/images/preview.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Difform's icon beside two text files compared side by side in the app.">
+<meta property="og:image:alt" content="Difform's icon and name above 'See what's changed.' and two text files compared side by side.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Difform">
+<meta name="twitter:description" content="Compare text files and folders on your Mac. Fast, native, free.">
+<meta name="twitter:image" content="https://roccobot.github.io/Difform/images/preview.jpg?v=2">
+<meta name="twitter:image:alt" content="Difform's icon and name above 'See what's changed.' and two text files compared side by side.">
+<link rel="canonical" href="https://roccobot.github.io/Difform/">
 <style>
   /* Difform's own colours: the icon's teal and the app's accent. Each colour is written once with
      its two values, light and dark: light-dark() picks one by the colour scheme in use, the
