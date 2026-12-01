@@ -230,10 +230,19 @@ numero per scelta dell'utente.
   scatola del disegno, o di tutta la testa, abbassa il segno di circa 3 px. Si misura con la riga di
   base del testo e l'inchiostro della maiuscola, mai a occhio, e si rimisura se cambiano il corpo del
   link o quello dei segni.
-  ⚠️ **Il marchio della pagina e della sua favicon resta centrato sul riquadro del disegno**, con
-  la posizione che l'utente ha regolato nella favicon, e non segue la centratura ponderata di
-  `Roccobot.md` § '📦 Terminologia e convenzioni di scambio file': è una pagina di servizio, e
-  resta com'è fino a nuovo ordine (sua decisione del 2026-11-02).
+  ⚠️ **Il marchio della pagina e della sua favicon resta centrato sul riquadro del disegno**, e non
+  segue la centratura ponderata di `Roccobot.md` § '📦 Terminologia e convenzioni di scambio file':
+  è una pagina di servizio, e resta com'è fino a nuovo ordine (sua decisione del 2026-11-02).
+  - ⚠️ **La favicon è un tondo pieno `#43B59E` col segno in negativo** (sua richiesta del
+    2026-12-01: *per l'hub voglio un bel tondo pieno con il mio glifo personale in negativo*; fino a
+    quel giorno era un bloc notes, che resta per i documenti di feedback). Il segno è ritagliato dal
+    tondo, quindi mostra il colore della scheda del browser, ed è il tracciato originale di
+    `design/assets/mark/tian-turchese.svg`, senza modifiche: il riquadro del suo disegno è centrato
+    sul tondo e la sua larghezza è 20 unità su 32. Misurato sul PNG, il segno resta a 4 px dal bordo
+    del tondo a 32 px, e il suo inchiostro è 0,4 px più in basso del centro a 32 px (2,9 unità del
+    tracciato), perché il riquadro del disegno ha 5,9 unità di margine in alto e nessuna in basso.
+  - `favicon.png` (32 px) e `apple-touch-icon.png` (180 px) sono lo stesso SVG reso con sfondo
+    trasparente: se cambia l'SVG si rifanno tutti e due.
 - **`design/` è la pagina di servizio del design system del marchio di Rocco**, 'Roccobot Design
   System' (voce `Approdo`, sua richiesta del 2026-11-02: *se adesso la pagina di riferimento è
   statica, perché la trovo ancora su claude.ai? A questo punto la voglio sul mio GitHub Pages*).
