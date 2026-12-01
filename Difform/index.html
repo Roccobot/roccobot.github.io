@@ -305,6 +305,8 @@
     play();
     new MutationObserver(play).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", play);
+    // A page opened in a background tab can't start its video: it starts when the tab is shown.
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") play(); });
   })();
 
   // Seven taps in a row on the icon, like Android's build number for the developer options; a
