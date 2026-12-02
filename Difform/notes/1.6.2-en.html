@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Difform 1.6.2</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Difform 1.6.2</h1>
+<ul>
+<li><strong>Steady rows</strong>: adding, editing or deleting a note, line-by-line comparison and the editing mode no longer make the rows jump: the view settles before it is drawn.</li>
+<li><strong>Saving a saved comparison</strong>: ⇧⌘S updates the .dre or .difform the comparison came from, without asking. File › Save comparison as... always asks where.</li>
+<li><strong>Closing with unsaved notes</strong>: Difform asks first. For a comparison saved already: Save, Cancel or Don't save. Otherwise the two ways to save, with Cancel and Close side by side.</li>
+<li><strong>Themes and tabs</strong>: ⇧⌘T changes the theme; ⌘T opens a new comparison, in a panel of the window in front when panels are on.</li>
+<li><strong>First note</strong>: its explanation appears under Save comparison.</li>
+<li><strong>Writing a note</strong>: while you edit a block or the whole files, the menu shows no note items, and ⇧⌘↩ does nothing while a note is being written.</li>
+<li><strong>About Difform</strong>: a sharper icon.</li>
+</ul>
+<p class="small">Requires macOS 26 or later on Apple silicon. If you have 1.1 or later, Difform offers this version by itself; otherwise unzip and move Difform.app to Applications. Signed with Developer ID and notarized by Apple. After updating, reconnect the difform server in your agent (in Claude Code: /mcp, difform, Reconnect).</p>
+</body>
+</html>

@@ -18,7 +18,8 @@
             <sparkle:version>14</sparkle:version>
             <sparkle:shortVersionString>1.6.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:releaseNotesLink>https://github.com/Roccobot/Difform/releases/tag/v1.6.2</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink>https://roccobot.github.io/Difform/notes/1.6.2-en.html</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink xml:lang="it">https://roccobot.github.io/Difform/notes/1.6.2-it.html</sparkle:releaseNotesLink>
             <enclosure url="https://github.com/Roccobot/Difform/releases/download/v1.6.2/Difform-1.6.2.zip" sparkle:edSignature="OmpGYsZ6XoIBl9Y7uIO79ciRWTzJ3+UljL6OC9FVkTRMlBPOoo1/9bW32KWWleC/r/IsPXtBJuG/0ucQtfQ0Dw==" length="8380893" type="application/octet-stream"/>
         </item>
         <item>
