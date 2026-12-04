@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aomidori - book, comic and document reader for macOS</title>
-<meta name="description" content="Aomidori: a light, snappy reader of books, comics and documents for macOS. Books scroll like a web page, and your CSS has the last word.">
+<title>Aomidori - book, comic and document reader for macOS and Android</title>
+<meta name="description" content="Aomidori: a light, snappy reader of books, comics and documents for macOS and Android. Books scroll like a web page, and your CSS has the last word.">
 <meta name="author" content="Rocco Casadei, a.k.a. Roccobot">
 <meta name="color-scheme" content="light dark">
 <!-- The owner's proof for Google Search Console (2026-11-08): it verifies this page's address. -->
@@ -39,7 +39,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roccobot">
 <meta property="og:url" content="https://roccobot.github.io/Aomidori/">
-<meta property="og:title" content="Aomidori - book, comic and document reader for macOS">
+<meta property="og:title" content="Aomidori - book, comic and document reader for macOS and Android">
 <meta property="og:description" content="A light, snappy reader of books, comics and documents for macOS. Books scroll like a web page, and your CSS has the last word.">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="it_IT">
@@ -298,7 +298,7 @@
     </picture>
     <div>
       <h1>Aomidori</h1>
-      <p class="sottotitolo"><span id="sottotitolo">Book and comic reader for macOS</span></p>
+      <p class="sottotitolo"><span id="sottotitolo">Book and comic reader for macOS and Android</span></p>
     </div>
     <div class="parole">
       <p class="claim" id="claim">Books scroll like web pages, comics turn the way they should, and your CSS is always right. No fluff, no read-aloud, no paid AI stuff.</p>
@@ -335,6 +335,7 @@
           </svg>
           <span id="scarica-android-testo">Coming soon to Android</span>
         </a>
+        <p class="tecnica" id="tecnica-android" hidden></p>
       </div>
     </div>
   </div>
@@ -424,13 +425,14 @@
   var TESTI = {
     it: {
       lang: 'it', loc: 'it-IT',
-      titolo: 'Aomidori - lettore di libri, fumetti e documenti per macOS',
-      descrizione: 'Aomidori: un lettore di libri, fumetti e documenti per macOS, leggero e scattante. I libri scorrono come una pagina web, e il tuo CSS ha l\'ultima parola.',
-      sottotitolo: 'Lettore di libri e fumetti per macOS',
+      titolo: 'Aomidori - lettore di libri, fumetti e documenti per macOS e Android',
+      descrizione: 'Aomidori: un lettore di libri, fumetti e documenti per macOS e Android, leggero e scattante. I libri scorrono come una pagina web, e il tuo CSS ha l\'ultima parola.',
+      sottotitolo: 'Lettore di libri e fumetti per macOS e Android',
       claim: 'I libri scorrono come pagine Web, i fumetti si sfogliano come si deve, e il tuo CSS ha sempre ragione. Niente fuffa e niente paccottiglia AI.',
       scarica: 'Scarica Aomidori per macOS',
       sistema: 'macOS 27 o successivo, solo Apple Silicon',
       android: 'In arrivo su Android', scaricaAndroid: 'Scarica Aomidori per Android',
+      sistemaAndroid: 'Android 12 o successivo, ARM64. EPUB, CBZ e Markdown.',
       schermata: 'Aomidori con un libro aperto',
       fatti: [
         ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web, e le frecce cambiano capitolo. Niente impaginazione.'],
@@ -438,7 +440,7 @@
         ['Il testo cresce davvero', 'Più e meno vincono su qualunque limite del CSS; le immagini restano come sono.'],
         ['Il tuo font, fino in fondo', 'Qualunque famiglia installata o un file TTF, OTF e WOFF, con peso, stile, assi variabili e opzioni tipografiche.'],
         ['Playground CSS', 'Scrivi uno stile con l\'anteprima dal vivo, e provalo subito nel lettore.'],
-        ['Nativo e leggero', 'Swift e AppKit per Apple Silicon, Liquid Glass, schede native, temi chiaro e scuro.'],
+        ['Nativo e leggero', 'Sul Mac: Swift e AppKit per Apple Silicon, Liquid Glass, schede native, temi chiaro e scuro.'],
         ['Trova, e torna', 'Cerca in tutto il libro, tieni i segnalibri, e dopo una nota torna alla riga esatta in cui leggevi.'],
         ['La lettura resta tua', 'Le pagine non caricano mai niente dalla rete: nessun libro può far sapere quando o dove lo leggi.'],
         ['I fumetti, a pagine', 'I CBZ e i CBR si leggono a pagine, anche da destra a sinistra come i manga, con le pagine affiancate, i filtri e i capitoli della cartella.'],
@@ -459,13 +461,14 @@
     },
     en: {
       lang: 'en', loc: 'en-GB',
-      titolo: 'Aomidori - book, comic and document reader for macOS',
-      descrizione: 'Aomidori: a light, snappy reader of books, comics and documents for macOS. Books scroll like a web page, and your CSS has the last word.',
-      sottotitolo: 'Book and comic reader for macOS',
+      titolo: 'Aomidori - book, comic and document reader for macOS and Android',
+      descrizione: 'Aomidori: a light, snappy reader of books, comics and documents for macOS and Android. Books scroll like a web page, and your CSS has the last word.',
+      sottotitolo: 'Book and comic reader for macOS and Android',
       claim: 'Books scroll like web pages, comics turn the way they should, and your CSS is always right. No fluff, no read-aloud, no paid AI stuff.',
       scarica: 'Download Aomidori for macOS',
       sistema: 'macOS 27 or later, Apple Silicon only',
       android: 'Coming soon to Android', scaricaAndroid: 'Download Aomidori for Android',
+      sistemaAndroid: 'Android 12 or later, ARM64. EPUB, CBZ and Markdown.',
       schermata: 'Aomidori with a book open',
       fatti: [
         ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page, and the arrow keys change chapter. No pagination.'],
@@ -473,7 +476,7 @@
         ['Text that really grows', 'Plus and minus win over any CSS limit; pictures stay as they are.'],
         ['Your font, all the way', 'Any installed family or a TTF, OTF or WOFF file, with weight, style, variable axes and typographic features.'],
         ['CSS Playground', 'Write a style with a live preview, and try it in the reader at once.'],
-        ['Native and light', 'Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.'],
+        ['Native and light', 'On Mac: Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.'],
         ['Find it, and come back', 'Search the whole book, keep bookmarks, and after a note go back to the exact line you were reading.'],
         ['Your reading stays yours', 'Pages never load anything from the network: no book can tell anyone when or where you read it.'],
         ['Comics, page by page', 'CBZ and CBR files read page by page, right to left too like manga, with spreads, filters and the folder\'s chapters.'],
@@ -648,6 +651,8 @@
     el('scarica-testo').textContent = T.scarica.replace(/ (\S+)$/, NB + '$1');
     el('scarica-android-testo').textContent = (androidPronto ? T.scaricaAndroid : T.android).replace(/ (\S+)$/, NB + '$1');
     el('tecnica').textContent = T.sistema;
+    el('tecnica-android').hidden = !androidPronto;
+    el('tecnica-android').textContent = T.sistemaAndroid;
 
     for (var f = 0; f < T.fatti.length; f++) {
       var titolo = document.querySelector('[data-t="f' + f + '"]');
