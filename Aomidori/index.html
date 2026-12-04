@@ -153,6 +153,29 @@
     box-shadow:0 3px 6px rgba(0,0,0,0.18);
   }
   .scarica:hover{text-decoration:none; filter:brightness(1.06)}
+  /* Regalo: the giveaway, under the download button and quieter than it (an outline, not a fill). */
+  .regalo{display:flex; flex-direction:column; gap:10px; align-items:flex-start}
+  .regalo[hidden],.regalo-codice[hidden],.regalo-tasto[hidden]{display:none}
+  .regalo-tasto{
+    display:inline-flex; align-items:center; gap:10px; cursor:pointer;
+    font:inherit; font-size:15px; font-weight:600; color:var(--text-link);
+    background:none; border:1.5px solid currentColor; padding:11px 20px; border-radius:12px;
+  }
+  .regalo-tasto:hover{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
+  .regalo-tasto:disabled{opacity:0.6; cursor:default}
+  .regalo-codice{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .regalo-codice code{
+    font:600 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:0.06em;
+    padding:12px 16px; border-radius:10px; border:1px solid var(--outline-variant);
+    user-select:all; overflow-wrap:anywhere;
+  }
+  .regalo-copia{
+    font:inherit; font-size:14px; color:var(--text-link); background:none; border:0;
+    border-bottom:1px dotted var(--outline); padding:4px 0 3px; cursor:pointer;
+  }
+  /* pre-line: the validity date goes on a line of its own (the \n in the texts). */
+  .regalo-nota{font-size:14px; line-height:1.5; color:var(--text-muted); margin:0; max-width:30rem; text-wrap:pretty; white-space:pre-line}
+
   /* The Android button (Android-01, 2026-11-08), under the Mac button's note, where the giveaway
      was until 2026-11-23: the Mac button's shape and size with an outline instead of the fill,
      drawn as an inset shadow so it takes no room. Until the latest release of
@@ -288,6 +311,20 @@
           <span id="scarica-testo">Download Aomidori for macOS</span>
         </a>
         <p class="tecnica" id="tecnica">macOS 27 or later, Apple Silicon only</p>
+      <!-- Regalo (2026-11-01): the promo code giveaway. Hidden until aomidori-codes answers, so
+           without JavaScript, or once the block is removed from the Worker, nothing shows. -->
+      <div class="regalo" id="regalo" hidden>
+        <button type="button" class="regalo-tasto" id="regalo-tasto">
+          <!-- A gift: a box with a ribbon. -->
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="9.6" width="16" height="10.8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M3.2 9.6h17.6M12 9.6v10.8M12 9.6c-1.4-3.6-5.6-4.4-5.6-1.8 0 1.2 1.6 1.8 5.6 1.8 4 0 5.6-.6 5.6-1.8 0-2.6-4.2-1.8-5.6 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span id="regalo-testo"></span>
+        </button>
+        <div class="regalo-codice" id="regalo-codice" hidden>
+          <code id="regalo-valore"></code>
+          <button type="button" class="regalo-copia" id="regalo-copia"></button>
+        </div>
+        <p class="regalo-nota" id="regalo-nota" aria-live="polite"></p>
+      </div>
         <!-- Android-01 (2026-11-08): for everyone, a quiet line until the latest release of
              Aomidori-releases holds an APK, then a button (see the script). -->
         <a class="scarica contorno" id="scarica-android">
@@ -407,6 +444,15 @@
         ['I fumetti, a pagine', 'I CBZ e i CBR si leggono a pagine, anche da destra a sinistra come i manga, con le pagine affiancate, i filtri e i capitoli della cartella.'],
         ['Anche i documenti', 'I file Markdown si aprono come un libro, con formule, note, tabelle e uno stile tutto loro.']
       ],
+      regalo: {
+        tasto: 'Codice promo',
+        attesa: 'Un attimo',
+        restano: function (n, tot) { return 'Ne restano ' + n + ' su ' + tot + ', uno a persona.'; },
+        come: 'Nell\'App Store fai clic sul tuo nome nella barra laterale e riscatta il codice come una carta regalo.',
+        finiti: function () { return 'Codici promo non più disponibili. Grazie a tutti!'; },
+        errore: 'Il codice non è arrivato. Riprova fra poco.',
+        copia: 'Copia', copiato: 'Copiato'
+      },
       altra: 'English', titoloAltra: 'Read this page in English',
       temi: { light: 'Tema chiaro', dark: 'Tema scuro' },
       titoliTema: { light: 'Passa al tema chiaro', dark: 'Passa al tema scuro' }
@@ -433,6 +479,15 @@
         ['Comics, page by page', 'CBZ and CBR files read page by page, right to left too like manga, with spreads, filters and the folder\'s chapters.'],
         ['Documents too', 'Markdown files open like a book, with formulas, footnotes, tables and a style of their own.']
       ],
+      regalo: {
+        tasto: 'Get promo code',
+        attesa: 'One moment',
+        restano: function (n, tot) { return n + ' of ' + tot + ' left, one per person.'; },
+        come: 'In the App Store, click your name in the sidebar and redeem the code like a gift card.',
+        finiti: function (tot) { return 'Promo codes are no longer available. Thank you!'; },
+        errore: 'The code didn\'t arrive. Try again in a moment.',
+        copia: 'Copy', copiato: 'Copied'
+      },
       altra: 'Italiano', titoloAltra: 'Leggi questa pagina in italiano',
       temi: { light: 'Light theme', dark: 'Dark theme' },
       titoliTema: { light: 'Switch to the light theme', dark: 'Switch to the dark theme' }
@@ -502,6 +557,79 @@
       .catch(function () { /* no answer: the quiet line stays */ });
   }
 
+  // Regalo (2026-11-01): the promo code giveaway. The codes live only in the Worker
+  // aomidori-codes (Roccobot/Aomidori, cloud/codes/), which gives one per connection; the code a
+  // browser got is kept in it, so a second visit shows the same code instead of asking again.
+  // The page sends nothing about the visitor. Its state: 'chiuso' (hidden: no answer yet, or no
+  // Worker), 'aperto', 'attesa', 'codice', 'finiti', 'errore'.
+  var REGALO_URL = 'https://aomidori-codes.roccobot-b90.workers.dev';
+  var REGALO_CHIAVE = 'aomidori-promo-code-2026-12-04';
+  var regalo = { fase: 'chiuso', codice: null, restano: 0, totale: 0, copiato: false };
+  function leggiCodice() { try { return localStorage.getItem(REGALO_CHIAVE); } catch (e) { return null; } }
+  function salvaCodice(codice) { try { localStorage.setItem(REGALO_CHIAVE, codice); } catch (e) { /* the Worker remembers it too */ } }
+
+  function disegnaRegalo(R) {
+    var blocco = el('regalo');
+    blocco.hidden = regalo.fase === 'chiuso';
+    if (blocco.hidden) return;
+    var tasto = el('regalo-tasto');
+    var conCodice = regalo.fase === 'codice';
+    tasto.hidden = conCodice || regalo.fase === 'finiti';
+    tasto.disabled = regalo.fase === 'attesa';
+    el('regalo-testo').textContent = regalo.fase === 'attesa' ? R.attesa : R.tasto;
+    el('regalo-codice').hidden = !conCodice;
+    if (conCodice) {
+      el('regalo-valore').textContent = regalo.codice;
+      el('regalo-copia').textContent = regalo.copiato ? R.copiato : R.copia;
+    }
+    var nota = '';
+    if (conCodice) nota = R.come;
+    else if (regalo.fase === 'finiti') nota = R.finiti(regalo.totale);
+    else if (regalo.fase === 'errore') nota = R.errore;
+    else nota = R.restano(regalo.restano, regalo.totale);
+    el('regalo-nota').textContent = lega(nota);
+  }
+  function ridisegnaRegalo() { disegnaRegalo(TESTI[stato.lingua].regalo); }
+
+  function apriRegalo() {
+    var noto = leggiCodice();
+    if (noto) { regalo.codice = noto; regalo.fase = 'codice'; ridisegnaRegalo(); return; }
+    fetch(REGALO_URL + '/status', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then(function (s) {
+        if (!s.total) return;
+        regalo.totale = s.total; regalo.restano = s.remaining;
+        regalo.fase = s.remaining > 0 ? 'aperto' : 'finiti';
+        ridisegnaRegalo();
+      })
+      .catch(function () { /* no Worker, no giveaway: the block stays hidden */ });
+  }
+
+  el('regalo-tasto').addEventListener('click', function () {
+    if (regalo.fase === 'attesa') return;
+    regalo.fase = 'attesa';
+    ridisegnaRegalo();
+    fetch(REGALO_URL + '/claim', { method: 'POST', cache: 'no-store' })
+      .then(function (r) {
+        if (r.status !== 200 && r.status !== 410) throw new Error('claim ' + r.status);
+        return r.json();
+      })
+      .then(function (a) {
+        regalo.totale = a.total; regalo.restano = a.remaining;
+        if (a.code) { regalo.codice = a.code; salvaCodice(a.code); regalo.fase = 'codice'; }
+        else regalo.fase = 'finiti';
+        ridisegnaRegalo();
+      })
+      .catch(function () { regalo.fase = 'errore'; ridisegnaRegalo(); });
+  });
+  el('regalo-copia').addEventListener('click', function () {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(regalo.codice).then(function () {
+      regalo.copiato = true;
+      ridisegnaRegalo();
+    });
+  });
+
   function disegna() {
     var T = TESTI[stato.lingua];
     document.documentElement.lang = T.lang;
@@ -514,6 +642,7 @@
     el('sottotitolo').textContent = lega(T.sottotitolo).replace(/ (\S+)$/, NB + '$1');
     el('claim').textContent = lega(T.claim);
     mostraSchermata(T);
+    disegnaRegalo(T.regalo);
     // The system's name tied to the word before: on a 320 px phone a label wraps as
     // `per macOS`, never `macOS` alone.
     el('scarica-testo').textContent = T.scarica.replace(/ (\S+)$/, NB + '$1');
@@ -590,6 +719,7 @@
   applicaTema();
   disegna();
   cercaAndroid();
+  apriRegalo();
 })();
 </script>
 
