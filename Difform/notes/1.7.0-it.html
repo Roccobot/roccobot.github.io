@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Le novità di Difform 1.7.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Le novità di Difform 1.7.0</h1>
+<ul>
+<li><strong>Tre modalità</strong>: Modalità lettura, Modifica guidata (il lucchetto si apre da solo mentre modifichi una riga e si richiude quando ne esci) e Modifica libera. ⌘↩ è la modifica guidata, ⇧⌘↩ la modifica libera. Un doppio clic su qualunque riga la modifica; solo Esc e Annulla scartano quello che hai scritto.</li>
+<li><strong>Differenze a blocchi</strong>: più righe diverse di seguito sono una differenza sola; il confronto riga per riga le separa. Una riga presente in un file solo è aggiunta in quel file, col + dalla sua parte, rossa in A e verde in B.</li>
+<li><strong>Modifica libera</strong>: numeri di riga e colori delle righe, aggiornati mentre scrivi; i due file scorrono insieme; ⌃⌘← e ⌃⌘→ copiano la differenza sotto il cursore, ⌃⌘↑ e ⌃⌘↓ passano da una differenza all'altra; la riga del cursore è in evidenza.</li>
+<li><strong>Salvataggio</strong>: un file non salvato ha un pallino dopo il nome. ⌘S dice che cosa ha aggiornato. ⌥⌘A e ⌥⌘B salvano solo A o solo B, come ⌥⌘1 e ⌥⌘2. In un pacchetto .difform le modifiche aspettano ⌘S, come in ogni documento.</li>
+<li><strong>Note</strong>: una nota per riga, sul lato che scegli. Nota N di M con due frecce nella barra in basso, ⌥⌘↓ e ⌥⌘↑; nella mini-mappa ogni nota è un pallino ambra. Aprire, salvare o togliere una nota non sposta più le righe.</li>
+<li><strong>Confronti recenti</strong>: solo i pacchetti. Un .dre non tiene note: chiudendo con delle note si propone il pacchetto.</li>
+<li><strong>Più fluida</strong>: le righe restano ferme quando ridimensioni la finestra, e lo scorrimento è fluido.</li>
+<li><strong>Numeri di riga</strong>: sempre visibili, monospaziati, centrati sulla riga.</li>
+<li><strong>Finestra</strong>: la chat dell'agente è sempre di lato e si ridimensiona; la posizione della mini-mappa si sceglie nelle Impostazioni; il menu contestuale ha Copia, Cerca con... e le voci di Difform.</li>
+</ul>
+<p class="small">Richiede macOS 26 o successivo su Apple silicon. Se hai la 1.1 o successiva, Difform ti propone da sola questa versione; altrimenti decomprimi e sposta Difform.app in Applicazioni. Firmata con Developer ID e notarizzata da Apple. Dopo l'aggiornamento, ricollega il server difform nel tuo agente (in Claude Code: /mcp, difform, Reconnect).</p>
+</body>
+</html>

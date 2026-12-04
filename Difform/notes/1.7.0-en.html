@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Difform 1.7.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Difform 1.7.0</h1>
+<ul>
+<li><strong>Three modes</strong>: Read-only mode, Guided editing (the lock opens by itself while you edit a line and closes when you leave it) and Free editing. ⌘↩ is guided editing, ⇧⌘↩ free editing. A double click on any line edits it; only Esc and Cancel discard what you typed.</li>
+<li><strong>Differences in blocks</strong>: a run of different lines is one difference; line-by-line comparison splits it. A line only in one file is added in that file, with its + on that side, red in A and green in B.</li>
+<li><strong>Free editing</strong>: line numbers and line colors, updated as you type; the two files scroll together; ⌃⌘← and ⌃⌘→ copy the difference under the caret, ⌃⌘↑ and ⌃⌘↓ move between differences; the caret line stands out.</li>
+<li><strong>Saving</strong>: an unsaved file shows a dot after its name. ⌘S says what it updated. ⌥⌘A and ⌥⌘B save A or B alone, like ⌥⌘1 and ⌥⌘2. In a .difform package edits wait for ⌘S, like in any document.</li>
+<li><strong>Notes</strong>: one note per line, on the side you ask for. Note N of M with two arrows in the bottom bar, ⌥⌘↓ and ⌥⌘↑; in the minimap each note is an amber dot. Opening, saving or removing a note no longer moves the rows.</li>
+<li><strong>Recent comparisons</strong>: packages only. A .dre keeps no notes: closing with notes offers the package.</li>
+<li><strong>Smoother</strong>: rows stay put when you resize the window, and scrolling is fluid.</li>
+<li><strong>Line numbers</strong>: always shown, monospaced, centered on the line.</li>
+<li><strong>Window</strong>: the agent's chat is always at the side and can be resized; the minimap position is set in Settings; the context menu has Copy, Search With... and Difform's items.</li>
+</ul>
+<p class="small">Requires macOS 26 or later on Apple silicon. If you have 1.1 or later, Difform offers this version by itself; otherwise unzip and move Difform.app to Applications. Signed with Developer ID and notarized by Apple. After updating, reconnect the difform server in your agent (in Claude Code: /mcp, difform, Reconnect).</p>
+</body>
+</html>
