@@ -6,6 +6,7 @@
       "title": "Aomidori Flex",
       "version": "1.67",
       "minApp": "2.80",
+      "minAndroid": "1.0.0",
       "size": 37074,
       "sha256": "d17d7b5023d2cde88aba865db6be527da8a9390741bff10fc7bfd90ef6bdd664"
     },
@@ -14,6 +15,7 @@
       "title": "Aomidori Menta",
       "version": "1.67",
       "minApp": "2.80",
+      "minAndroid": "1.0.0",
       "size": 37264,
       "sha256": "2f7966e17087e679ed10fff61ddb0a8ef17c8762baa3a6da1887f49401975dbe"
     },
@@ -22,6 +24,7 @@
       "title": "RoccobotOS",
       "version": "1.67",
       "minApp": "2.80",
+      "minAndroid": "1.0.0",
       "size": 37346,
       "sha256": "51912393efd98cb66dc04cc3442db0e0337cc93850c0a47be75aa5a52f93ce7f"
     }
