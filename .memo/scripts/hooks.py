@@ -933,6 +933,43 @@ def stampa_ambiente(t, profondita=0):
     return None
 
 
+def testi_gh_api(t, cwd):
+    """The `title` and `body` fields of a `gh api` command, inline (`-f body=...`) or read from
+    the file of `-F body=@file`. Since the built-in GitHub MCP server was retired (Ritiro,
+    2026-12-04) pull requests and comments are written this way, and the `text` hook, which read
+    the fields of those MCP tools, no longer sees them."""
+    if len(t) < 2 or Path(t[0]).name != 'gh' or t[1] != 'api':
+        return []
+    testi, i = [], 2
+    while i < len(t):
+        a, valore, file_ok = t[i], None, False
+        for flag, legge in (('-f', False), ('--raw-field', False), ('-F', True), ('--field', True)):
+            if a == flag and i + 1 < len(t):
+                valore, file_ok = t[i + 1], legge
+                i += 1
+            elif a.startswith(flag + '=') and flag.startswith('--'):
+                valore, file_ok = a[len(flag) + 1:], legge
+            elif a.startswith(flag) and len(flag) == 2 and len(a) > 2:
+                valore, file_ok = a[2:], legge
+            if valore is not None:
+                break
+        i += 1
+        if valore is None or '=' not in valore:
+            continue
+        chiave, testo = valore.split('=', 1)
+        if chiave not in ('title', 'body'):
+            continue
+        if file_ok and testo.startswith('@') and testo != '@-':
+            f = Path(testo[1:])
+            f = f if f.is_absolute() else Path(cwd or '.') / f
+            try:
+                testo = f.read_text(encoding='utf-8')
+            except OSError:
+                continue
+        testi.append(testo)
+    return testi
+
+
 def mode_bash(ev):
     comando = (ev.get('tool_input') or {}).get('command') or ''
     for t in comandi_semplici(comando):
@@ -941,6 +978,12 @@ def mode_bash(ev):
             blocca(f'Comando bloccato: {motivo}. Le variabili d\'ambiente della sessione contengono '
                    'segreti (RULES_PASSWORD), che non si stampano mai: una variabile si legge per nome '
                    '(`printenv LANG`), e un segreto si usa senza stamparlo.')
+        testi = [x for x in testi_gh_api(t, ev.get('cwd')) if x.strip()]
+        if testi:
+            rc, out = refcheck('--text', stdin='\n\n'.join(testi))
+            if rc:
+                blocca('Comando bloccato: caratteri o formule fuori regola nel titolo o nel corpo '
+                       f'mandato con `gh api` (PR, issue o commento).\n{out}')
     if 'git' not in comando or 'commit' not in comando:
         return
     commit = commit_nel_comando(comando, ev.get('cwd'))

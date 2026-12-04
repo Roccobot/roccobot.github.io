@@ -23,6 +23,50 @@ def run_hook(command):
                           text=True, capture_output=True, timeout=60)
 
 
+class GhApiTextTests(unittest.TestCase):
+    """The title and the body of a pull request or a comment sent through `gh api` (Ritiro,
+    2026-12-04: the built-in GitHub MCP server is retired, and its tools were the only ones the
+    `text` hook checked) go through refcheck.py like any other composed text, inline or from the
+    file that `-F body=@file` reads."""
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def file(self, text):
+        f = Path(self.dir.name) / 'body.md'
+        f.write_text(text, encoding='utf-8')
+        return str(f)
+
+    def test_inline_body_with_a_long_dash_is_blocked(self):
+        r = run_hook("gh api repos/o/r/pulls -f title=Titolo -f body='Prima \u2014 dopo'".encode().decode('unicode_escape'))
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_body_from_a_file_is_read_and_blocked(self):
+        f = self.file('Il corso ' + chr(0x2014) + ' finito.')
+        r = run_hook(f'gh api repos/o/r/issues/1/comments -F body=@{f}')
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_title_with_an_apostrophe_accent_is_blocked(self):
+        # The faulty word is built here, so the source of this test passes the same check.
+        parola = 'Perch' + 'e' + chr(39)
+        r = run_hook(f'gh api repos/o/r/pulls -f title="{parola} va bene" -f head=b -f base=main')
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_clean_texts_pass(self):
+        f = self.file('Il corpo della PR, in ordine.')
+        r = run_hook(f'gh api repos/o/r/pulls -f title="Titolo pulito" -F body=@{f}')
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_other_fields_and_other_commands_pass(self):
+        for c in ('gh api -X PUT repos/o/r/pulls/1/merge -f merge_method=squash',
+                  "gh api repos/o/r/commits/x/check-runs --jq '.check_runs[]|.name'",
+                  "echo 'body=\u2014'".encode().decode('unicode_escape')):
+            r = run_hook(c)
+            self.assertEqual(r.returncode, 0, f'{c}: {r.stderr}')
+
+
 class EnvironmentTests(unittest.TestCase):
     BLOCKED = (
         'env',
