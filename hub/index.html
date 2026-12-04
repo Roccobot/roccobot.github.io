@@ -133,9 +133,9 @@
   /* Its touch area is 44 px tall too: down to the tile's edge, and the rest upwards, over the
      space under the note's letters */
   a.sub::after { content: ""; position: absolute; inset: -.55rem -.35rem -.85rem; }
-  /* Two second links on one line (Monochrome New Tab: the two stores' consoles), as far apart as
-     the two consoles under the section title */
-  .subs { display: flex; flex-wrap: wrap; column-gap: 1.6rem; }
+  /* Two second links on one line (Monochrome New Tab: the two stores' consoles). The gap is the
+     smallest that keeps their touch areas (a.sub::after, .35rem out on each side) apart */
+  .subs { display: flex; flex-wrap: wrap; column-gap: .9rem; }
   a.sub:hover { color: var(--link); text-decoration-thickness: 2px; }
   /* The north-east arrow (opens elsewhere) is drawn, in the text colour: Archivo has no U+2197, so
      another font drew it, and a phone may draw it as a colour emoji. Its box is as tall as Archivo's
