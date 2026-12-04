@@ -565,7 +565,7 @@
   var REGALO_URL = 'https://aomidori-codes.roccobot-b90.workers.dev';
   var REGALO_CHIAVE = 'aomidori-promo-code-2026-12-04';
   var regalo = { fase: 'chiuso', codice: null, restano: 0, totale: 0, copiato: false };
-  function leggiCodice() { try { return localStorage.getItem(REGALO_CHIAVE); } catch (e) { return null; } }
+  function leggiCodice() { try { localStorage.removeItem('aomidori-promo-code'); return localStorage.getItem(REGALO_CHIAVE); } catch (e) { return null; } }
   function salvaCodice(codice) { try { localStorage.setItem(REGALO_CHIAVE, codice); } catch (e) { /* the Worker remembers it too */ } }
 
   function disegnaRegalo(R) {
