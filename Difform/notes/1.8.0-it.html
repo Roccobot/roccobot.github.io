@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Le novità di Difform 1.8.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Le novità di Difform 1.8.0</h1>
+<ul>
+<li><strong>Modifica guidata</strong>: un doppio clic su qualunque riga la modifica anche in Modalità lettura, anche se la riga è uguale nei due file.</li>
+<li><strong>Uscita con un agente al lavoro</strong>: se un agente ha ancora confronti fuori dallo schermo, lavora senza finestre o sta parlando nella chat, Difform si nasconde, toglie la sua icona dal Dock e lo lascia finire per al massimo 15 minuti, poi si chiude da solo. L'icona nella barra dei menu lo dice e ha Esci adesso da Difform. Con la chat aperta, allo scadere dei 15 minuti l'icona nel Dock rimbalza e Difform chiede se lasciar lavorare l'agente per altri 15 minuti.</li>
+<li><strong>Niente riaperture dopo l'uscita</strong>: quando esci, gli agenti non riaprono più Difform da soli; lo riaprono solo start_session, il comando difform e tu. Collegare un agente a Difform non lo apre più.</li>
+<li><strong>Chat dell'agente</strong>: la chat integrata usa Sonnet con sforzo alto.</li>
+</ul>
+<p class="small">Richiede macOS 26 o successivo su Apple silicon. Se hai la 1.1 o successiva, Difform ti propone da sola questa versione; altrimenti decomprimi e sposta Difform.app in Applicazioni. Firmata con Developer ID e notarizzata da Apple. Dopo l'aggiornamento, ricollega il server difform nel tuo agente (in Claude Code: /mcp, difform, Reconnect).</p>
+</body>
+</html>
