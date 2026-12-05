@@ -205,7 +205,7 @@
      and -dark.webp, the Mac and the phone together since 2026-11-23 (see the head of the page);
      a landscape window from the owner's choice Orizzonte (2026-10-27), a portrait one per
      language up to then. In two columns it
-     takes all the room the words leave (Rocco's note of 2026-11-08: bigger, anchored at the top
+     takes the room left by the text column (Rocco's note of 2026-11-08: bigger, anchored at the top
      right, closer to the words): its top is on the icon's tile and its right edge on the cards'.
      Up to then it was 440 px wide, lined up with the right cards' glyphs, and ended 92 px above
      the words once the giveaway and the Android line were there.
@@ -221,20 +221,23 @@
   .schermata[hidden]{display:none}
   .schermata img{display:block; width:100%; height:auto; filter:var(--ombra-schermata)}
   @media (min-width:1000px){
-    /* Two columns: the words on the left, as narrow as the one-line subtitle under the icon's
-       row allows (min-content), and the screenshot on the right, in the rest (see above), its top
+    /* Two columns: the Italian subtitle sets the width on the left in both languages.
+       The screenshot takes the rest (see above), with its top
        on the icon's tile (the canvas has 100 px of margin in 1024, as in .icona). */
     .con-schermata .testa{
       grid-template-columns:min-content minmax(0,1fr); gap:32px; align-items:start;
     }
-    .con-schermata .parole{max-width:none}
+    .con-schermata .parole{max-width:none; contain:inline-size}
     /* Wider buttons next to the screenshot (Rocco, 2026-11-08): at 264 px they left 170 px of
        empty room before it, under the subtitle's width; as wide as the column (402 px) they were
        too much. At 340 px they end 94 px from it. */
     .con-schermata .parole{--tasto:340px}
-    /* The subtitle on one line (Rocco's note on 2.10-13: books and comics, short; from 2.00 to 2.10
-       it named the documents too and wrapped in two balanced lines). */
-    .con-schermata .sottotitolo{white-space:nowrap}
+    /* The visible subtitle and the invisible Italian reference share one grid cell. Only
+       the reference contributes to the width, so it follows the actual font metrics. */
+    .con-schermata .sottotitolo{display:grid; white-space:nowrap}
+    .con-schermata .sottotitolo::before,.con-schermata #sottotitolo{grid-area:1 / 1}
+    .con-schermata .sottotitolo::before{content:attr(data-riferimento); visibility:hidden}
+    .con-schermata #sottotitolo{contain:inline-size}
     .con-schermata .schermata{margin-top:calc(var(--icona) * 100 / 1024)}
   }
 
@@ -432,7 +435,7 @@
       scarica: 'Scarica Aomidori per macOS',
       sistema: 'macOS 27 o successivo, solo Apple Silicon',
       android: 'In arrivo su Android', scaricaAndroid: 'Scarica Aomidori per Android',
-      sistemaAndroid: 'Android 12 o successivo, ARM64. EPUB, CBZ e Markdown.',
+      sistemaAndroid: 'Android 12 o successivo, ARM64.',
       schermata: 'Aomidori con un libro aperto',
       fatti: [
         ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web, e le frecce cambiano capitolo. Niente impaginazione.'],
@@ -468,7 +471,7 @@
       scarica: 'Download Aomidori for macOS',
       sistema: 'macOS 27 or later, Apple Silicon only',
       android: 'Coming soon to Android', scaricaAndroid: 'Download Aomidori for Android',
-      sistemaAndroid: 'Android 12 or later, ARM64. EPUB, CBZ and Markdown.',
+      sistemaAndroid: 'Android 12 or later, ARM64.',
       schermata: 'Aomidori with a book open',
       fatti: [
         ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page, and the arrow keys change chapter. No pagination.'],
@@ -516,6 +519,8 @@
       .replace(/([.!?]) (\S+) (?=\S)/g, '$1 $2' + NB)
       .replace(/ ([\p{L}']{1,6}[.!?])(?=\s|$)/gu, NB + '$1');
   }
+
+  el('sottotitolo').parentElement.dataset.riferimento = lega(TESTI.it.sottotitolo);
 
   // The theme follows the system until the visitor picks one, for this visit only (AIV's rule).
   var stato = { lingua: linguaIniziale(), scelto: null };
