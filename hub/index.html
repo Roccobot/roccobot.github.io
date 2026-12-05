@@ -133,8 +133,8 @@
   /* Its touch area is 44 px tall too: down to the tile's edge, and the rest upwards, over the
      space under the note's letters */
   a.sub::after { content: ""; position: absolute; inset: -.55rem -.35rem -.85rem; }
-  /* Two second links on one line (Monochrome New Tab: the two stores' consoles), one space apart
-     like two words: their touch areas keep the 44 px height but not the side margins, which would
+  /* Two second links on one line (Monochrome New Tab: the two stores' consoles), two spaces apart
+     (a no-break space and a space, which do not collapse into one): their touch areas keep the 44 px height but not the side margins, which would
      overlap, so a tap on the space opens the tile's main link */
   .subs { display: block; margin-top: .1rem; font-size: .9rem; }
   .subs a.sub { display: inline; margin-top: 0; font-size: inherit; }
@@ -238,7 +238,7 @@
   <section aria-labelledby="t-add">
     <h2 id="t-add">Componenti aggiuntivi</h2>
     <ul class="tiles">
-      <li><div class="tile"><a class="name" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Monochrome New Tab</a><span class="note">Estensione per <a class="inl" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Chromium</a> e <a class="inl" href="https://addons.mozilla.org/it/developers/addon/monochrome-new-tab/" target="_blank" rel="noopener">Firefox</a></span><span class="subs"><a class="sub" href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener">Dev Console</a> <a class="sub" href="https://addons.mozilla.org/it/developers/" target="_blank" rel="noopener">Firefox Addons</a></span></div></li>
+      <li><div class="tile"><a class="name" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Monochrome New Tab</a><span class="note">Estensione per <a class="inl" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Chromium</a> e <a class="inl" href="https://addons.mozilla.org/it/developers/addon/monochrome-new-tab/" target="_blank" rel="noopener">Firefox</a></span><span class="subs"><a class="sub" href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener">Dev Console</a>&nbsp; <a class="sub" href="https://addons.mozilla.org/it/developers/" target="_blank" rel="noopener">Firefox Addons</a></span></div></li>
       <li><a href="https://roccobot.github.io/userscripts/" target="_blank" rel="noopener"><span class="name">Userscript</span><span class="note">Collezione di script utente<br>per Violentmonkey</span></a></li>
     </ul>
   </section>
