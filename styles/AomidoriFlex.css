@@ -1,6 +1,6 @@
 /*
 #NAME: Aomidori Flex
-#VERSION: 1.67
+#VERSION: 1.68
 #NOTE: The default style of Aomidori.
 #COMMENT: Reading style for EPUB and Markdown documents.
 */
@@ -130,7 +130,7 @@ p {
   /* Separate paragraphs with vertical spacing rather than first-line indentation. */
   text-indent: 0;
   margin: 0;
-  text-align: left;
+  text-align: start;
   font-size: 100%;
   font-weight: inherit;
   line-height: inherit;
@@ -258,7 +258,7 @@ h3 + h4, h3 + .subheading, h3 + .titoletto {
 
 /* Align Markdown headings with the document text. */
 .markdown-body :is(h1, h2, h3, h4) {
-  text-align: left;
+  text-align: start;
 }
 
 /* Small capitals since 1.61 (Rocco's choice C, 2026-11-06, from previews: the small letters were
@@ -314,9 +314,16 @@ Reference rule with expanded letter spacing.
   text-indent: 0;
 }
 
+/* Since 1.68 the sides follow the text's direction (Aomidori 3.1.0, Rocco's note A on the 3.0.0
+   round: a book in Arabic reads from the right): alignment is `start`, and each side margin or
+   padding is written twice, the physical one first for a reader that does not know the logical
+   properties (Episteme 1.0.60 reads only the physical ones, and `start` as `left`: checked in its
+   `CssParser.kt`), then the logical one, which in a text that runs from left to right says the
+   same. */
 .vv {
   text-indent: -1em;
   margin-left: 3em;
+  margin-inline: 3em 0;
 }
 
 /* Remove paragraph gaps between consecutive verse elements. */
@@ -341,6 +348,7 @@ p + p.vv {
   text-indent: 0;
   margin-left: 3em;
   margin-right: 2em;
+  margin-inline: 3em 2em;
   margin-top: 0.5em;
 }
 
@@ -377,6 +385,7 @@ p + p.vv {
 
 div.index p {
   margin-left: 2em;
+  margin-inline: 2em 0;
   text-indent: 0;
 }
 
@@ -834,7 +843,7 @@ strong {
   margin: 1.5em auto;
   padding: 0.65em 1em;
   text-indent: 0;
-  text-align: left;
+  text-align: start;
   background: none;
   border: 0;
   border-radius: var(--brano-raggio);
@@ -844,7 +853,7 @@ strong {
 }
 
 :is(blockquote:where(:not(.markdown-alert)), .side, .epigraph, [epub\:type~='epigraph'], [role='doc-epigraph']) :where(p, .right, .center) {
-  text-align: left;
+  text-align: start;
   text-indent: 0;
 }
 
@@ -853,8 +862,9 @@ p.vv {
   /* The -1px below: see `.vv + .vv` (1.63), for Episteme's zero-margin spacing. */
   margin: 0 0 -1px 0;
   padding: 0 1em 0 2em;
+  padding-inline: 2em 1em;
   text-indent: -1em;
-  text-align: left;
+  text-align: start;
   background: var(--brano-fondo);
   border: 0;
   border-radius: 0;
@@ -901,8 +911,9 @@ p.vv > :is(i, em):only-child {
   display: block;
   margin: 0;
   padding: 0 1em 0 2em;
+  padding-inline: 2em 1em;
   text-indent: -1em;
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   background: none;
   border: 0;
