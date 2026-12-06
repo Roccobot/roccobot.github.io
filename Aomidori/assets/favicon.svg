@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="252 270 520 520">
-<!-- The glyph of Graphe's icon (aomidori-v2.svg): the open book with its tategaki columns,
-     on the owner's request in his brand colour #43B59E, the columns cut out. Same paths, no
-     redrawing. Author: Rocco Casadei, a.k.a. Roccobot -->
-<defs><mask id="columns" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-<rect width="1024" height="1024" fill="#fff"/>
-<path d="M676,410 L676,650 M596,410 L596,600 M428,410 L428,646 M348,410 L348,596" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round"/>
-</mask></defs>
-<g fill="#43B59E" stroke="#43B59E" stroke-width="22" stroke-linejoin="round" mask="url(#columns)">
-<path d="M500,372 C430,330 340,322 276,338 L276,690 C340,676 430,684 500,724 Z"/>
-<path d="M524,372 C594,330 684,322 748,338 L748,690 C684,676 594,684 524,724 Z"/>
-</g>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="496" height="426" viewBox="0 0 496 426">
+  <title>Artboard 2</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="_02_-_Righe_in_curva" data-name="02 - Righe in curva" d="M2 36 C2 29 5 24 12 22 C83 4 162 9 230 51 C237 55.3 243 59 248 59 C253 59 259 55.3 266 51 C334 9 413 4 484 22 C491 24 494 29 494 36 L494 380 C494 386 490 390 483 389 C406 375 330 386 264 411 C257 413.65 253 416 248 416 C243 416 239 413.65 232 411 C166 386 90 375 13 389 C6 390 2 386 2 380 Z M52 98 L52 292 C52 299.732 58.268 306 66 306 C73.732 306 80 299.732 80 292 L80 98 C80 90.268 73.732 84 66 84 C58.268 84 52 90.268 52 98 Z M114 103 L114 265 C114 272.732 120.268 279 128 279 C135.732 279 142 272.732 142 265 L142 103 C142 95.268 135.732 89 128 89 C120.268 89 114 95.268 114 103 Z M176 117 L176 337 C176 344.732 182.268 351 190 351 C197.732 351 204 344.732 204 337 L204 117 C204 109.268 197.732 103 190 103 C182.268 103 176 109.268 176 117 Z M292 117 L292 313 C292 320.732 298.268 327 306 327 C313.732 327 320 320.732 320 313 L320 117 C320 109.268 313.732 103 306 103 C298.268 103 292 109.268 292 117 Z M354 103 L354 267 C354 274.732 360.268 281 368 281 C375.732 281 382 274.732 382 267 L382 103 C382 95.268 375.732 89 368 89 C360.268 89 354 95.268 354 103 Z M416 98 L416 318 C416 325.732 422.268 332 430 332 C437.732 332 444 325.732 444 318 L444 98 C444 90.268 437.732 84 430 84 C422.268 84 416 90.268 416 98 Z" fill="#43b59e"/>
+  </g>
 </svg>
