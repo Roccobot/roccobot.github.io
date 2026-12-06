@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Le novità di Difform 1.10.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Le novità di Difform 1.10.0</h1>
+<ul>
+<li>La ricerca è pronta appena premi <span class="nw">Comando-F</span>, così scrivere non modifica più il documento. Con Invio il campo non lampeggia più e Esc chiude la ricerca in ogni modalità.</li>
+<li>'Modifica la nota' compare solo nel menu contestuale di una nota chiusa, mai mentre la scrivi.</li>
+<li>La chat dell'agente è sempre accesa quando scegli come lavorare con un agente e continua la conversazione dell'agente che ha chiamato. Ti saluta con il nome dell'agente e il suo bordo ora arriva in alto anche in un confronto vuoto.</li>
+<li>Difform si accorge quando il connettore dell'agente non c'è più: la chat si chiude con un avviso. Un Difform avviato da un agente e mai usato si chiude da solo dopo 30 secondi, e <span class="nw">Comando-Q</span> lo chiude subito se non c'è nessun agente collegato.</li>
+</ul>
+<p class="small">Richiede macOS 26 o successivo su Apple silicon. L'app è firmata con Developer ID e notarizzata da Apple.</p>
+</body>
+</html>

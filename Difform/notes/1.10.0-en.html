@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Difform 1.10.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Difform 1.10.0</h1>
+<ul>
+<li>Search is ready as soon as you press <span class="nw">Command-F</span>, so typing never edits the document. Return no longer makes the field flicker, and Escape closes the search in every mode.</li>
+<li>'Edit note' appears only in the context menu of a closed note, never while you are writing it.</li>
+<li>The agent chat is always on when you choose how Difform works with an agent, and it continues the conversation of the agent that called. It greets you with the agent's name, and its edge now reaches the top of an empty comparison window.</li>
+<li>Difform notices when the agent's connector is gone: the chat closes with a notice. A Difform launched by an agent and never used quits by itself after 30 seconds, and <span class="nw">Command-Q</span> quits at once when no agent is connected.</li>
+</ul>
+<p class="small">Requires macOS 26 or later on Apple silicon. The app is signed with Developer ID and notarized by Apple.</p>
+</body>
+</html>
