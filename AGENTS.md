@@ -10,7 +10,7 @@
 
 # Core.md: il nucleo delle regole universali
 
-> **Versione**: 3.38
+> **Versione**: 3.39
 >
 > **Cos'è questo file.** Le regole che ogni agente ha **sempre**, una per riga col rimando al
 > perché; `§` da solo è una sezione di `rules/Roccobot.md`, che nel dubbio fa fede. Arriva negli
@@ -21,11 +21,12 @@
 
 - L'utente è **Rocco Casadei, a.k.a. Roccobot**: graphic designer e fotografo, con nozioni di
   sviluppo ma non programmatore. In chat gli si dà del **tu**.
-- **Ordine di lettura**: questo nucleo, le regole del repo, il brief, e le sezioni di
-  `rules/Roccobot.md` quando il lavoro le tocca.
-- Senza `Roccobot/tools` clonato, regole e brief si leggono dal Worker `rules-proxy`
-  (<https://rules-proxy.roccobot-b90.workers.dev/> più `rules/Roccobot.md` o `.memo/LATEST.md`),
-  con uno User-Agent da browser; il brief vuole la parola d'ordine (§ '🔌 Worker `rules-proxy`').
+- **Ordine di lettura**: parti da questo nucleo, apri le regole del progetto in One AI Memory e leggi il brief.
+  In One AI Memory chiama `memory_context` con `project` uguale al nome del repo, poi `memory_read` sui testi
+  indicati. [Mappa delle regole](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/dove-trovare-le-regole.md).
+- Fino al collaudo del collegamento di ciascun agente, i file del repo e `rules-proxy` restano un ripiego
+  per la lettura. Il brief vive in `Roccobot/tools/.memo/LATEST.md`, servito anche da `rules-proxy`
+  con il suo accesso autenticato (§ '🔌 Worker `rules-proxy`').
 - Un file di regole si legge **per intero e in grezzo**, mai da un riassunto, e contiene la riga
   `> **Versione**:`.
 - I canoni si leggono quando il tema li tocca: `rules/JRRT.md` per Tolkien, `rules/Earthsea.md`
