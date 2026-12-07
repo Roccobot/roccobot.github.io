@@ -165,10 +165,11 @@ numero per scelta dell'utente.
   servono alle app ma a nessuna in particolare, e fino al 2026-11-27 erano due tessere dei link (sua
   richiesta). **'Componenti aggiuntivi'**, quasi app ma non del tutto (sue richieste del
   2026-11-27): due tessere fatte come quelle dei link, **Monochrome New Tab** e **Userscript**.
-  La tessera di Monochrome New Tab porta alla sua pagina sul Chrome Web Store da ogni punto, e
-  dal 2026-12-04 (sua richiesta) dice `Estensione per Chromium e Firefox`, coi due nomi come link
-  (Chromium alla stessa pagina, Firefox alla sua pagina sviluppatore di addons.mozilla.org);
-  sotto, sulla stessa riga, i link alle due console, `Dev Console` (Chrome Web Store) e `Firefox
+  Il titolo della tessera di Monochrome New Tab porta alla sua pagina sul Chrome Web Store.
+  Dal 2026-12-04 (sua richiesta) la tessera dice `Estensione per Chromium e Firefox`, coi due nomi
+  come link: `Chromium` al Chrome Web Store, `Firefox` alla scheda pubblica su Mozilla Add-ons
+  dal 2026-12-07 (sua richiesta).
+  Sotto, sulla stessa riga, i link alle due console, `Dev Console` (Chrome Web Store) e `Firefox
   Addons`. Non hanno un mini-sito né un DF, e per questo non sono schede come le
   altre. **'Riferimenti e utility'** (fino al 2026-11-27 'Link utili'), tessere con un titolo e una
   riga di spiegazione, raggruppate per tema (gli strumenti di lavoro, con `Design System` in fondo,
