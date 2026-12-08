@@ -12,7 +12,7 @@
 
 | script | a che cosa serve |
 |---|---|
-| `refcheck.py` | i controlli sui file di regole, sulle righe aggiunte (`--diff`) e su un testo (`--text`) |
+| `refcheck.py` | i controlli sui file di regole, sulle righe aggiunte (`--diff`), su un testo (`--text`) e sulle note One AI Memory (`--oam DIRECTORY`) |
 | `test_refcheck.py` | le prove di `refcheck.py`, che girano anche nell'Action `rules-check` |
 | `char-exceptions.json` | il registro delle citazioni autorizzate a contenere caratteri altrimenti vietati |
 | `hooks.py` | il dispatcher degli hook di Claude per tutti i repo clonati accanto all'hub |
@@ -20,7 +20,7 @@
 | `githook.py` | i controlli degli hook di git e dell'Action `rules-check`, per tutti gli agenti; prima di un commit di solo testo avvisa dei flussi di prove che farebbe partire (`Freno`) |
 | `test_githook.py` | le prove dell'avviso `Freno` (un filtro per esclusione si sveglia su `.scratch/`, uno per inclusione no) e dell'avviso sul brief cambiato senza il timbro `Last turn` rifatto |
 | `shared.py` | i valori e i due aiuti di git che servono a più script, scritti una volta sola: quali file sono di regole, la bacheca, Rocco e il Worker, il ramo principale di un clone e il suo `fetch` (`Vaglio`, Macchine-17) |
-| `catchup.py` | che cosa è arrivato dopo il timbro `Last turn` del brief, e il timbro stesso (`--stamp`) |
+| `catchup.py` | che cosa è arrivato dopo il timbro `Last turn` del brief, comprese le modifiche Markdown nel clone `ai-memory`, e il timbro stesso (`--stamp`) |
 | `closecard.py` | chiude una card della bacheca in un comando solo: in cima a `Fatte`, spuntata, senza l'assegnazione all'utente e col commento dell'esito (`Contromisura-03`) |
 | `test_closecard.py` | le prove delle scelte di `closecard.py`, senza chiamare Trello |
 | `rules_password.py` | dove gli script trovano la parola delle regole del Worker: prima il file `~/.config/roccobot/rules-password` del Mac di Rocco, poi la variabile `RULES_PASSWORD`; la restituisce e non la stampa mai (`Parola-01`) |

@@ -43,7 +43,7 @@ jobs:
       # broken. Characters, links, titles, added lines and messages are checked all the same,
       # and the full check runs in tools itself and in every Claude session.
       - name: tools
-        if: github.event.repository.name != 'tools'
+        if: github.event.repository.name != 'tools' && github.event.repository.name != 'ai-memory'
         env:
           GIT_TERMINAL_PROMPT: '0'
         run: |
@@ -55,6 +55,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 ../roccobot.github.io/.memo/scripts/githook.py ci "$BASE" "$HEAD"
+
+      - name: Note e rimandi One AI Memory
+        if: github.event.repository.name == 'ai-memory'
+        working-directory: ai-memory
+        run: python3 ../roccobot.github.io/.memo/scripts/refcheck.py --oam .
 
       # The tests below exercise the hub's own scripts, which a run in another repo does not
       # change: they run here only (Vaglio, Macchine-15), and save a step in every other repo.

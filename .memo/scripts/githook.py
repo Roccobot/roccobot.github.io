@@ -261,7 +261,18 @@ def main(argv):
         staged = git('diff', '--cached', '-M')
         if stale_stamp(staged):
             print(STAMP_WARNING, file=sys.stderr)
-        return report(check_diff(staged), 'commit bloccato')
+        problems = check_diff(staged)
+        origin = git('config', '--get', 'remote.origin.url').strip().lower().rstrip('/').removesuffix('.git')
+        oam = origin.endswith(('github.com/roccobot/ai-memory', 'github.com:roccobot/ai-memory'))
+        if oam and any(path.lower().endswith('.md') for path in git(
+                'diff', '--cached', '--name-only', '--no-renames', '-z').split('\0')):
+            root = git('rev-parse', '--show-toplevel').strip()
+            rc, out = refcheck('--oam', root, '--staged')
+            if rc:
+                problems.append(out)
+            else:
+                print(out)
+        return report(problems, 'commit bloccato')
     if mode == 'commit-msg' and len(argv) == 2:
         text = Path(argv[1]).read_text(encoding='utf-8')
         if not has_agent(clean_message(text)):

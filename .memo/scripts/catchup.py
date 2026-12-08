@@ -113,7 +113,7 @@ def main(argv):
                 h, author, subject = line.split('\x1f')[:3]
                 current = [h, author, subject, agents.get(h, ''), False]
                 commits.append(current)
-            elif line and current and SENSITIVE.search(line):
+            elif line and current and (SENSITIVE.search(line) or (label(repo) == 'ai-memory' and line.lower().endswith('.md'))):
                 current[4] = True
         if not commits:
             continue

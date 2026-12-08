@@ -10,6 +10,8 @@ Uso: python3 .memo/scripts/refcheck.py [-v]
      python3 .memo/scripts/refcheck.py --text FILE   (solo i caratteri; senza FILE, da stdin)
      python3 .memo/scripts/refcheck.py --html PAGINA.html   (i caratteri del testo visibile)
      python3 .memo/scripts/refcheck.py --fix FILE   (corregge gli accenti a lista chiusa)
+     python3 .memo/scripts/refcheck.py --oam DIRECTORY   (note e link di One AI Memory)
+     python3 .memo/scripts/refcheck.py --oam DIRECTORY --staged   (snapshot del prossimo commit)
      git diff --cached | python3 .memo/scripts/refcheck.py --diff   (accenti, righe aggiunte;
                                                     anche --diff FILE)
 Esce 1 se trova difetti, 0 se è tutto in ordine, 2 se non ha niente da controllare (nessun
@@ -43,7 +45,9 @@ import os
 import json
 import re
 import select
+import subprocess
 import sys
+from urllib.parse import unquote, urlsplit
 import unicodedata
 from pathlib import Path
 
@@ -1864,7 +1868,96 @@ def main_diff():
     return 1
 
 
+OAM_HOST = 'one-ai-memory.roccobot-b90.workers.dev'
+OAM_MAX_BYTES = 200_000
+OAM_LINK = re.compile(r'\]\(\s*<?([^\s)>]+?\.md)>?(?:#[^)]*)?\s*\)', re.I)
+
+
+def oam_notes(root, staged):
+    def command(*args):
+        return subprocess.check_output(['git', '-C', str(root), *args])
+
+    if not root.is_dir():
+        raise ValueError(f'cartella della memoria non trovata: {root}')
+    def is_note(name):
+        return name.lower().endswith('.md') and not any(part.startswith('.') for part in name.split('/'))
+
+    if staged:
+        entries = command('ls-files', '--stage', '-z').decode().rstrip('\0').split('\0')
+        notes = {}
+        for entry in filter(None, entries):
+            fields, name = entry.split('\t', 1)
+            if not is_note(name):
+                continue
+            mode, oid, stage = fields.split()
+            if stage != '0' or mode not in ('100644', '100755'):
+                raise ValueError(f'nota non regolare o in conflitto: {name}')
+            notes[name] = command('cat-file', 'blob', oid)
+        return notes
+
+    notes = {}
+    for path in root.rglob('*'):
+        name = path.relative_to(root).as_posix()
+        if is_note(name) and (path.is_file() or path.is_symlink()):
+            if path.is_symlink():
+                raise ValueError(f'nota collegata simbolicamente: {name}')
+            notes[name] = path.read_bytes()
+    return notes
+
+
+def oam_target(url):
+    parsed = urlsplit(url)
+    if parsed.scheme or parsed.netloc:
+        if parsed.hostname != OAM_HOST or not parsed.path.startswith('/memory/'):
+            return None
+        return unquote(parsed.path.removeprefix('/memory/'))
+    return unquote(parsed.path).removeprefix('./').lstrip('/')
+
+
+def main_oam(args):
+    if len(args) not in (1, 2) or (len(args) == 2 and args[1] != '--staged'):
+        print('uso: refcheck.py --oam DIRECTORY [--staged]', file=sys.stderr)
+        return 2
+    try:
+        notes = oam_notes(Path(args[0]), '--staged' in args)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        print(f'refcheck OAM: {error}', file=sys.stderr)
+        return 2
+
+    if 'context.md' not in notes:
+        print('refcheck OAM: context.md mancante', file=sys.stderr)
+        return 1
+    problems = []
+    oversized = {name for name, data in notes.items() if len(data) > OAM_MAX_BYTES}
+    for name in sorted(oversized):
+        problems.append(f'{name}: supera {OAM_MAX_BYTES} byte')
+    count = 0
+    for name, data in sorted(notes.items()):
+        try:
+            content = data.decode('utf-8')
+        except UnicodeDecodeError:
+            problems.append(f'{name}: codifica diversa da UTF-8')
+            continue
+        for match in OAM_LINK.finditer(content):
+            try:
+                target = oam_target(match[1])
+            except ValueError:
+                target = ''
+            if target is None:
+                continue
+            count += 1
+            if target not in notes or target in oversized:
+                line = content.count('\n', 0, match.start()) + 1
+                problems.append(f'{name}:{line}: rimando OAM non raggiungibile: {match[1]}')
+    for problem in problems:
+        print(f'!! {problem}', file=sys.stderr)
+    print(f'refcheck OAM: {len(notes)} note, {count} rimandi interni, {len(problems)} problemi')
+    return int(bool(problems))
+
+
 def main():
+    if sys.argv[1:2] == ['--oam']:
+        return main_oam(sys.argv[2:])
     if "--text" in sys.argv:
         return main_text()
     if "--html" in sys.argv:
