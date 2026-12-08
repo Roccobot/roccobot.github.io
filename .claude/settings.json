@@ -16,6 +16,14 @@
       "mcp__claude-code-remote__subscribe_pr_activity",
       "mcp__Claude_Code_Remote__unsubscribe_pr_activity",
       "mcp__claude-code-remote__unsubscribe_pr_activity",
+      "mcp__memory__memory_context",
+      "mcp__memory__memory_search",
+      "mcp__memory__memory_read",
+      "mcp__memory__memory_history",
+      "mcp__memory__memory_write",
+      "mcp__memory__memory_edit",
+      "mcp__memory__memory_append",
+      "mcp__memory__memory_delete",
       "Read(/.memo/**)",
       "Edit(/.memo/**)",
       "Read(/CLAUDE.md)",
@@ -72,7 +80,7 @@
         ]
       },
       {
-        "matcher": "Artifact|AskUserQuestion",
+        "matcher": "Artifact|AskUserQuestion|.*memory_(write|edit|append)",
         "hooks": [
           {
             "type": "command",

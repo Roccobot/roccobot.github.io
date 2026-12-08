@@ -1045,6 +1045,21 @@ def mode_bash(ev):
 # ── testo: quello che si compone dentro una chiamata a uno strumento ─────────
 
 CAMPI_TESTO = ('title', 'body', 'question', 'header', 'label', 'description')
+# One AI Memory MCP write tools: old_text is intentionally excluded from memory_edit so an agent
+# can fix an existing forbidden character without the hook rejecting the search passage itself.
+CAMPI_OAM = {
+    'memory_write': ('content', 'reason'),
+    'memory_edit': ('new_text', 'reason'),
+    'memory_append': ('text', 'title', 'reason'),
+}
+
+
+def oam_tool_base(nome):
+    """Returns the OAM write tool name (memory_write/edit/append) regardless of MCP server prefix."""
+    for base in CAMPI_OAM:
+        if nome == base or nome.endswith('__' + base):
+            return base
+    return None
 
 
 def raccogli(x, fuori):
@@ -1071,7 +1086,14 @@ def mode_text(ev):
             blocca(f'Pubblicazione bloccata: caratteri o formule fuori regola nel testo visibile di {f}.\n{out}')
         return
     testi = []
-    raccogli(ti, testi)
+    base_oam = oam_tool_base(nome)
+    if base_oam:
+        for campo in CAMPI_OAM[base_oam]:
+            val = ti.get(campo)
+            if isinstance(val, str):
+                testi.append(val)
+    else:
+        raccogli(ti, testi)
     # Campi tutti vuoti: niente da controllare, e `--text` senza testo esce 2.
     if not any(t.strip() for t in testi):
         return

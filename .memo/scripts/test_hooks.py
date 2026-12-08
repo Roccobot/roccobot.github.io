@@ -609,5 +609,59 @@ class TurnTimeTests(unittest.TestCase):
         self.assertLessEqual(given[0], h.PASSO0_MASSIMO)
 
 
+class OamMcpTextTests(unittest.TestCase):
+    """PreToolUse text hook on One AI Memory MCP write tools: blocks forbidden characters and
+    apostrophe accents in new content, while allowing memory_edit to replace a faulty old_text."""
+
+    def run_text(self, tool_name, tool_input):
+        event = {'tool_name': tool_name, 'tool_input': tool_input, 'cwd': '/tmp'}
+        return subprocess.run([sys.executable, str(SCRIPT), 'text'], input=json.dumps(event),
+                              text=True, capture_output=True, timeout=60)
+
+    def test_memory_write_with_em_dash_is_blocked(self):
+        r = self.run_text('mcp__memory__memory_write', {
+            'path': 'progetti/test.md',
+            'content': 'Prima ' + chr(0x2014) + ' dopo.',
+            'reason': 'aggiorna nota',
+        })
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_memory_edit_with_curly_apostrophe_in_new_text_is_blocked(self):
+        r = self.run_text('mcp__memory__memory_edit', {
+            'path': 'progetti/test.md',
+            'old_text': 'Vecchio testo.',
+            'new_text': 'L' + chr(0x2019) + 'altro testo.',
+            'reason': 'aggiorna nota',
+        })
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_memory_edit_fixing_faulty_old_text_passes(self):
+        r = self.run_text('mcp__one-ai-memory__memory_edit', {
+            'path': 'progetti/test.md',
+            'old_text': 'Prima ' + chr(0x2014) + ' dopo.',
+            'new_text': 'Prima: dopo.',
+            'reason': 'corregge trattino lungo',
+        })
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_memory_append_with_apostrophe_accent_is_blocked(self):
+        parola = 'Perch' + 'e' + chr(39)
+        r = self.run_text('mcp__memory__memory_append', {
+            'path': 'lezioni.md',
+            'title': 'Titolo pulito',
+            'text': f'{parola} serve il controllo.',
+            'reason': 'nuova lezione',
+        })
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_clean_oam_writes_pass(self):
+        r = self.run_text('mcp__memory__memory_write', {
+            'path': 'progetti/test.md',
+            'content': 'Testo pulito, con accenti veri: perché è così.',
+            'reason': 'aggiorna scheda',
+        })
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
