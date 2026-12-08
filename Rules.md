@@ -812,7 +812,7 @@ poi divergerebbe.
 ## 🚀 Protocollo di avvio
 
 > Valgono per Claude; per gli altri agenti l'avvio è l'ordine di lettura del nucleo (`AGENTS.md`
-> § '🧭 Come si legge il resto').
+> § '🧭 Avvio obbligatorio (One AI Memory)').
 
 I file di regole vivono in `rules/` del repo `Roccobot/tools`. All'avvio di ogni
 sessione:
