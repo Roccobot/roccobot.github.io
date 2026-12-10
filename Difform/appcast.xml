@@ -13,6 +13,16 @@
         <description>Updates of Difform, the download edition</description>
         <language>en</language>
         <item>
+            <title>Difform 1.12.0</title>
+            <pubDate>Thu, 10 Dec 2026 17:53:59 GMT</pubDate>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>1.12.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://roccobot.github.io/Difform/notes/1.12.0-en.html</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink xml:lang="it">https://roccobot.github.io/Difform/notes/1.12.0-it.html</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/Roccobot/Difform/releases/download/v1.12.0/Difform-1.12.0.zip" sparkle:edSignature="XOOka+W+2gKddnTjxIpwnTXsCjGYZy1GLxZnX5X+El0vJmPagHc1nj4Q8Acr2mYIDXsKVbsRkVzYSJpiUKc7CA==" length="8684150" type="application/octet-stream"/>
+        </item>
+        <item>
             <title>Difform 1.11.0</title>
             <pubDate>Thu, 10 Dec 2026 15:57:58 GMT</pubDate>
             <sparkle:version>19</sparkle:version>
