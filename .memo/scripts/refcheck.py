@@ -26,8 +26,9 @@ Otto controlli:
   4. titoli VOLATILI              -> nessun titolo contiene date o versioni
   5. CARATTERI                    -> niente omografi, niente caratteri vietati fuori dal codice
   6. riquadro del brief           -> la copia in LATEST.md combacia con la sorgente nella skill
-  7. voci evase nel brief         -> niente segno di spunta né 'fatta e pubblicata', né titoli
-                                     FATTA, ADOTTATA, RITIRATA o CHIUSA; avviso sulle decisioni
+  7. voci evase nel brief         -> niente segno di spunta, 'fatta e pubblicata', '(fatta)' o
+                                     '(completata)', né titoli FATTA,
+                                     ADOTTATA, RITIRATA o CHIUSA; avviso sulle decisioni
                                      più vecchie di sette giorni
   8. card della bacheca           -> ogni lavoro in sospeso col nome in codice ha la sua card
 
@@ -1313,7 +1314,10 @@ def check_intro():
 # ✅, scritti da sessioni che a ogni rilascio aggiungevano 'fatta e pubblicata' invece di
 # cancellare la voce. Il segno di spunta è la firma di quella cronaca, e una voce aperta non ne
 # ha bisogno; la formula 'fatta e pubblicata' è la stessa cosa scritta a parole.
-EVASA = re.compile(r"✅|\bfatt[aoie] e pubblicat[aoie]\b", re.IGNORECASE)
+# Dal 2026-12-11 anche lo stato fra parentesi, `(fatta)` o `(completata, ...)`: la sezione sulla
+# migrazione a OAM ne aveva sei, scritte in minuscolo, che né la spunta né i titoli vedevano.
+EVASA = re.compile(r"✅|\bfatt[aoie] e pubblicat[aoie]\b|\((?:fatt|completat)[aoie]\b",
+                   re.IGNORECASE)
 # Oltre questa lunghezza il brief non si blocca, ma lo si dice: è il sintomo che arriva prima.
 BRIEF_RIGHE_AVVISO = 400
 # Il titolo di una voce che dichiara il lavoro chiuso (`Contromisura-01`, 2026-11-04). Il
