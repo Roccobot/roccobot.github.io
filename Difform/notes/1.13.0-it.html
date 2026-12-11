@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Le novità di Difform 1.13.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Le novità di Difform 1.13.0</h1>
+<p class="small">Ora puoi incollare un testo direttamente su A o su B, senza un file. Premi ⌘V nella schermata iniziale, clicca il pulsante Incolla o il piccolo campo sotto ogni area di rilascio. Con un lato già pieno, ⌘V riempie l'altro e il confronto si apre pronto da modificare, in modifica libera (si spegne in Impostazioni › Generali).</p>
+<p class="small">Una piccola scheda di anteprima mostra che cosa contiene ogni lato, un testo incollato o un file di testo, con il numero di righe e di caratteri. Sostituire o svuotare un lato offre Annulla per cinque secondi, nell'avviso in basso e con ⌘Z.</p>
+<p class="small">Ogni testo incollato ha una copia <code>TempA_</code> o <code>TempB_</code> e va nel Cestino quando chiudi il confronto senza salvarlo; dopo un arresto anomalo, File › Testi incollati recuperabili elenca ciò che è rimasto.</p>
+<p class="small">Puoi anche trascinare su A o su B un testo selezionato in un'altra app e incollare i file copiati nel Finder. Il connettore per gli agenti ha uno strumento nuovo, <code>paste_text</code>.</p>
+<p class="small">Richiede macOS 26 o successivo su Apple silicon. L'app è firmata con Developer ID e notarizzata da Apple. Licenza [PolyForm Shield 1.0.0](https://github.com/Roccobot/Difform/blob/v1.13.0/LICENSE.md).</p>
+</body>
+</html>

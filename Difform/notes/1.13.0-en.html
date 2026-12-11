@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Difform 1.13.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Difform 1.13.0</h1>
+<p class="small">You can now paste a text straight onto A or B, no file needed. Press ⌘V on the start screen, click the Paste button, or click the small field under each drop area. With one side filled, ⌘V fills the other one and the comparison opens, ready to edit in free editing (Settings › General turns that off).</p>
+<p class="small">A small preview sheet shows what each side holds, a pasted text or a text file, with its line and character counts. Replacing or clearing a side offers Undo for five seconds, on a toast and with ⌘Z.</p>
+<p class="small">Each pasted text is backed up as a <code>TempA_</code> or <code>TempB_</code> file and goes to the Trash when you close the comparison without saving it; after a crash, File › Recoverable pasted texts lists what was left behind.</p>
+<p class="small">You can also drop text selected in another app on A or B, and paste files copied in the Finder. The agent connector gets a <code>paste_text</code> tool.</p>
+<p class="small">Requires macOS 26 or later on Apple silicon. The app is signed with Developer ID and notarized by Apple. Licensed under the [PolyForm Shield License 1.0.0](https://github.com/Roccobot/Difform/blob/v1.13.0/LICENSE.md).</p>
+</body>
+</html>
