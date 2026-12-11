@@ -1,3 +1,5 @@
+<!-- Copia generata da One AI Memory (regole-di-progetto/roccobot.github.io) con .memo/scripts/oamcopy.py dell'hub: non si modifica qui, le regole si cambiano in OAM. -->
+
 # Rules.md: regole del repo roccobot.github.io
 
 > **Cos'è questo file.** Il testo completo delle regole dell'**hub**: il repository
