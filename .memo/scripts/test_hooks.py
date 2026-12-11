@@ -662,6 +662,15 @@ class OamMcpTextTests(unittest.TestCase):
         })
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_plugin_prefixed_tools_are_checked_like_the_others(self):
+        # In cloud sessions OAM comes from the Memory plugin: mcp__plugin_memory_memory__memory_*.
+        sporco = {'path': 'progetti/test.md', 'content': 'Prima ' + chr(0x2014) + ' dopo.',
+                  'reason': 'aggiorna nota'}
+        pulito = dict(sporco, content='Testo pulito, con accenti veri: perché è così.')
+        nome = 'mcp__plugin_memory_memory__memory_write'
+        self.assertEqual(self.run_text(nome, sporco).returncode, 2)
+        self.assertEqual(self.run_text(nome, pulito).returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()
