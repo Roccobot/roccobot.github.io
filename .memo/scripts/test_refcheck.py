@@ -518,6 +518,17 @@ class BriefDoneTests(unittest.TestCase):
         difetti, _ = self.check('- **La 4.96 è Fatta e pubblicata** il 2026-10-09\n')
         self.assertEqual(len(difetti), 1)
 
+    # 2026-12-11: six entries of the OAM migration carried their state in lowercase brackets.
+    def test_state_in_brackets_is_rejected(self):
+        difetti, _ = self.check('- **B, la guida (completata)**: creata\n'
+                                '- **A, verifiche (fatta)**:\n'
+                                '- **Divisione delle note (Completata, `326199b`)**: spezzate\n')
+        self.assertEqual([n for _, n, _ in difetti], [1, 2, 3])
+
+    def test_words_outside_brackets_pass(self):
+        difetti, _ = self.check('- la verifica è fatta a metà, la guida completata resta da rileggere\n')
+        self.assertEqual(difetti, [])
+
     def test_open_entries_pass(self):
         difetti, nota = self.check('- **Da fare**: la stringa della filigrana\n'
                                    '- la 0.52 è pubblicata, la 0.60 è in uscita\n')
