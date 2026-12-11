@@ -15,6 +15,8 @@
 | `refcheck.py` | i controlli sui file di regole, sulle righe aggiunte (`--diff`), su un testo (`--text`) e sulle note One AI Memory (`--oam DIRECTORY`) |
 | `test_refcheck.py` | le prove di `refcheck.py`, che girano anche nell'Action `rules-check` |
 | `char-exceptions.json` | il registro delle citazioni autorizzate a contenere caratteri altrimenti vietati |
+| `oamcopy.py` | ricostruisce da One AI Memory i file di regole che gli strumenti leggono ancora dal disco (`Rules.md` dell'hub e di `tools`, `rules/Roccobot.md`, `JRRT.md`, `Earthsea.md`), come copie generate; `--check` confronta senza scrivere. Lo lancia ogni giorno l'Action `oam-copies` di `tools` (Sgombero, `Strumenti-01`) |
+| `test_oamcopy.py` | le prove di `oamcopy.py`: le righe che OAM aggiunge in testa a ogni parte si tolgono, le parti si uniscono in ordine, i rimandi fra note diventano indirizzi del sito di OAM, e `--check` trova una modifica fatta a mano |
 | `hooks.py` | il dispatcher degli hook di Claude per tutti i repo clonati accanto all'hub |
 | `test_hooks.py` | le prove di `hooks.py`, che girano anche nell'Action `rules-check`: il blocco dei comandi che stampano l'ambiente o un segreto, la lettura della bacheca col segno per sessione, il promemoria sulla lingua, il passo 0 giornaliero, il riallineamento del turno e i suoi tempi, i controlli al commit lasciati agli hook di git |
 | `githook.py` | i controlli degli hook di git e dell'Action `rules-check`, per tutti gli agenti; prima di un commit di solo testo avvisa dei flussi di prove che farebbe partire (`Freno`) |
