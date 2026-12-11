@@ -644,6 +644,21 @@ class OamMcpTextTests(unittest.TestCase):
         })
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    # 2026-12-11: the hook gives refcheck the path of the note, so a Terramare quote registered for
+    # the canon note keeps its guillemets there, and only there.
+    def test_registered_quote_passes_only_in_its_note(self):
+        testo = 'Risposta: **\u00abTutte le cose hanno un nome\u00bb disse Ogion**'
+        canone = self.run_text('mcp__plugin_memory_memory__memory_edit', {
+            'path': 'regole-condivise/canone-terramare-01.md',
+            'old_text': 'Risposta', 'new_text': testo, 'reason': 'caporali della citazione',
+        })
+        self.assertEqual(canone.returncode, 0, canone.stderr)
+        altrove = self.run_text('mcp__plugin_memory_memory__memory_edit', {
+            'path': 'progetti/test.md',
+            'old_text': 'Risposta', 'new_text': testo, 'reason': 'caporali della citazione',
+        })
+        self.assertEqual(altrove.returncode, 2, altrove.stderr)
+
     def test_memory_append_with_apostrophe_accent_is_blocked(self):
         parola = 'Perch' + 'e' + chr(39)
         r = self.run_text('mcp__memory__memory_append', {

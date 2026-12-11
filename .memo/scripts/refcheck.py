@@ -1491,14 +1491,19 @@ def main_text():
     fonti = leggi_ingresso("--text")
     if fonti is None:
         return 2
+    # `--as=PERCORSO` dice a quale file il testo è destinato, quando non arriva da quel file: serve
+    # alle scritture su One AI Memory (`hooks.py`, modo `text`), perché le deroghe del registro
+    # (le citazioni di Terramare fra caporali) valgono per percorso. Dal 2026-12-11: senza, una
+    # nota del canone in OAM non poteva riavere i caporali che la deroga le consente.
+    come = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--as=")), None)
     esito = 0
     for nome, testo in fonti:
         di = f" di {nome}" if nome else ""
-        bad = char_defects(testo)
+        bad = char_defects(testo, come)
         # ⚠️ Il lessico si controlla ANCHE qui, e questo modo è il più importante dei tre: un
         # messaggio di commit e il corpo di una PR non passano da nessun altro controllo, e sono
         # esattamente i posti in cui le formule bandite sono ricomparse il 2026-09-03.
-        lex, avvisi = formula_defects(testo)
+        lex, avvisi = formula_defects(testo, come)
         if avvisi:
             print(f"\n~~ registro da guardare{di}, NON blocca: {len(avvisi)}")
             for n, col, forma, motivo in avvisi:

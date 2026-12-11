@@ -1097,7 +1097,14 @@ def mode_text(ev):
     # Campi tutti vuoti: niente da controllare, e `--text` senza testo esce 2.
     if not any(t.strip() for t in testi):
         return
-    rc, out = refcheck('--text', stdin='\n\n'.join(testi))
+    # A note of OAM is a file of the ai-memory clone next to the hub: its path lets refcheck apply
+    # the exceptions registered for that note (the Terramare quotes between guillemets).
+    destino = []
+    if base_oam and isinstance(ti.get('path'), str) and ti['path'].strip():
+        nota = ti['path'].strip().lstrip('/')
+        nota = nota if nota.endswith('.md') else nota + '.md'
+        destino = [f'--as={BASE / "ai-memory" / nota}']
+    rc, out = refcheck('--text', *destino, stdin='\n\n'.join(testi))
     if rc:
         blocca(f'Chiamata bloccata ({nome}): caratteri o formule fuori regola nel testo. Il messaggio '
                f'di commit passa da un file e si controlla da sé; questo testo no, per questo c\'è il gancio.\n{out}')

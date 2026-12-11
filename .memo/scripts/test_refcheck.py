@@ -65,6 +65,18 @@ class CaporaliTests(unittest.TestCase):
         self.assertTrue(refcheck.char_defects(quote, refcheck.TOOLS / 'Rules.md'))
         self.assertTrue(refcheck.char_defects('\u00abUna frase nuova\u00bb', path))
 
+    # 2026-12-11: a note of One AI Memory gets its text through the hook, not from a file, so
+    # `--text` takes the note's path with `--as=` and applies the exceptions of that note.
+    def test_text_command_applies_the_exceptions_of_the_note_given_with_as(self):
+        quote = 'Risposta: \u00abTutte le cose hanno un nome\u00bb disse Ogion.'
+        note = Path(self.fixture.name) / 'ai-memory/regole-condivise/canone-terramare-01.md'
+        def run(*args):
+            return subprocess.run([sys.executable, str(self.command_script), '--text', *args],
+                                  input=quote, text=True, capture_output=True).returncode
+        self.assertEqual(run(f'--as={note}'), 0)
+        self.assertEqual(run(), 1)
+        self.assertEqual(run(f'--as={note.with_name("canone-tolkien.md")}'), 1)
+
     def test_multiline_source_quote_survives_reflow(self):
         quote = '\u00abUn Signore dei Draghi è uno\n  con cui i draghi parlano\u00bb'
         self.assertEqual(refcheck.char_defects(quote, refcheck.TOOLS / 'rules/Earthsea.md'), [])
