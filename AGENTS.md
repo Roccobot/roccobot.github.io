@@ -10,7 +10,7 @@
 
 # Core.md: cartello d'avvio e salvagente universale
 
-> **Versione**: 3.42
+> **Versione**: 3.43
 >
 > **Cos'è questo file.** L'ingresso snello che ogni agente riceve in `AGENTS.md` tramite
 > `core-sync`: indirizza alla fonte unica delle regole in **One AI Memory (OAM)** e conserva solo
@@ -29,13 +29,10 @@
   `regole-condivise/universali.md`).
 - **Le regole si modificano solo in OAM** (scelta `Scrittura-01` di Rocco, 2026-12-11; la fase F
   della migrazione è chiusa lo stesso giorno). Nei repo dei progetti `Rules.md` e `worker/Rules.md`
-  sono rimandi alle note di OAM; `Rules.md` dell'hub e di `tools`, `rules/Roccobot.md`, `JRRT.md` ed
-  `Earthsea.md` sono copie generate ogni giorno dall'Action `oam-copies` di `tools`. Non si toccano:
+  sono rimandi alle note di OAM; `Rules.md` dell'hub e di `tools` e `rules/Roccobot.md` sono copie
+  generate ogni giorno dall'Action `oam-copies` di `tools`. Non si toccano:
   una regola nuova o cambiata va nella sua nota di OAM, con `memory_edit` e la `version` letta, e se
   deve arrivare subito a una copia si lancia `oam-copies` a mano.
-- **Canoni**: si leggono con `memory_read` solo quando il tema li tocca
-  (`regole-condivise/canone-tolkien.md` per Tolkien, `regole-condivise/canone-terramare.md` per
-  Terramare), mai a memoria.
 - **Ripiego senza OAM**: se la connessione MCP non è disponibile o non è ancora collaudata sul
   client, usa `rules-proxy` o i file del repo e segnalalo. Il brief trans-repo vive in
   `Roccobot/tools/.memo/LATEST.md`; le consegne dei progetti migrati vivono in OAM (`consegne/`).
@@ -46,8 +43,7 @@
 
 1. Le istruzioni esplicite dell'utente nella sessione corrente.
 2. Le regole del repo in cui si lavora (scheda e note in OAM, più il nucleo del repo sotto).
-3. I canoni, sui soli fatti (fonti, edizioni, attestazioni).
-4. Le regole universali (`regole-condivise/universali.md`).
+3. Le regole universali (`regole-condivise/universali.md`).
 
 Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga.
 
