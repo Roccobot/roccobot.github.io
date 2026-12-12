@@ -645,17 +645,17 @@ class OamMcpTextTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
     # 2026-12-11: the hook gives refcheck the path of the note, so a Terramare quote registered for
-    # the canon note keeps its guillemets there, and only there.
+    # the note keeps its guillemets there, and only there.
     def test_registered_quote_passes_only_in_its_note(self):
-        testo = 'Risposta: **\u00abTutte le cose hanno un nome\u00bb disse Ogion**'
+        testo = 'Sparvier chiese: \u00abTuaho? No, non si chiamava così\u00bb.'
         canone = self.run_text('mcp__plugin_memory_memory__memory_edit', {
-            'path': 'regole-condivise/canone-terramare-01.md',
-            'old_text': 'Risposta', 'new_text': testo, 'reason': 'caporali della citazione',
+            'path': 'regole-di-progetto/earthsea/rules-02.md',
+            'old_text': 'Sparvier chiese', 'new_text': testo, 'reason': 'caporali della citazione',
         })
         self.assertEqual(canone.returncode, 0, canone.stderr)
         altrove = self.run_text('mcp__plugin_memory_memory__memory_edit', {
             'path': 'progetti/test.md',
-            'old_text': 'Risposta', 'new_text': testo, 'reason': 'caporali della citazione',
+            'old_text': 'Sparvier chiese', 'new_text': testo, 'reason': 'caporali della citazione',
         })
         self.assertEqual(altrove.returncode, 2, altrove.stderr)
 
