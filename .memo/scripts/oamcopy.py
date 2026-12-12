@@ -30,8 +30,6 @@ COPIES = [
     (BASE / 'roccobot.github.io' / 'Rules.md', 'regole-di-progetto/roccobot.github.io', r'^rules-\d+[a-z]?\.md$'),
     (BASE / 'tools' / 'Rules.md', 'regole-di-progetto/tools', r'^rules-\d+[a-z]?\.md$'),
     (BASE / 'tools' / 'rules' / 'Roccobot.md', 'regole-condivise', r'^universali-\d+\.md$'),
-    (BASE / 'tools' / 'rules' / 'JRRT.md', 'regole-condivise', r'^canone-tolkien\.md$'),
-    (BASE / 'tools' / 'rules' / 'Earthsea.md', 'regole-condivise', r'^canone-terramare-\d+[a-z]?\.md$'),
 ]
 NOTICE = ('<!-- Copia generata da One AI Memory ({folder}) con .memo/scripts/oamcopy.py '
           'dell\'hub: non si modifica qui, le regole si cambiano in OAM. -->')

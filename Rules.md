@@ -334,17 +334,8 @@ l'`AGENTS.md` del repo in cui lavorano, col nucleo universale.
   caratteri, formato, git, test, **sviluppo software**, grafica, sicurezza). Ha in
   testa un **indice delle sezioni**: si guarda quello per sapere dov'è una cosa e
   dove scriverne una nuova.
-- **`rules/JRRT.md`**: il canone tolkieniano (priorità delle fonti, edizioni
-  ammesse, acronimi, divieti, verifica alla lettera).
-- **`rules/Earthsea.md`**: il canone di Terramare (opere, edizioni e traduttori italiani,
-  sigle, fonti scaricabili). Serve al progetto 'I Grandi di Terramare' (repo `Roccobot/earthsea`). ⚠️ **La sua filologia è di un
-  altro genere da quella tolkieniana**: ogni scritto pubblicato è canone per definizione, non
-  esistono apocrifi, e gli unici dubbi riguardano le scelte di traduzione italiana, sulle
-  quali decide l'utente.
 - **Lettura** via Worker `rules-proxy` (funziona anche a repo privato):
   - <https://rules-proxy.roccobot-b90.workers.dev/rules/Roccobot.md>
-  - <https://rules-proxy.roccobot-b90.workers.dev/rules/JRRT.md>
-  - <https://rules-proxy.roccobot-b90.workers.dev/rules/Earthsea.md>
 
   ⚠️ **I raw GitHub NON funzionano**: `raw.githubusercontent.com/Roccobot/tools/...` risponde
   404 **con e senza UA da browser**, mentre il Worker risponde 200. **Il Worker è l'unica via**,
@@ -394,21 +385,7 @@ Dalla più forte alla più debole:
    questo file) per ciò che è **specifico** di un progetto. Non competono fra
    loro: vince quello che parla nel proprio dominio (vedi 'La specificità vale
    per DOMINIO' più sotto).
-3. **I canoni, `rules/JRRT.md` e `rules/Earthsea.md`**: sono qui, sopra i file di
-   processo, perché sono autorità **sui fatti** (che cosa dicono le fonti), non sul modo
-   di lavorare: mettere una regola di processo sopra un fatto attestato sarebbe
-   rovesciato. Nel proprio dominio hanno la stessa autorevolezza di `Roccobot.md`, o più.
-   - ⚠️ **Non competono fra loro**: parlano di due mondi diversi, e ognuno vale per il
-     progetto che lo riguarda (`JRRT.md` per il repo `Roccobot/arda`, `Earthsea.md` per
-     il repo `Roccobot/earthsea`). Applicare l'uno all'altro sarebbe un errore di dominio, non una
-     questione di scala.
-   - ⚠️ Ma resta **sotto** le regole del repo `Roccobot/arda`, il solo
-     progetto a cui si applica, e non per gerarchia astratta: **là** vivono le
-     **scelte editoriali deliberate** che divergono dal canone pubblicato
-     (Orodreth figlio di Angrod, Celeborn senza `Teleporno`, l'elenco degli
-     apocrifi). Un audit che applichi `JRRT.md` alla lettera le segnalerà come
-     errori: non lo sono, e la scala è ciò che lo stabilisce.
-4. **`rules/Roccobot.md`**: la base universale, vale per tutto il resto.
+3. **`rules/Roccobot.md`**: la base universale, vale per tutto il resto.
    - ⚠️ Contiene anche le **regole di sviluppo** e la **revisione dei prompt**: sono sue
      sezioni, non livelli sopra di lui, e i loro conflitti sono **eccezioni dichiarate**
      nel testo (la lingua dei prodotti software è scritta come eccezione dentro la regola
@@ -421,10 +398,6 @@ I due principi generali (**la specificità vale per DOMINIO**, e **un conflitto 
 bene non ha più bisogno della scala**) sono universali e vivono in `Roccobot.md`, § '🗃️ File
 di regole collegati' → '⚖️ Come si risolve un conflitto fra file di regole'. Qui resta solo
 la scala di **questo** repo, sopra.
-
-⚠️ L'errore facile, applicato al nostro caso: `JRRT.md` sopra `Roccobot.md` **non** significa
-'quando parlo di Tolkien ignoro le regole universali'. `JRRT.md` parla di fonti, edizioni e
-attestazioni; su caratteri, lingua e workflow git non dice nulla, e là vale `Roccobot.md`.
 
 ### 🔒 Regole NON derogabili a nessun livello
 
@@ -443,7 +416,6 @@ può allentarle. Questo è l'indice, la formulazione completa è dove indicato.
 | Quantizzazione a palette **vietata** (banding) | `Rules.md` del repo `Roccobot/arda`, '🧹 Asset del progetto' |
 | Icone **as-is**: niente ritaglio, niente spostamento dei pixel nel canvas | `Roccobot.md`, '🧹 Bonifica e ottimizzazione degli asset' e 'Grafica' |
 | Niente **compensazioni** (coppie `margin` di segno opposto per isolare un movimento) | `Roccobot.md`, 'Grafica' |
-| **Verifica alla lettera** delle fonti tramite grep, mai a memoria; ciò che non è attestato non si scrive | `JRRT.md`, 'Verifica alla lettera' |
 | **Conferma esplicita** per le operazioni ad alto impatto | `Roccobot.md`, 'Automazione e interazioni' + qui, go-live |
 | **Allineamento al remoto prima di toccare un file**, col confronto dei ref: nessun progetto può allentarlo | `Roccobot.md`, 'Workflow git e versioni' |
 
@@ -921,14 +893,10 @@ sessione:
      richiesta non scatta quando nessuno sa di averne bisogno. Le altre regole che servono
      sempre (sicurezza, non derogabili, git, brief) sono già una riga ciascuna nel nucleo di
      `AGENTS.md`, che il sistema carica da sé.
-2. Poi si fa **una sola chiamata** allo strumento di domanda, con **due** domande, e
+2. Poi si fa **una sola chiamata** allo strumento di domanda, con **una** domanda, e
    **si attende la risposta** prima di iniziare il lavoro: l'utente ha detto
    esplicitamente che il ritardo di un giro non è un problema, perché si paga una
    volta sola.
-   - **`Carico anche i canoni?`**, a **scelta multipla**: `rules/JRRT.md` (il canone
-     tolkieniano) e `rules/Earthsea.md` (il canone di Terramare). Sono i **soli** file di
-     regole opzionali: tutto il resto vive in `Roccobot.md`, letto come dice il passo 1. Se un
-     domani ne nascono altri, si aggiungono qui come opzioni.
    - **`Quali regole di progetto leggo subito?`**, a **scelta multipla** fra i progetti
      della tabella in testa a `Rules.md` (richiesta dell'utente, 2026-07-30): di quelli scelti
      si legge per intero il `Rules.md`, o il `CLAUDE.md` dove non ce n'è altro.

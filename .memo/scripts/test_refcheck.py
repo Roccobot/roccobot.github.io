@@ -5,6 +5,7 @@ of the --text and --diff modes.
 Author: Rocco Casadei, a.k.a. Roccobot
 """
 import importlib.util
+import json
 import os
 import pty
 import re
@@ -32,8 +33,19 @@ class CaporaliTests(unittest.TestCase):
         scripts.mkdir(parents=True)
         cls.command_script = scripts / 'refcheck.py'
         shutil.copyfile(SCRIPT, cls.command_script)
-        shutil.copyfile(SCRIPT.with_name('char-exceptions.json'),
-                        scripts / 'char-exceptions.json')
+        # The tests use their own registry of exceptions, so that they do not depend on which
+        # quotes the real one holds at the moment (the two canons left One AI Memory on 2026-12-12
+        # and their quotes left the real registry with them).
+        quotes = [{'repository': 'tools', 'path': 'rules/Earthsea.md', 'source': 'prova', 'reason': 'prova',
+                   'quote': q} for q in ('\u00abTutte le cose hanno un nome\u00bb',
+                                         '\u00abUn Signore dei Draghi è uno con cui i draghi parlano\u00bb')]
+        quotes.append({'repository': 'ai-memory', 'path': 'regole-condivise/nota-di-prova.md',
+                       'source': 'prova', 'reason': 'prova',
+                       'quote': '\u00abTutte le cose hanno un nome\u00bb'})
+        (scripts / 'char-exceptions.json').write_text(
+            json.dumps({'quotes': quotes, 'ui_texts': []}), encoding='utf-8')
+        cls.original_exceptions = refcheck.EXCEPTIONS
+        refcheck.EXCEPTIONS = scripts / 'char-exceptions.json'
         cls.original_site, cls.original_tools = refcheck.SITO, refcheck.TOOLS
         refcheck.SITO, refcheck.TOOLS = base / 'hub', base / 'tools'
         refcheck.TOOLS.mkdir()
@@ -41,6 +53,7 @@ class CaporaliTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         refcheck.SITO, refcheck.TOOLS = cls.original_site, cls.original_tools
+        refcheck.EXCEPTIONS = cls.original_exceptions
         cls.fixture.cleanup()
 
     def test_prose_is_rejected(self):
@@ -69,13 +82,13 @@ class CaporaliTests(unittest.TestCase):
     # `--text` takes the note's path with `--as=` and applies the exceptions of that note.
     def test_text_command_applies_the_exceptions_of_the_note_given_with_as(self):
         quote = 'Risposta: \u00abTutte le cose hanno un nome\u00bb disse Ogion.'
-        note = Path(self.fixture.name) / 'ai-memory/regole-condivise/canone-terramare-01.md'
+        note = Path(self.fixture.name) / 'ai-memory/regole-condivise/nota-di-prova.md'
         def run(*args):
             return subprocess.run([sys.executable, str(self.command_script), '--text', *args],
                                   input=quote, text=True, capture_output=True).returncode
         self.assertEqual(run(f'--as={note}'), 0)
         self.assertEqual(run(), 1)
-        self.assertEqual(run(f'--as={note.with_name("canone-tolkien.md")}'), 1)
+        self.assertEqual(run(f'--as={note.with_name("altra-nota.md")}'), 1)
 
     def test_multiline_source_quote_survives_reflow(self):
         quote = '\u00abUn Signore dei Draghi è uno\n  con cui i draghi parlano\u00bb'
