@@ -1,10 +1,9 @@
 # AGENTS.md: le regole di `Roccobot/roccobot.github.io`
 
 > **Cos'è questo file.** Quello che ogni agente legge all'avvio in questo repo: Codex lo legge
-> da sé, Claude Code lo importa da `CLAUDE.md`. Contiene due blocchi: il
-> **nucleo universale**, copiato da `rules/Core.md` di `Roccobot/tools` e da modificare solo là,
-> e il **nucleo dell'hub**, cioè le sue regole in una riga col rimando a `Rules.md`, che ne dà il
-> testo completo e il perché.
+> da sé, Claude Code lo importa da `CLAUDE.md`. Il blocco fra `core:begin` e `core:end` è il
+> nucleo universale, copiato da `rules/Core.md` di `Roccobot/tools`; sotto c'è la parte di questo
+> repo.
 
 <!-- core:begin (generated from rules/Core.md: edit there, never here) -->
 
@@ -101,66 +100,18 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
 
 ## 🧭 Il nucleo dell'hub
 
-- **Qui non vivono progetti**: dal 2026-09-26 ognuno ha un repo suo, servito da Pages allo
-  stesso indirizzo `/<repo>/`. **Eccezioni volute dall'utente**: `Aomidori/`, pagina di download e
-  appcast di un'app il cui repo è privato dal 2026-10-15; `styles/`, l'archivio degli stili di
-  Aomidori e dei loro font, che il pacchetto dello Store confronta; e `AIV/`, pagina di download e informativa di AIV, copiate da
-  `publish/` del suo repo, che diventa privato (`Serratura`), e da ricopiare qui a ogni modifica di
-  quei file; `ruias/`, RUIAS, il simulatore di animazioni per componenti UI (`Ospite-01`). Nessuna si sposta per pulizia (`Rules.md` § '🗂️ I progetti e i loro file di regole').
-  L'hub tiene le regole trasversali e gli strumenti che le fanno rispettare (`.memo/scripts/`); il
-  testo completo delle sue regole vive in `Rules.md`.
-- **Prima di lavorare su un progetto si leggono le regole del suo repo** (`AGENTS.md` e
-  `Rules.md`, o il `CLAUDE.md` finché non ne ha altri): dal 2026-10-10 `Rules.md` non si carica da
-  sé, quindi si legge per intero prima di cominciare. La tabella dei progetti, coi repo, vive in
-  `Rules.md` § '🗂️ I progetti e i loro file di regole'.
-- **Questo repo non riceve commit esterni** (editor admin e bot scrivono nei repo dei progetti), ma
-  altre sessioni possono lavorarci in parallelo: per questo l'allineamento al remoto vale anche qui.
-- **Nomi dei progetti**: 'Arda Top', 'I Grandi di Arda' e 'Arda' sono sinonimi e nessuno si
-  corregge; 'Grimorio' è terminologia morta. Le liste AdBlock sono 'Roccobot ABP'; RoccobotOS è il
-  sito di riferimento personale (`Rules.md` § '🏷️ Nomi dei progetti (terminologia condivisa)').
-- **Ogni progetto ha la sua versione e il suo deploy**: lo schema che ha già, e per un progetto
-  nuovo SlimVer sul Web e SemVer per app e software; `@version` SemVer per gli userscript, `! Last updated:` per le liste AdBlock. La verifica di pubblicazione si fa con la
-  sonda del progetto toccato.
-- **Priorità**: istruzioni dell'utente, poi le regole del repo pertinente (questo per ciò che è
-  trasversale, quello del progetto per ciò che è suo), poi le regole universali (`Rules.md`
-  § '⚖️ Priorità in caso di conflitto').
-- **Le regole non derogabili** sono indicizzate in `Rules.md` § '🔒 Regole NON derogabili a
-  nessun livello'; se un file più specifico sembra contraddirne una, è un difetto da segnalare.
-- **Tutto quello che l'utente legge è in italiano**, compreso il ragionamento che mostra a schermo
-  e ogni campo di una chiamata a uno strumento (`Rules.md` § '🗣️ Lingua di risposta').
-- **Registro**: fuori `niente da fare` e ogni formula di resa, fuori le metafore al posto del
-  meccanismo (una regola CSS non 'muore', non si applica più), fuori i nomi inventati per il codice
-  se non li si definisce, un'implicita non cambia soggetto, e 'portare' non vuol dire 'contiene' né
-  'cita' (`Rules.md` § '🗣️ Registro: italiano corretto, non formale').
-- **Trattini lunghi mai**, e le eccezioni cadute non si reintroducono (`Rules.md` § '✒️ Caratteri
-  vietati').
-- **I pixel che l'utente fornisce sono device px**: si dividono per il DPR, si rimisurano sul DOM e
-  si esprimono in unità relative (`Rules.md` § '📐 Misure in pixel → unità relative').
-- **Ramo principale `master`, go-live automatico** dopo le verifiche verdi; le modifiche pesanti
-  (fra cui il flusso dati dei due siti, `dati.js` e il Worker) aprono la PR e aspettano conferma
-  (`Rules.md` § '🌿 Branch, allineamento e push').
-- **Deploy Pages**: prima la pagina di stato di GitHub, poi la sonda del progetto; un `index.html`
-  si verifica con `Cache-Control: no-cache`, perché resta in cache più a lungo di `dati.js`.
-- **Un salvataggio admin arrivato a lavoro iniziato è la base**: le proprie modifiche si
-  riapplicano sopra **per nome**, mai per indice, prendendo il file da `origin/main` e ripartendo
-  dal suo numero di versione.
-- **I controlli**: `refcheck.py` sui file di regole, sul diff (sempre incanalato) e su ogni testo
-  composto dentro una chiamata a uno strumento, che passa prima da un file; gli script di
-  `.memo/scripts/` si lanciano come comando singolo col percorso assoluto, e la loro uscita non
-  passa da una pipe se dopo c'è un `&&`. `checkjs.py` lascia un file accanto a quello che
-  controlla: si cancella prima del commit.
-- **Gli hook di git e l'Action `rules-check` fanno i controlli per tutti gli agenti**: la logica
-  vive in `.memo/scripts/githook.py`, ogni repo ha `.githooks/` e richiama il workflow riusabile
-  di questo repo (`docs/Workflow.md` § '🛡️ I controlli per chi non è Claude: hook di git e Action
-  rules-check').
-- **Il controllo settimanale delle dipendenze** ha la logica qui: il workflow riusabile
-  `.github/workflows/dependencies.yml`, richiamato dai repo con un registro, lancia lo script unico
-  `.memo/scripts/check-dependencies.py`, apre la issue `Dipendenze da leggere` e ne tiene la card
-  sulla bacheca, e il gancio del turno la mostra alle sessioni; `dependabot.yml`
-  segue le azioni di GitHub in ogni repo i cui workflow usano azioni con una versione (`docs/Workflow.md` § '🔗 Il controllo
-  settimanale delle dipendenze').
-- **Qui vivono solo gli script che servono più progetti**, e quelli di un sito solo vivono nel suo
-  repo. L'elenco completo, e i banchi di prova da ricostruire quando un lavoro li richiede, vivono
-  in `.memo/scripts/README.md`, che è la fonte unica e si legge su richiesta.
-- **Le regole universali si leggono dal Worker `rules-proxy`** quando `tools` non è clonato: i raw
-  di GitHub rispondono 404 (`Rules.md` § '🗂️ Che cosa contiene ciascun file').
+- **Che cos'è**: la radice del sito roccobot.github.io, con le regole trasversali a tutti i
+  progetti e gli strumenti che le fanno rispettare. Ramo principale `master`: dopo le verifiche
+  verdi si va live senza chiedere, salvo le modifiche pesanti (`Rules.md` § '🌿 Branch,
+  allineamento e push').
+- **Prima di lavorare**: `memory_context` con `project` = `roccobot.github.io`, poi la nota
+  `regole-di-progetto/roccobot.github.io/rules.md` di One AI Memory; `Rules.md` di questo repo ne è
+  la copia generata, e non si modifica a mano.
+- **Pagine e cartelle ospitate**: le pagine di servizio `hub/`, `design/` e `ruias/`, e le eccezioni
+  `Aomidori/`, `AIV/`, `Difform/` e `styles/`; nessuna si sposta né si toglie per pulizia
+  (`Rules.md` § '🗂️ I progetti e i loro file di regole' e § '🌐 I file della radice del dominio').
+- **Per Claude**: il passo 0 e il protocollo di avvio sono in `Rules.md` § '🚀 Protocollo di avvio'.
+- **I controlli per tutti gli agenti**: gli script di `.memo/scripts/` (`refcheck.py`, `hooks.py`,
+  `githook.py`) e l'Action `rules-check`, che ogni repo richiama (`docs/Workflow.md`).
+- **Qui vivono gli script che servono più progetti**; quelli di un progetto solo vivono nel suo
+  repo (`.memo/scripts/README.md`).

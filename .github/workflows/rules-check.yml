@@ -91,6 +91,14 @@ jobs:
         if: github.event.repository.name == 'roccobot.github.io'
         run: python3 roccobot.github.io/.memo/scripts/test_rules_password.py
 
+      - name: Prove delle copie generate da One AI Memory
+        if: github.event.repository.name == 'roccobot.github.io'
+        run: python3 roccobot.github.io/.memo/scripts/test_oamcopy.py
+
+      - name: Prove del rimando Rules.md dei progetti
+        if: github.event.repository.name == 'roccobot.github.io'
+        run: python3 roccobot.github.io/.memo/scripts/test_stub.py
+
       # The skill `blend` and its test live in `tools` since 2026-11-25 (the house skills are all
       # there): the test runs on the pushes of `tools`, with the hub checked out next to it by the
       # step above, because one of its checks reads the hub's `styles/` folder.

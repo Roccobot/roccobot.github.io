@@ -5,11 +5,10 @@
 > l'Action `rules-check`, i salvataggi admin arrivati a lavoro iniziato, i controlli prima del
 > commit con le loro trappole. **Non si carica da solo**: si legge per intero prima di toccare uno
 > di questi meccanismi, o quando uno di loro si comporta in modo inatteso.
-> Nato il 2026-10-10 dalla scelta C2 dell'utente: fino a quel giorno questo testo era la sezione
-> '🌿 Branch, allineamento e push' del `Rules.md` di questo repo, che Claude carica a ogni sessione,
-> e ne occupava più di un terzo. Là restano le regole operative (ramo, go-live, modifiche pesanti,
-> sonde di pubblicazione); qui vive il perché, con le misure. Una nota che rimanda a quella
-> sezione per uno di questi argomenti parla di questo file.
+> Le regole operative (ramo, go-live, modifiche pesanti, sonde di pubblicazione) sono in `Rules.md`
+> § '🌿 Branch, allineamento e push', la copia generata della nota dell'hub in One AI Memory; qui
+> vive il perché, con le misure. Una nota che rimanda a quella sezione per uno di questi argomenti
+> parla di questo file.
 
 ## 🚀 Deploy Pages: quando si inceppa e come si verifica
 
