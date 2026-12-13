@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generated copies of the rules that live in One AI Memory (Sgombero, choice Strumenti-01).
+"""Generated copies of the rules that live in One AI Memory.
 
-Since 2026-12-11 the rules are written only in One AI Memory (OAM, the notes of the private repo
+The rules are written only in One AI Memory (OAM, the notes of the private repo
 Roccobot/ai-memory). The tools of the hub still read a few rule files from disk: hooks.py the
 step-0 command of the hub's Rules.md and the language sections of tools/rules/Roccobot.md,
 refcheck.py the sections that references point to, the CLAUDE.md files with `@Rules.md`, the
@@ -10,9 +10,23 @@ rules-proxy Worker. This script rebuilds those files from their notes, so that t
     oamcopy.py            rewrite the copies from the ai-memory clone next to the hub
     oamcopy.py --check    only compare, exit 1 if a copy differs from what OAM would give
 
-The ai-memory clone is found next to this repo (../ai-memory), or in $AI_MEMORY. A note is made of
-parts: the first lines of each part (its title, its summary, the index and source line) belong to
-OAM and are dropped; links between notes become absolute links to the OAM site.
+Exit status 2: the ai-memory clone is missing, or the notes of a copy cannot be composed
+(nothing is written in that case).
+
+The ai-memory clone is found next to this repo (../ai-memory), or in $AI_MEMORY. Each copy has an
+index note in its folder (`universali.md`, `rules.md`), and its notes are chosen this way:
+
+1. the index note has a `## Composizione` section: the copy is the notes it lists, in that order,
+   each as a link to its path (`1. [Stile](regole-condivise/universali-stile.md)`). Every note of
+   the folder whose name starts with the index's name and a hyphen must be listed, and the list
+   must name existing notes of the same folder, once each;
+2. otherwise, the numbered parts of the folder (`rules-01.md`, `rules-01b.md`, `rules-02.md`),
+   in the order of their numbers;
+3. otherwise, the index note alone, when it holds the whole text.
+
+Every note starts with its title and a one-line summary, which belong to OAM and are dropped,
+together with an `[Indice](...)` or `Fonte:` line right after them; links between notes become
+absolute links to the OAM site.
 """
 import os
 import re
@@ -25,16 +39,24 @@ BASE = HUB.parent
 AI_MEMORY = Path(os.environ.get('AI_MEMORY', BASE / 'ai-memory'))
 SITE = 'https://one-ai-memory.roccobot-b90.workers.dev/memory/'
 
-# (target, folder of the notes, regex of the parts, in order)
+# (target, folder of the notes, index note, regex of the numbered parts)
 COPIES = [
-    (BASE / 'roccobot.github.io' / 'Rules.md', 'regole-di-progetto/roccobot.github.io', r'^rules-\d+[a-z]?\.md$'),
-    (BASE / 'tools' / 'Rules.md', 'regole-di-progetto/tools', r'^rules-\d+[a-z]?\.md$'),
-    (BASE / 'tools' / 'rules' / 'Roccobot.md', 'regole-condivise', r'^universali-\d+\.md$'),
+    (BASE / 'roccobot.github.io' / 'Rules.md', 'regole-di-progetto/roccobot.github.io', 'rules.md',
+     r'^rules-\d+[a-z]?\.md$'),
+    (BASE / 'tools' / 'Rules.md', 'regole-di-progetto/tools', 'rules.md', r'^rules-\d+[a-z]?\.md$'),
+    (BASE / 'tools' / 'rules' / 'Roccobot.md', 'regole-condivise', 'universali.md',
+     r'^universali-\d+\.md$'),
 ]
 NOTICE = ('<!-- Copia generata da One AI Memory ({folder}) con .memo/scripts/oamcopy.py '
           'dell\'hub: non si modifica qui, le regole si cambiano in OAM. -->')
 LINK = re.compile(r'\]\(((?:regole-condivise|regole-di-progetto|progetti|avvio-dei-progetti|'
                   r'riferimenti|consegne|lezioni|proposte|context)[^)\s]*)\)')
+COMPOSITION = '## Composizione'
+LISTED = re.compile(r'^\s*(?:\d+\.|[-*])\s.*?\]\(\s*<?([^)\s>]+\.md)>?\s*\)')
+
+
+class CompositionError(Exception):
+    """The notes of a copy cannot be put together: nothing is written."""
 
 
 def part_key(name):
@@ -42,12 +64,14 @@ def part_key(name):
     return (int(m.group(1)), m.group(2)) if m else (0, '')
 
 
-def body(text):
-    """The text of one part without the lines that OAM adds in front of it."""
+def body(text, name='nota'):
+    """The text of one note without the lines that OAM adds in front of it."""
     lines = text.split('\n')
-    i = 1                                    # the title of the part
+    i = 1                                    # the title of the note
     while i < len(lines) and not lines[i].strip():
         i += 1
+    if i < len(lines) and lines[i].startswith('#'):
+        raise CompositionError(f'{name}: manca il riassunto di una riga sotto il titolo')
     i += 1                                   # the summary line
     while i < len(lines) and not lines[i].strip():
         i += 1
@@ -58,15 +82,66 @@ def body(text):
     return '\n'.join(lines[i:]).rstrip('\n')
 
 
-def build(folder, pattern):
+def composition(index_text):
+    """The paths listed in the `## Composizione` section, or None when there is none."""
+    lines = index_text.split('\n')
+    try:
+        start = next(n for n, line in enumerate(lines) if line.strip() == COMPOSITION)
+    except StopIteration:
+        return None
+    paths = []
+    for line in lines[start + 1:]:
+        if line.startswith('#'):
+            break
+        m = LISTED.match(line)
+        if m:
+            paths.append(m.group(1))
+    return paths
+
+
+def chosen(folder, index, pattern, names, read):
+    """The names of the notes that make the copy, in order (see the module docstring)."""
+    listed = composition(read(index)) if index in names else None
+    if listed is not None:
+        where = f'{folder}/{index} § Composizione'
+        if not listed:
+            raise CompositionError(f'{where}: elenco vuoto')
+        out = []
+        for path in listed:
+            if not path.startswith(folder + '/') or '/' in path[len(folder) + 1:]:
+                raise CompositionError(f'{where}: {path} non è una nota di {folder}')
+            name = path[len(folder) + 1:]
+            if name == index:
+                raise CompositionError(f'{where}: l\'indice non può comporre sé stesso')
+            if name in out:
+                raise CompositionError(f'{where}: {name} elencata due volte')
+            if name not in names:
+                raise CompositionError(f'{where}: {name} non esiste')
+            out.append(name)
+        stem = index[:-len('.md')] + '-'
+        missing = sorted(n for n in names if n.startswith(stem) and n not in out)
+        if missing:
+            raise CompositionError(f'{where}: note della cartella non elencate: {", ".join(missing)}')
+        return out
+    parts = sorted((n for n in names if re.search(pattern, n)), key=part_key)
+    if parts:
+        return parts
+    if index in names:
+        return [index]
+    raise CompositionError(f'nessuna nota per {folder}')
+
+
+def build(folder, pattern, index='rules.md'):
     def git(*args):
         return subprocess.run(['git', '-C', str(AI_MEMORY), *args], capture_output=True,
                               text=True, check=True).stdout
-    names = [n for n in git('ls-tree', '--name-only', f'HEAD:{folder}').split()
-             if re.search(pattern, n)]
-    if not names:
-        raise SystemExit(f'oamcopy: nessuna nota per {folder} {pattern}')
-    parts = [body(git('show', f'HEAD:{folder}/{n}')) for n in sorted(names, key=part_key)]
+
+    def read(name):
+        return git('show', f'HEAD:{folder}/{name}')
+
+    names = git('ls-tree', '--name-only', f'HEAD:{folder}').split()
+    notes = chosen(folder, index, pattern, names, read)
+    parts = [body(read(n), f'{folder}/{n}') for n in notes]
     text = '\n\n'.join(parts) + '\n'
     text = LINK.sub(lambda m: f']({SITE}{m.group(1)})', text)
     return NOTICE.format(folder=folder) + '\n\n' + text
@@ -77,11 +152,16 @@ def main(argv):
     if not (AI_MEMORY / '.git').exists():
         print(f'oamcopy: manca il clone di ai-memory ({AI_MEMORY})', file=sys.stderr)
         return 2
+    built = []
+    try:
+        for target, folder, index, pattern in COPIES:
+            if target.parent.exists():
+                built.append((target, build(folder, pattern, index)))
+    except CompositionError as error:
+        print(f'oamcopy: {error}', file=sys.stderr)
+        return 2
     differ = []
-    for target, folder, pattern in COPIES:
-        if not target.parent.exists():
-            continue
-        new = build(folder, pattern)
+    for target, new in built:
         old = target.read_text(encoding='utf-8') if target.exists() else ''
         if new != old:
             differ.append(target)

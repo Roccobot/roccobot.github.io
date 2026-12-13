@@ -344,29 +344,17 @@
   - **Il verificatore controlla anche** i **caratteri** dei file di regole e la **fedeltà del
     riquadro** del brief alla sua sorgente nella skill `handoff` (in `tools` dal 2026-11-25), che prima era una
     raccomandazione non verificabile.
-  - ⚠️ **Quali file copre si ricava a GLOB, non da un elenco** (dal 2026-08-21): i `CLAUDE.md`
-    di progetto e i file di `rules/` entrano da sé. Prima erano scritti a mano, e due file di
-    regole nati nello stesso giorno (il `CLAUDE.md` di Terramare, allora nella cartella `earthsea/top/`,
-    e `rules/Earthsea.md`) sono
-    rimasti fuori copertura senza che nessuno lo notasse. ⚠️ **Il sintomo era rovesciato**, ed
-    è la ragione per cui vale scriverlo: un rimando **corretto** a una sezione di un file non
-    coperto veniva segnalato come 'sezione inesistente', cioè l'errore compariva dove il file
-    era giusto. Appena la copertura si è allargata, quel file ha rivelato **nove** difetti veri
-    (sette titoli con la data dentro e due rimandi sbagliati).
-    - ⚠️ **È RISUCCESSO il 2026-09-02 con `AIV/CLAUDE.md`**, e la ripetizione dice che il glob
-      copre i file **di questo repo** e non quelli dei repo vicini: nato il 2026-09-01, il
-      giorno dopo il brief ne citava una sezione e il verificatore la dava per inesistente,
-      cioè lo stesso sintomo rovesciato. Adesso entra anche lui (`AIV/CLAUDE.md` e
-      `AIV/*/CLAUDE.md`), e il suo indice ha aggiunto **nove** titoli citabili senza rivelare
-      difetti.
-      - ⚠️⚠️ **MA FINO AL 2026-09-27 NON ENTRAVA DAVVERO**: il clone si cercava col nome esatto
-        `AIV`, e in queste sessioni la cartella si chiama `aiv`, quindi il file restava fuori e i
-        suoi rimandi passavano per non verificabili. Adesso lo trova la stessa ricerca senza
-        maiuscole dei progetti, e un percorso con in testa `AIV/` si cerca nella radice del suo
-        repo, perché nell'hub quella cartella non c'è più.
-    - ⚠️ **Lo stesso vale per i repo dei progetti** (dal 2026-09-27): un percorso che vive in un
-      repo non clonato (`worker/`, `scripts/` dei siti) è non verificabile. Prima una sessione
-      senza `arda` ed `earthsea` si vedeva dare per rotti sette percorsi giusti.
+  - ⚠️ **Quali file copre si ricava a glob, non da un elenco**: i `CLAUDE.md`, gli `AGENTS.md` e
+    i `Rules.md` dei progetti clonati accanto all'hub e i file di `rules/` entrano da sé. Un file
+    di regole fuori copertura ha un sintomo rovesciato: un rimando **corretto** a una sua sezione
+    risulta 'sezione inesistente'.
+    - **I cloni si trovano senza badare alle maiuscole** (`aiv` per `AIV`), e un percorso con in
+      testa il nome di un progetto si cerca nella radice del suo repo.
+    - **Un percorso di nota di One AI Memory** (`regole-condivise/...`, `regole-di-progetto/...`,
+      `progetti/...` e le altre cartelle di OAM) si cerca nel clone di `ai-memory` accanto all'hub;
+      senza quel clone è non verificabile, non rotto.
+    - ⚠️ **Lo stesso vale per i repo dei progetti**: un percorso che vive in un repo non clonato
+      (`worker/`, `scripts/` dei siti) è non verificabile.
     - ⚠️ **Un rimando ad AIV in una sessione senza quel repo NON blocca il commit**: come per
       `tools` assente, è **non verificabile** e non rotto, e il verificatore lo dice contando
       quanti sono. Il riconoscimento è sorvegliato invece di generale (il prefisso `AIV/` per
