@@ -9,6 +9,8 @@ these checks exercise the real script and its real exit code (2 blocks the comma
 Author: Rocco Casadei, a.k.a. Roccobot
 """
 import json
+import shutil
+import tempfile
 import subprocess
 import sys
 import unittest
@@ -644,20 +646,31 @@ class OamMcpTextTests(unittest.TestCase):
         })
         self.assertEqual(r.returncode, 0, r.stderr)
 
-    # 2026-12-11: the hook gives refcheck the path of the note, so a Terramare quote registered for
-    # the note keeps its guillemets there, and only there.
+    # The hook gives refcheck the path of the note, so a quote registered for one note keeps its
+    # guillemets there, and only there. The registry is a fixture: the real one may hold no note.
     def test_registered_quote_passes_only_in_its_note(self):
         testo = 'Sparvier chiese: \u00abTuaho? No, non si chiamava così\u00bb.'
-        canone = self.run_text('mcp__plugin_memory_memory__memory_edit', {
-            'path': 'regole-di-progetto/earthsea/rules-02.md',
-            'old_text': 'Sparvier chiese', 'new_text': testo, 'reason': 'caporali della citazione',
-        })
-        self.assertEqual(canone.returncode, 0, canone.stderr)
-        altrove = self.run_text('mcp__plugin_memory_memory__memory_edit', {
-            'path': 'progetti/test.md',
-            'old_text': 'Sparvier chiese', 'new_text': testo, 'reason': 'caporali della citazione',
-        })
-        self.assertEqual(altrove.returncode, 2, altrove.stderr)
+        with tempfile.TemporaryDirectory() as folder:
+            scripts = Path(folder) / 'roccobot.github.io/.memo/scripts'
+            scripts.mkdir(parents=True)
+            for name in ('hooks.py', 'refcheck.py', 'shared.py', 'rules_password.py'):
+                shutil.copyfile(SCRIPT.with_name(name), scripts / name)
+            (scripts / 'char-exceptions.json').write_text(json.dumps({'quotes': [{
+                'repository': 'ai-memory', 'path': 'regole-di-progetto/prova/rules.md',
+                'quote': '\u00abTuaho? No, non si chiamava così\u00bb', 'source': 'prova',
+                'reason': 'prova'}], 'ui_texts': []}), encoding='utf-8')
+
+            def run(path):
+                event = {'tool_name': 'mcp__One_AI_Memory__memory_edit', 'cwd': '/tmp',
+                         'tool_input': {'path': path, 'old_text': 'Sparvier chiese',
+                                        'new_text': testo, 'reason': 'caporali della citazione'}}
+                return subprocess.run([sys.executable, str(scripts / 'hooks.py'), 'text'],
+                                      input=json.dumps(event), text=True, capture_output=True,
+                                      timeout=60)
+            nota = run('regole-di-progetto/prova/rules.md')
+            self.assertEqual(nota.returncode, 0, nota.stderr)
+            altrove = run('progetti/test.md')
+            self.assertEqual(altrove.returncode, 2, altrove.stderr)
 
     def test_memory_append_with_apostrophe_accent_is_blocked(self):
         parola = 'Perch' + 'e' + chr(39)
@@ -686,6 +699,23 @@ class OamMcpTextTests(unittest.TestCase):
         self.assertEqual(self.run_text(nome, sporco).returncode, 2)
         self.assertEqual(self.run_text(nome, pulito).returncode, 0)
 
+
+
+class LanguageSectionsTests(unittest.TestCase):
+    """The language sections that the start and compaction hooks print are in the generated copy."""
+
+    def test_every_title_to_reread_is_in_roccobot_md(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('hooks_mod', SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        regole = mod.BASE / 'tools' / 'rules' / 'Roccobot.md'
+        if not regole.is_file():
+            self.skipTest('manca il clone di tools')
+        fatti = mod.intervalli_rilettura(regole.read_text(encoding='utf-8'))
+        trovati = {n for _, _, nomi in fatti for n in nomi}
+        for titolo in mod.RILEGGERE:
+            self.assertIn(titolo.lstrip('#').strip(), trovati)
 
 if __name__ == '__main__':
     unittest.main()

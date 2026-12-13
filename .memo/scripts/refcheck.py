@@ -90,6 +90,23 @@ def _clone(nome):
 
 
 AIV = _clone("AIV")
+# One AI Memory: le regole vivono nelle note del clone di `Roccobot/ai-memory`, e i file dei repo
+# le citano col percorso della nota (`regole-condivise/universali.md`). Un percorso che comincia
+# con una cartella di OAM si cerca lì; senza il clone è non verificabile, non rotto.
+OAM = _clone("ai-memory")
+OAM_DIRS = ("regole-condivise", "regole-di-progetto", "avvio-dei-progetti", "progetti",
+            "consegne", "riferimenti")
+
+
+def stato_in_oam(p):
+    """'ok', 'rotto' o 'assente' per un percorso di nota di OAM, `None` per gli altri percorsi."""
+    if p.partition("/")[0] not in OAM_DIRS:
+        return None
+    if not (OAM / "context.md").exists():
+        return "assente"
+    return "ok" if (OAM / p).exists() else "rotto"
+
+
 PROGETTI = {nome: _clone(nome) for nome in (
     "earthsea", "arda", "ratiolab", "CleanSVG", "ABP", "userscripts", "RoccobotOS",
     "cheparolae", "Aomidori", "rocco.bot", "Haul", "CraftLook", "Roccobot", "monochromenewtab", "Difform")}
@@ -813,6 +830,8 @@ def stato_in_repo(p):
         radice = SITO
     elif nome == "aiv":
         radice = AIV
+    elif nome == "ai-memory":
+        radice = OAM
     else:
         radice = next((r for k, r in PROGETTI.items() if k.lower() == nome), None)
     if radice is None:
@@ -2028,6 +2047,8 @@ def main():
                     continue
                 seen["path"] += 1
                 stato = stato_in_repo(p)
+                if stato is None:
+                    stato = stato_in_oam(p)
                 if stato is not None:
                     if stato != "ok":
                         (non_verif if stato == "assente" else bad_paths).append((f, n, p))

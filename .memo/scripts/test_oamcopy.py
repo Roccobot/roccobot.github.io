@@ -50,7 +50,7 @@ class OamCopyTests(unittest.TestCase):
         self.target = base / 'tools' / 'rules' / 'Prova.md'
         self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES)
         oamcopy.AI_MEMORY, oamcopy.BASE = base / 'ai-memory', base
-        oamcopy.COPIES = [(self.target, 'regole-condivise', r'^prova-\d+\.md$')]
+        oamcopy.COPIES = [(self.target, 'regole-condivise', 'prova.md', r'^prova-\d+\.md$')]
 
     def tearDown(self):
         oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES = self.saved
@@ -76,6 +76,75 @@ class OamCopyTests(unittest.TestCase):
         self.assertEqual(oamcopy.main(['--check']), 1)
         self.assertEqual(oamcopy.main([]), 0)
         self.assertEqual(oamcopy.main(['--check']), 0)
+
+
+    def commit(self, files, remove=()):
+        mem = Path(self.tmp.name) / 'ai-memory'
+        for name in remove:
+            (mem / 'regole-condivise' / name).unlink()
+        for name, text in files.items():
+            (mem / 'regole-condivise' / name).write_text(text, encoding='utf-8')
+        for cmd in (['add', '-A', '.'],
+                    ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty',
+                     '-m', 'n']):
+            subprocess.run(['git', '-C', str(mem), *cmd], check=True)
+
+    def index(self, *items):
+        rows = '\n'.join(f'{n}. [{p}](regole-condivise/{p})' for n, p in enumerate(items, 1))
+        return f'# Indice\n\nLe note di prova.\n\n## Composizione\n\n{rows}\n\n## Altro\n\n- [x](regole-condivise/nota.md)\n'
+
+    def test_composition_index_gives_the_order_and_wins_over_the_numbers(self):
+        self.commit({'prova-stile.md': '# Stile\n\nRiassunto.\n\n## 💬 Stile\n\nUno.\n',
+                     'prova-git.md': '# Git\n\nRiassunto.\n\n## 🌿 Git\n\nDue.\n',
+                     'prova.md': self.index('prova-git.md', 'prova-stile.md')},
+                    remove=('prova-01.md', 'prova-02.md'))
+        text = oamcopy.build('regole-condivise', r'^prova-\d+\.md$', 'prova.md')
+        self.assertLess(text.index('## 🌿 Git'), text.index('## 💬 Stile'))
+        self.assertNotIn('Riassunto.', text)
+        self.assertNotIn('Composizione', text)
+
+    def test_a_note_alone_is_the_whole_copy(self):
+        self.commit({'prova.md': '# Prova\n\nIl testo intero.\n\n## 🧭 Sezione\n\nTesto.\n'},
+                    remove=('prova-01.md', 'prova-02.md'))
+        text = oamcopy.build('regole-condivise', r'^prova-\d+\.md$', 'prova.md')
+        self.assertIn('## 🧭 Sezione', text)
+        self.assertNotIn('Il testo intero.', text)
+
+    def test_a_wrong_composition_stops_with_a_clear_error_and_writes_nothing(self):
+        good = '# T\n\nR.\n\n## A\n'
+        cases = {
+            'elenco vuoto': ({'prova.md': '# I\n\nR.\n\n## Composizione\n\nNiente.\n'}, ()),
+            'non esiste': ({'prova.md': self.index('prova-manca.md')}, ('prova-01.md', 'prova-02.md')),
+            'due volte': ({'prova-a.md': good, 'prova.md': self.index('prova-a.md', 'prova-a.md')},
+                          ('prova-01.md', 'prova-02.md')),
+            'non elencate': ({'prova-a.md': good, 'prova.md': self.index('prova-a.md')}, ()),
+            'sé stesso': ({'prova.md': self.index('prova.md')}, ('prova-01.md', 'prova-02.md')),
+            'non è una nota': ({'prova.md': '# I\n\nR.\n\n## Composizione\n\n1. [x](progetti/x.md)\n'},
+                               ('prova-01.md', 'prova-02.md')),
+            'riassunto': ({'prova-a.md': '# T\n\n## Subito un titolo\n', 'prova.md': self.index('prova-a.md')},
+                          ('prova-01.md', 'prova-02.md')),
+        }
+        mem = Path(self.tmp.name) / 'ai-memory' / 'regole-condivise'
+        for words, (files, remove) in cases.items():
+            with self.subTest(words):
+                for f in mem.iterdir():
+                    f.unlink()
+                self.commit({'prova-01.md': PART1, 'prova-02.md': PART2, 'prova.md': '# Indice\n'})
+                self.commit(files, remove=remove)
+                with self.assertRaisesRegex(oamcopy.CompositionError, words):
+                    oamcopy.build('regole-condivise', r'^prova-\d+\.md$', 'prova.md')
+                self.assertEqual(oamcopy.main([]), 2)
+                self.assertFalse(self.target.exists())
+
+    def test_the_real_copies_still_compose(self):
+        """On the clone next to the hub, every copy composes (skipped without the clone)."""
+        real = Path(__file__).resolve().parents[3] / 'ai-memory'
+        if not (real / '.git').exists():
+            self.skipTest('manca il clone di ai-memory')
+        oamcopy.AI_MEMORY, oamcopy.COPIES = real, self.saved[2]
+        for target, folder, index, pattern in self.saved[2]:
+            with self.subTest(folder):
+                self.assertTrue(oamcopy.build(folder, pattern, index).startswith('<!-- Copia'))
 
 
 if __name__ == '__main__':

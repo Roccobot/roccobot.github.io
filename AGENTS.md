@@ -108,9 +108,8 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
   nuovo SlimVer sul Web e SemVer per app e software; `@version` SemVer per gli userscript, `! Last updated:` per le liste AdBlock. La verifica di pubblicazione si fa con la
   sonda del progetto toccato.
 - **Priorità**: istruzioni dell'utente, poi le regole del repo pertinente (questo per ciò che è
-  trasversale, quello del progetto per ciò che è suo), poi i canoni sui fatti, poi
-  `rules/Roccobot.md`. Le scelte editoriali di Arda che divergono dal canone vivono nelle regole di
-  `Roccobot/arda` e vincono su `rules/JRRT.md` (`Rules.md` § '⚖️ Priorità in caso di conflitto').
+  trasversale, quello del progetto per ciò che è suo), poi le regole universali (`Rules.md`
+  § '⚖️ Priorità in caso di conflitto').
 - **Le regole non derogabili** sono indicizzate in `Rules.md` § '🔒 Regole NON derogabili a
   nessun livello'; se un file più specifico sembra contraddirne una, è un difetto da segnalare.
 - **Tutto quello che l'utente legge è in italiano**, compreso il ragionamento che mostra a schermo

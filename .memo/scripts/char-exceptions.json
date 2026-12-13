@@ -1,25 +1,11 @@
 {
   "quotes": [
     {
-      "repository": "earthsea",
-      "path": "Rules.md",
-      "quote": "\u00abTuaho? No, non si chiamava cos\u00ec\u00bb",
-      "source": "Ursula K. Le Guin, Tehanu",
-      "reason": "Deroga autorizzata dall'utente il 2026-09-30: citazione letterale di Terramare."
-    },
-    {
-      "repository": "ai-memory",
-      "path": "regole-di-progetto/earthsea/rules-02.md",
-      "quote": "\u00abTuaho? No, non si chiamava cos\u00ec\u00bb",
-      "source": "Ursula K. Le Guin, Tehanu",
-      "reason": "Copia in One AI Memory della deroga per earthsea/Rules.md (fase F, 2026-12-11): stessa citazione letterale di Terramare."
-    },
-    {
       "repository": "tools",
       "path": "archive/projects/Terramare/Rules.md",
       "quote": "\u00abTuaho? No, non si chiamava cos\u00ec\u00bb",
       "source": "Ursula K. Le Guin, Tehanu",
-      "reason": "Copia di riserva di earthsea/Rules.md in tools (2026-12-12): stessa citazione letterale di Terramare, deroga autorizzata dall'utente il 2026-09-30."
+      "reason": "Copia di riserva delle regole di Terramare in tools: citazione letterale di Terramare, deroga autorizzata dall'utente."
     }
   ],
   "ui_texts": []

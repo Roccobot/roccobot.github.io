@@ -129,12 +129,10 @@ def leggi_evento():
 
 # ── avvio ─────────────────────────────────────────────────────────────────────
 
-# The sections of rules/Roccobot.md about language, which fail in chat. After a compaction the
-# text of that file is gone from the conversation (it enters as the result of a read, and the
-# summary shortens it), while the CLAUDE.md files and what they import are reloaded by the
-# system: so the session rereads these, and only these (the user's choice B2, 2026-09-28; the
-# whole file costs 75.000-90.000 tokens). Since 2026-10-10 the same sections are also the whole
-# startup read of that file (the user's choice C3): the rest is read when the work needs it.
+# The sections of the universal rules about language, which fail in chat. They are the whole
+# startup read of rules/Roccobot.md (the rest is read when the work needs it), and after a
+# compaction they are read again: that text enters as the result of a read and the summary
+# shortens it, while the CLAUDE.md files and what they import are reloaded by the system.
 RILEGGERE = ('## 💬 Stile di comunicazione', '### Grammatica', '### 🙂 Formule da non usare',
              '### Caratteri', "## ⌨️ Comandi da terminale (richieste all'utente)")
 
@@ -159,13 +157,14 @@ def intervalli_rilettura(testo):
 def rilettura(avvio=False):
     regole = BASE / 'tools' / 'rules' / 'Roccobot.md'
     if avvio:
-        motivo = ("All'avvio di Roccobot.md si leggono solo le sezioni sul linguaggio, e il resto quando "
-                  'il lavoro lo tocca (scelta C3, 2026-10-10)')
+        motivo = ("All'avvio delle regole universali si leggono solo le sezioni sul linguaggio, e il "
+                  'resto quando il lavoro lo tocca')
     else:
-        motivo = 'Dopo la compattazione il testo di Roccobot.md non è più in scena'
+        motivo = 'Dopo la compattazione il testo delle regole universali non è più in scena'
     if not regole.is_file():
         print(f'[start] {motivo}, e Roccobot/tools '
-              'non è clonato: leggi ORA dal Worker rules-proxy le sezioni ' +
+              'non è clonato: leggi ORA da One AI Memory (indice regole-condivise/universali.md) '
+              'le sezioni ' +
               ', '.join(f"'{t.lstrip('#').strip()}'" for t in RILEGGERE) + '.')
         return
     fatti = intervalli_rilettura(regole.read_text(encoding='utf-8'))

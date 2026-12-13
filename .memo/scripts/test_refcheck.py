@@ -813,5 +813,26 @@ Testo che cita [Travaso](https://trello.com/c/ftlz3OVq) e non la sua card.
                 self.assertEqual(self.check(f"## Stato\n\n- {fine}.\n"), [])
 
 
+
+class OamPathTests(unittest.TestCase):
+    """A path of an OAM note is looked up in the ai-memory clone, and without it is unverifiable."""
+
+    def test_note_paths_are_checked_in_the_clone(self):
+        import tempfile
+        saved = refcheck.OAM
+        with tempfile.TemporaryDirectory() as tmp:
+            refcheck.OAM = Path(tmp)
+            try:
+                self.assertEqual(refcheck.stato_in_oam('regole-condivise/nucleo.md'), 'assente')
+                (Path(tmp) / 'context.md').write_text('# c\n', encoding='utf-8')
+                (Path(tmp) / 'progetti').mkdir()
+                (Path(tmp) / 'progetti' / 'aiv.md').write_text('# a\n', encoding='utf-8')
+                self.assertEqual(refcheck.stato_in_oam('progetti/aiv.md'), 'ok')
+                self.assertEqual(refcheck.stato_in_oam('progetti/manca.md'), 'rotto')
+                self.assertIsNone(refcheck.stato_in_oam('docs/Workflow.md'))
+                self.assertEqual(refcheck.stato_in_repo('Roccobot/ai-memory/progetti/aiv.md'), 'ok')
+            finally:
+                refcheck.OAM = saved
+
 if __name__ == '__main__':
     unittest.main()

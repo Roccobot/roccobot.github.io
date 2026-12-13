@@ -37,7 +37,14 @@
       "Read(/**/CLAUDE.md)",
       "Edit(/**/CLAUDE.md)",
       "Read(/.claude/**)",
-      "Edit(/.claude/**)"
+      "Edit(/.claude/**)",
+      "mcp__One_AI_Memory__memory_context",
+      "mcp__One_AI_Memory__memory_search",
+      "mcp__One_AI_Memory__memory_read",
+      "mcp__One_AI_Memory__memory_history",
+      "mcp__One_AI_Memory__memory_write",
+      "mcp__One_AI_Memory__memory_edit",
+      "mcp__One_AI_Memory__memory_append"
     ]
   },
   "hooks": {
