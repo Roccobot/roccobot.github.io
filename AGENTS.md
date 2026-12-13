@@ -9,13 +9,13 @@
 
 # Core.md: cartello d'avvio e salvagente universale
 
-> **Versione**: 3.44
+> **Versione**: 3.45
 >
 > **Cos'è questo file.** L'ingresso snello che ogni agente riceve in `AGENTS.md` tramite
 > `core-sync`: indirizza alla fonte unica delle regole in **One AI Memory (OAM)** e conserva solo
 > il salvagente non derogabile nel caso raro in cui OAM sia irraggiungibile. Si modifica **qui**
-> (`Roccobot/tools/rules/Core.md`), mai negli `AGENTS.md` dei repo, e la sua copia in OAM
-> (`regole-condivise/nucleo.md`) si allinea nello stesso giro.
+> (`Roccobot/tools/rules/Core.md`), mai negli `AGENTS.md` dei repo; la sua copia in OAM
+> (`regole-condivise/nucleo.md`) la scrive `core-sync`.
 
 ## 📜 Niente cronistoria nei file di regole
 
