@@ -33,6 +33,7 @@ class CaporaliTests(unittest.TestCase):
         scripts.mkdir(parents=True)
         cls.command_script = scripts / 'refcheck.py'
         shutil.copyfile(SCRIPT, cls.command_script)
+        shutil.copyfile(SCRIPT.with_name('shared.py'), scripts / 'shared.py')
         # The tests use their own registry of exceptions, so that they do not depend on which
         # quotes the real one holds at the moment (the two canons left One AI Memory on 2026-12-12
         # and their quotes left the real registry with them).
@@ -488,7 +489,7 @@ class HeadingAboveTests(unittest.TestCase):
             base = Path(folder)
             scripts = base / 'roccobot.github.io/.memo/scripts'
             scripts.mkdir(parents=True)
-            for name in ('refcheck.py', 'char-exceptions.json'):
+            for name in ('refcheck.py', 'shared.py', 'char-exceptions.json'):
                 shutil.copyfile(SCRIPT.with_name(name), scripts / name)
             (base / 'roccobot.github.io/docs').mkdir()
             (base / 'tools/.memo').mkdir(parents=True)
@@ -713,7 +714,7 @@ class UniversalRulePathTests(unittest.TestCase):
             base = Path(folder)
             scripts = base / 'roccobot.github.io/.memo/scripts'
             scripts.mkdir(parents=True)
-            for name in ('refcheck.py', 'char-exceptions.json'):
+            for name in ('refcheck.py', 'shared.py', 'char-exceptions.json'):
                 shutil.copyfile(SCRIPT.with_name(name), scripts / name)
             (base / 'roccobot.github.io/docs').mkdir()
             (base / 'tools/rules').mkdir(parents=True)
@@ -833,6 +834,83 @@ class OamPathTests(unittest.TestCase):
                 self.assertEqual(refcheck.stato_in_repo('Roccobot/ai-memory/progetti/aiv.md'), 'ok')
             finally:
                 refcheck.OAM = saved
+
+
+class OamGrowthTests(unittest.TestCase):
+    """refcheck --oam refuses a note past its limit, warns about dates and versions in the rules,
+    and writes the size of the memory and of each folder."""
+
+    def run_oam(self, notes):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in {'context.md': '# Contesto\n', **notes}.items():
+                file = Path(tmp) / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(text, encoding='utf-8')
+            out, err = io.StringIO(), io.StringIO()
+            saved = os.environ.pop('GITHUB_STEP_SUMMARY', None)
+            try:
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = refcheck.main_oam([tmp])
+            finally:
+                if saved is not None:
+                    os.environ['GITHUB_STEP_SUMMARY'] = saved
+            return code, out.getvalue(), err.getvalue()
+
+    def test_note_past_the_limit_is_a_defect(self):
+        code, _, err = self.run_oam({'progetti/grande.md': 'x' * (refcheck.shared.OAM_NOTE_LIMIT + 1)})
+        self.assertEqual(code, 1)
+        self.assertIn('progetti/grande.md', err)
+
+    def test_note_at_the_limit_passes(self):
+        code, _, err = self.run_oam({'progetti/giusta.md': 'x' * refcheck.shared.OAM_NOTE_LIMIT})
+        self.assertEqual(code, 0, err)
+
+    def test_an_exception_raises_the_limit_of_its_note_only(self):
+        saved = dict(refcheck.shared.OAM_NOTE_EXCEPTIONS)
+        refcheck.shared.OAM_NOTE_EXCEPTIONS['progetti/grande.md'] = (40_000, 'prova')
+        try:
+            big = 'x' * 20_000
+            code, _, err = self.run_oam({'progetti/grande.md': big, 'progetti/altra.md': big})
+        finally:
+            refcheck.shared.OAM_NOTE_EXCEPTIONS.clear()
+            refcheck.shared.OAM_NOTE_EXCEPTIONS.update(saved)
+        self.assertEqual(code, 1)
+        self.assertIn('progetti/altra.md', err)
+        self.assertNotIn('progetti/grande.md', err)
+
+    def test_dates_and_versions_in_rules_are_warnings(self):
+        code, out, _ = self.run_oam({
+            'regole-di-progetto/prova/rules.md': '- Deciso il 2026-11-23, versione 1.2.3.\n'
+                                                 '- Il tag `v1.1.0` resta, citato come codice.\n'
+                                                 '```\nversione 4.5.6 in un blocco\n```\n'
+                                                 '- La versione si scrive 3.44.\n',
+            'consegne/prova.md': '- Fatto il 2026-11-23 con la 1.2.3.\n'})
+        self.assertEqual(code, 0)
+        avvisi = [r for r in out.splitlines() if 'data o versione' in r]
+        self.assertEqual(len(avvisi), 1, out)
+        self.assertIn('rules.md:1', avvisi[0])
+        self.assertIn('2026-11-23', avvisi[0])
+        self.assertIn('1.2.3', avvisi[0])
+
+    def test_a_line_the_owner_keeps_is_not_reported(self):
+        nota, testo = next(iter(refcheck.OAM_CHRONICLE_OK))
+        code, out, _ = self.run_oam({nota: f'- {testo} qui.\n'})
+        self.assertNotIn('data o versione', out)
+
+    def test_the_balance_lists_the_folders_and_warns_past_the_total(self):
+        saved = refcheck.shared.OAM_TOTAL_WARN
+        refcheck.shared.OAM_TOTAL_WARN = 100
+        try:
+            code, out, _ = self.run_oam({'progetti/a.md': 'x' * 80, 'consegne/b.md': 'y' * 40})
+        finally:
+            refcheck.shared.OAM_TOTAL_WARN = saved
+        self.assertEqual(code, 0)
+        self.assertIn('bilancio:', out)
+        self.assertIn('progetti 80', out)
+        self.assertIn('oltre la soglia di 100', out)
+
 
 if __name__ == '__main__':
     unittest.main()

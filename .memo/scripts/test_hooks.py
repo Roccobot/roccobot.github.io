@@ -717,5 +717,59 @@ class LanguageSectionsTests(unittest.TestCase):
         for titolo in mod.RILEGGERE:
             self.assertIn(titolo.lstrip('#').strip(), trovati)
 
+
+class OamSizeTests(unittest.TestCase):
+    """The text hook refuses a write to One AI Memory that would make a note grow past its limit,
+    measured on the ai-memory clone, and lets a note that is already too large shrink."""
+
+    def setUp(self):
+        self.h = load_hooks()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.limit = self.h.shared.OAM_NOTE_LIMIT
+        (self.dir / 'progetti').mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def check(self, base, nota, ti):
+        return self.h.nota_troppo_grande(base, nota, ti, cartella=self.dir)
+
+    def test_a_whole_note_past_the_limit_is_refused(self):
+        self.assertIsNotNone(self.check('memory_write', 'progetti/n.md', {'content': 'x' * (self.limit + 1)}))
+        self.assertIsNone(self.check('memory_write', 'progetti/n.md', {'content': 'x' * self.limit}))
+
+    def test_an_edit_that_grows_a_note_past_the_limit_is_refused(self):
+        (self.dir / 'progetti/n.md').write_text('x' * (self.limit - 10), encoding='utf-8')
+        self.assertIsNotNone(self.check('memory_edit', 'progetti/n.md', {'old_text': 'x', 'new_text': 'y' * 50}))
+        self.assertIsNone(self.check('memory_edit', 'progetti/n.md', {'old_text': 'x', 'new_text': 'y' * 5}))
+
+    def test_an_append_is_measured_on_the_clone(self):
+        (self.dir / 'progetti/n.md').write_text('x' * (self.limit - 10), encoding='utf-8')
+        self.assertIsNotNone(self.check('memory_append', 'progetti/n.md', {'title': 'T', 'text': 'y' * 100}))
+        self.assertIsNone(self.check('memory_append', 'progetti/manca.md', {'title': 'T', 'text': 'y' * 100}))
+
+    def test_a_note_already_too_large_may_shrink(self):
+        (self.dir / 'progetti/n.md').write_text('x' * (self.limit + 500), encoding='utf-8')
+        self.assertIsNone(self.check('memory_edit', 'progetti/n.md', {'old_text': 'x' * 200, 'new_text': ''}))
+        self.assertIsNone(self.check('memory_write', 'progetti/n.md', {'content': 'x' * (self.limit + 100)}))
+
+    def test_an_exception_raises_the_limit(self):
+        self.h.shared.OAM_NOTE_EXCEPTIONS['progetti/n.md'] = (self.limit * 2, 'prova')
+        try:
+            self.assertIsNone(self.check('memory_write', 'progetti/n.md', {'content': 'x' * (self.limit + 1)}))
+        finally:
+            self.h.shared.OAM_NOTE_EXCEPTIONS.pop('progetti/n.md')
+
+    def test_the_hook_blocks_the_call(self):
+        event = {'tool_name': 'mcp__One_AI_Memory__memory_write', 'cwd': '/tmp',
+                 'tool_input': {'path': 'progetti/prova-limite-inesistente.md',
+                                'content': 'Testo pulito. ' * 2000, 'reason': 'prova'}}
+        r = subprocess.run([sys.executable, str(SCRIPT), 'text'], input=json.dumps(event),
+                           text=True, capture_output=True, timeout=60)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn('oltre il limite', r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

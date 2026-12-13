@@ -1073,6 +1073,38 @@ def raccogli(x, fuori):
             raccogli(v, fuori)
 
 
+def nota_troppo_grande(base, nota, ti, cartella=None):
+    """The refusal for a write that would make a note of One AI Memory grow past its limit.
+
+    The note's current text comes from the ai-memory clone next to the hub, which the turn hook
+    keeps aligned; without it only memory_write, which sends the whole note, can be measured. A
+    write that leaves a note smaller than it was passes even past the limit, so a note that is
+    already too large can still be split.
+    """
+    cartella = Path(cartella) if cartella else BASE / 'ai-memory'
+    file = cartella / nota
+    try:
+        attuale = len(file.read_bytes()) if file.is_file() else None
+    except OSError:
+        attuale = None
+    misura = lambda campo: len((ti.get(campo) or '').encode('utf-8'))
+    if base == 'memory_write':
+        dopo = misura('content')
+    elif attuale is None:
+        return None
+    elif base == 'memory_append':
+        dopo = attuale + misura('title') + misura('text') + 4
+    else:
+        dopo = attuale - misura('old_text') + misura('new_text')
+    limite = shared.oam_note_limit(nota)
+    if dopo <= limite or (attuale is not None and dopo <= attuale):
+        return None
+    return (f'Scrittura bloccata: {nota} arriverebbe a circa {dopo} byte, oltre il limite di {limite} '
+            f'per una nota di One AI Memory. Dividi la nota in note più piccole per argomento (con un '
+            f'indice se serve) o togli la storia e i doppioni; il limite di una nota si alza solo per '
+            f'scelta del titolare, in OAM_NOTE_EXCEPTIONS di shared.py dell\'hub.')
+
+
 def mode_text(ev):
     nome = ev.get('tool_name') or ''
     ti = ev.get('tool_input') or {}
@@ -1103,6 +1135,9 @@ def mode_text(ev):
         nota = ti['path'].strip().lstrip('/')
         nota = nota if nota.endswith('.md') else nota + '.md'
         destino = [f'--as={BASE / "ai-memory" / nota}']
+        troppo = nota_troppo_grande(base_oam, nota, ti)
+        if troppo:
+            blocca(troppo)
     rc, out = refcheck('--text', *destino, stdin='\n\n'.join(testi))
     if rc:
         blocca(f'Chiamata bloccata ({nome}): caratteri o formule fuori regola nel testo. Il messaggio '
