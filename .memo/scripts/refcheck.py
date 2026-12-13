@@ -52,6 +52,9 @@ from urllib.parse import unquote, urlsplit
 import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shared  # noqa: E402
+
 VERBOSE = "-v" in sys.argv
 
 # Root dei repo, ricavate dalla posizione di questo file: mai percorsi
@@ -1897,7 +1900,20 @@ def main_diff():
 
 
 OAM_HOST = 'one-ai-memory.roccobot-b90.workers.dev'
+# What the server refuses outright: a note past it cannot be read, so a link to it is broken.
+# The size a note may reach is lower, and lives in shared.py with hooks.py.
 OAM_MAX_BYTES = 200_000
+# Chronicle in the rules (Cronaca-01): a date or a three-part version in a note of rules or in a
+# project card is usually history that belongs to git. It is a warning, not a defect: a licence
+# or an Apple guideline has a number too. Code spans and fenced blocks are skipped, and a line
+# the owner keeps is listed in OAM_CHRONICLE_OK with the note it belongs to.
+OAM_CHRONICLE_DIRS = ('regole-condivise/', 'regole-di-progetto/', 'progetti/', 'avvio-dei-progetti/')
+OAM_CHRONICLE = re.compile(r'\b20\d\d-\d\d-\d\d\b|(?<![\w.])v?\d+\.\d+\.\d+(?!\w|\.\d)')
+OAM_CHRONICLE_OK = {
+    ('regole-di-progetto/difform/rules.md', 'PolyForm Shield 1.0.0'),
+    ('regole-di-progetto/aomidori/rules.md', 'la regola 2.5.2 di Apple'),
+    ('regole-di-progetto/haul/rules.md', 'SemVer da 0.1.0, con la 1.0.0'),
+}
 OAM_LINK = re.compile(r'\]\(\s*<?([^\s)>]+?\.md)>?(?:#[^)]*)?\s*\)', re.I)
 
 
@@ -1957,8 +1973,12 @@ def main_oam(args):
         return 1
     problems = []
     oversized = {name for name, data in notes.items() if len(data) > OAM_MAX_BYTES}
-    for name in sorted(oversized):
-        problems.append(f'{name}: supera {OAM_MAX_BYTES} byte')
+    for name, data in sorted(notes.items()):
+        limit = shared.oam_note_limit(name)
+        if len(data) > limit:
+            problems.append(f'{name}: {len(data)} byte, oltre il limite di {limit} per una nota: '
+                            f'va divisa in note più piccole')
+    warnings = oam_chronicle(notes) + oam_balance(notes)
     count = 0
     for name, data in sorted(notes.items()):
         try:
@@ -1979,8 +1999,52 @@ def main_oam(args):
                 problems.append(f'{name}:{line}: rimando OAM non raggiungibile: {match[1]}')
     for problem in problems:
         print(f'!! {problem}', file=sys.stderr)
+    for warning in warnings:
+        print(f'(avviso) {warning}')
     print(f'refcheck OAM: {len(notes)} note, {count} rimandi interni, {len(problems)} problemi')
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary, 'a', encoding='utf-8') as out:
+            out.write('## One AI Memory\n\n')
+            out.writelines(f'- {line}\n' for line in problems + warnings)
+            out.write(f'\n{len(notes)} note, {len(problems)} problemi.\n')
     return int(bool(problems))
+
+
+def oam_chronicle(notes):
+    """Warnings for dates and three-part versions in the notes of rules and the project cards."""
+    found = []
+    for name, data in sorted(notes.items()):
+        if not name.startswith(OAM_CHRONICLE_DIRS):
+            continue
+        fenced = False
+        for number, line in enumerate(data.decode('utf-8', 'replace').splitlines(), 1):
+            if line.lstrip().startswith('```'):
+                fenced = not fenced
+                continue
+            if fenced or any(text in line for note, text in OAM_CHRONICLE_OK if note == name):
+                continue
+            prose = re.sub(r'`[^`]*`', '', line)
+            hits = OAM_CHRONICLE.findall(prose)
+            if hits:
+                found.append(f'{name}:{number}: data o versione ({", ".join(hits)}): la storia vive '
+                             f'in git, la regola dice com\'è adesso')
+    return found
+
+
+def oam_balance(notes):
+    """The total size of the memory and of each top folder, with a warning past OAM_TOTAL_WARN."""
+    folders = {}
+    for name, data in notes.items():
+        folder = name.split('/', 1)[0] if '/' in name else '(radice)'
+        folders[folder] = folders.get(folder, 0) + len(data)
+    total = sum(folders.values())
+    parts = ', '.join(f'{folder} {size}' for folder, size in sorted(folders.items(), key=lambda x: -x[1]))
+    lines = [f'bilancio: {total} byte in {len(notes)} note ({parts})']
+    if total > shared.OAM_TOTAL_WARN:
+        lines.append(f'la memoria pesa {total} byte, oltre la soglia di {shared.OAM_TOTAL_WARN}: '
+                     f'cerca doppioni, storia e note da dividere o togliere')
+    return lines
 
 
 def main():

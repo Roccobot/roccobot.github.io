@@ -23,6 +23,21 @@ USER_AGENT = 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/120 Safari/537.3
 # The main branch when the remote does not say: the hub is the only repo on `master`.
 KNOWN_BRANCH = {'roccobot.github.io': 'master'}
 
+# One AI Memory: how large a note may grow. The server lists the notes past 16 KiB under
+# 'Needs care' but saves them, and notes written by several assistants grew to about 47 KB each,
+# so refcheck.py --oam refuses them and hooks.py refuses a write that would make one grow past
+# the limit. A note may go further only by the owner's choice, recorded here with its reason.
+OAM_NOTE_LIMIT = 16 * 1024
+OAM_NOTE_EXCEPTIONS = {}  # 'folder/note.md': (bytes, 'reason')
+# Past this total the weekly check warns: the memory as a whole grows one note at a time.
+OAM_TOTAL_WARN = 500_000
+
+
+def oam_note_limit(path):
+    """The size in bytes the note at `path` may reach: its exception, or the common limit."""
+    exception = OAM_NOTE_EXCEPTIONS.get(path)
+    return exception[0] if exception else OAM_NOTE_LIMIT
+
 
 def touches_rules(paths):
     """True when one of the changed paths is a rule file."""

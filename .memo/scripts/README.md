@@ -12,7 +12,7 @@
 
 | script | a che cosa serve |
 |---|---|
-| `refcheck.py` | i controlli sui file di regole, sulle righe aggiunte (`--diff`), su un testo (`--text`) e sulle note One AI Memory (`--oam DIRECTORY`) |
+| `refcheck.py` | i controlli sui file di regole, sulle righe aggiunte (`--diff`), su un testo (`--text`) e sulle note One AI Memory (`--oam DIRECTORY`: rimandi, limite di dimensione di ogni nota, avvisi su date e versioni nelle regole, peso della memoria per cartella) |
 | `test_refcheck.py` | le prove di `refcheck.py`, che girano anche nell'Action `rules-check` |
 | `char-exceptions.json` | il registro delle citazioni autorizzate a contenere caratteri altrimenti vietati |
 | `oamcopy.py` | ricostruisce da One AI Memory i file di regole che gli strumenti leggono ancora dal disco (`Rules.md` dell'hub e di `tools`, `rules/Roccobot.md`), come copie generate; `--check` confronta senza scrivere. Lo lancia ogni giorno l'Action `oam-copies` di `tools`. La nota indice di ogni copia (`universali.md`, `rules.md`) può dare l'ordine delle note con un elenco `## Composizione`; senza, valgono le parti numerate o la nota sola |
@@ -23,7 +23,7 @@
 | `test_hooks.py` | le prove di `hooks.py`, che girano anche nell'Action `rules-check`: il blocco dei comandi che stampano l'ambiente o un segreto, la lettura della bacheca col segno per sessione, il promemoria sulla lingua, il passo 0 giornaliero, il riallineamento del turno e i suoi tempi, i controlli al commit lasciati agli hook di git |
 | `githook.py` | i controlli degli hook di git e dell'Action `rules-check`, per tutti gli agenti; prima di un commit di solo testo avvisa dei flussi di prove che farebbe partire (`Freno`) |
 | `test_githook.py` | le prove dell'avviso `Freno` (un filtro per esclusione si sveglia su `.scratch/`, uno per inclusione no) e dell'avviso sul brief cambiato senza il timbro `Last turn` rifatto |
-| `shared.py` | i valori e i due aiuti di git che servono a più script, scritti una volta sola: quali file sono di regole, la bacheca, Rocco e il Worker, il ramo principale di un clone e il suo `fetch` (`Vaglio`, Macchine-17) |
+| `shared.py` | i valori e i due aiuti di git che servono a più script, scritti una volta sola: quali file sono di regole, la bacheca, Rocco e il Worker, il ramo principale di un clone e il suo `fetch`, il limite di dimensione delle note di One AI Memory con le sue eccezioni |
 | `catchup.py` | che cosa è arrivato dopo il timbro `Last turn` del brief, comprese le modifiche Markdown nel clone `ai-memory`, e il timbro stesso (`--stamp`) |
 | `closecard.py` | chiude una card della bacheca in un comando solo: in cima a `Fatte`, spuntata, senza l'assegnazione all'utente e col commento dell'esito (`Contromisura-03`) |
 | `test_closecard.py` | le prove delle scelte di `closecard.py`, senza chiamare Trello |
