@@ -48,12 +48,14 @@ class OamCopyTests(unittest.TestCase):
             subprocess.run(['git', '-C', str(base / 'ai-memory'), *cmd], check=True)
         (base / 'tools' / 'rules').mkdir(parents=True)
         self.target = base / 'tools' / 'rules' / 'Prova.md'
-        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES)
+        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPY)
+        self.base = base
+        oamcopy.HOME_COPY = None
         oamcopy.AI_MEMORY, oamcopy.BASE = base / 'ai-memory', base
         oamcopy.COPIES = [(self.target, 'regole-condivise', 'prova.md', r'^prova-\d+\.md$')]
 
     def tearDown(self):
-        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES = self.saved
+        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPY = self.saved
         self.tmp.cleanup()
 
     def test_parts_lose_their_oam_lines_and_join_in_order(self):
@@ -68,6 +70,24 @@ class OamCopyTests(unittest.TestCase):
         text = oamcopy.build('regole-condivise', r'^prova-\d+\.md$')
         self.assertIn(f'](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/prova-02.md)', text)
         self.assertIn('](https://github.com/Roccobot/tools)', text)
+
+    def test_home_instructions_are_the_two_blocks_to_paste(self):
+        mem = self.base / 'ai-memory'
+        (mem / 'avvio-dei-progetti').mkdir()
+        (mem / 'regole-condivise' / 'preferenze-personali.md').write_text(
+            '# Preferenze\n\nRiassunto.\n\n```markdown\n# Intro\n\nTesto.\n```\n', encoding='utf-8')
+        (mem / 'avvio-dei-progetti' / 'piattaforme.md').write_text(
+            '# Guida\n\nRiassunto.\n\n```markdown\n# Altro\n```\n\n```markdown\n'
+            '# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n```\n', encoding='utf-8')
+        for cmd in (['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'm']):
+            subprocess.run(['git', '-C', str(mem), *cmd], check=True)
+        oamcopy.HOME_COPY = self.base / 'tools' / 'home' / 'Codex-Antigravity.md'
+        self.assertEqual(oamcopy.main([]), 0)
+        text = oamcopy.HOME_COPY.read_text(encoding='utf-8')
+        self.assertTrue(text.startswith('<!-- Scritto dal gancio di avvio'))
+        self.assertTrue(text.endswith('# Intro\n\nTesto.\n\n# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n'))
+        self.assertNotIn('# Altro', text)
+        self.assertEqual(oamcopy.main(['--check']), 0)
 
     def test_check_finds_a_hand_edit_and_the_rewrite_removes_it(self):
         self.assertEqual(oamcopy.main([]), 0)

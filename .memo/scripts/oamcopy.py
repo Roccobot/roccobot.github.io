@@ -24,6 +24,9 @@ index note in its folder (`universali.md`, `rules.md`), and its notes are chosen
    in the order of their numbers;
 3. otherwise, the index note alone, when it holds the whole text.
 
+One more copy is not a rule file: tools/home/Codex-Antigravity.md, the home instructions of Codex
+and Antigravity on Rocco's Mac, made of the two code blocks to paste (see HOME_COPY).
+
 Every note starts with its title and a one-line summary, which belong to OAM and are dropped,
 together with an `[Indice](...)` or `Fonte:` line right after them; links between notes become
 absolute links to the OAM site.
@@ -147,6 +150,40 @@ def build(folder, pattern, index='rules.md'):
     return NOTICE.format(folder=folder) + '\n\n' + text
 
 
+# The home instructions of Codex and Antigravity on Rocco's Mac (~/.codex/AGENTS.md and
+# ~/.gemini/AGENTS.md): the personal preferences and the start block of the platform guide, the
+# two code blocks that the guide tells to paste there. hooks.py writes this file into the two
+# home folders at the start of every Claude Code session on the Mac, so nobody copies it by hand.
+HOME_COPY = BASE / 'tools' / 'home' / 'Codex-Antigravity.md'
+HOME_NOTICE = ('<!-- Scritto dal gancio di avvio di Claude Code sul Mac (hooks.py dell\'hub) da '
+               'tools/home/Codex-Antigravity.md, generato da One AI Memory: non si modifica qui, '
+               'le modifiche a mano spariscono al prossimo avvio. -->')
+START_BLOCK = '# Avvio Roccobot (One AI Memory)'
+
+
+def fenced(text, name, first_line=None):
+    """The lines of the first ```markdown block of a note (the one that opens with first_line)."""
+    lines = text.split('\n')
+    for n, line in enumerate(lines):
+        if line.strip() == '```markdown' and (first_line is None or
+                                               (n + 1 < len(lines) and lines[n + 1] == first_line)):
+            end = next((m for m in range(n + 1, len(lines)) if lines[m].strip() == '```'), None)
+            if end is None:
+                raise CompositionError(f'{name}: blocco di codice non chiuso')
+            return '\n'.join(lines[n + 1:end]).strip('\n')
+    raise CompositionError(f'{name}: manca il blocco di codice da copiare')
+
+
+def build_home():
+    def read(path):
+        return subprocess.run(['git', '-C', str(AI_MEMORY), 'show', f'HEAD:{path}'],
+                              capture_output=True, text=True, check=True).stdout
+    prefs = 'regole-condivise/preferenze-personali.md'
+    guide = 'avvio-dei-progetti/piattaforme.md'
+    return (HOME_NOTICE + '\n\n' + fenced(read(prefs), prefs) + '\n\n' +
+            fenced(read(guide), guide, START_BLOCK) + '\n')
+
+
 def main(argv):
     check = '--check' in argv
     if not (AI_MEMORY / '.git').exists():
@@ -157,6 +194,8 @@ def main(argv):
         for target, folder, index, pattern in COPIES:
             if target.parent.exists():
                 built.append((target, build(folder, pattern, index)))
+        if HOME_COPY and HOME_COPY.parent.parent.exists():
+            built.append((HOME_COPY, build_home()))
     except CompositionError as error:
         print(f'oamcopy: {error}', file=sys.stderr)
         return 2
@@ -166,6 +205,7 @@ def main(argv):
         if new != old:
             differ.append(target)
             if not check:
+                target.parent.mkdir(exist_ok=True)
                 target.write_text(new, encoding='utf-8')
     verb = 'diverse da OAM' if check else 'riscritte'
     for t in differ:
