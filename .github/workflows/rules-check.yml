@@ -106,6 +106,11 @@ jobs:
         if: github.event.repository.name == 'tools'
         run: python3 tools/.github/scripts/test_blend.py
 
+      # The cards in Admin for the texts to paste into settings pages (oam-copies of tools).
+      - name: Prove delle card dei testi da incollare
+        if: github.event.repository.name == 'tools'
+        run: python3 tools/.github/scripts/test_paste_cards.py
+
       # Scorta, 2026-11-27: the inventory of the Mac and the hub's turn hook that runs it.
       - name: Prove della skill mac-cleanup (Scorta)
         if: github.event.repository.name == 'tools'

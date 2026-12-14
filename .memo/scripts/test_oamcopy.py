@@ -48,14 +48,14 @@ class OamCopyTests(unittest.TestCase):
             subprocess.run(['git', '-C', str(base / 'ai-memory'), *cmd], check=True)
         (base / 'tools' / 'rules').mkdir(parents=True)
         self.target = base / 'tools' / 'rules' / 'Prova.md'
-        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPIES)
+        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR)
         self.base = base
-        oamcopy.HOME_COPIES = []
+        oamcopy.HOME_DIR = None
         oamcopy.AI_MEMORY, oamcopy.BASE = base / 'ai-memory', base
         oamcopy.COPIES = [(self.target, 'regole-condivise', 'prova.md', r'^prova-\d+\.md$')]
 
     def tearDown(self):
-        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPIES = self.saved
+        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR = self.saved
         self.tmp.cleanup()
 
     def test_parts_lose_their_oam_lines_and_join_in_order(self):
@@ -71,24 +71,36 @@ class OamCopyTests(unittest.TestCase):
         self.assertIn(f'](https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/prova-02.md)', text)
         self.assertIn('](https://github.com/Roccobot/tools)', text)
 
-    def test_home_instructions_are_the_two_blocks_to_paste(self):
+    def test_home_texts_are_the_blocks_to_paste(self):
         mem = self.base / 'ai-memory'
         (mem / 'avvio-dei-progetti').mkdir()
         (mem / 'regole-condivise' / 'preferenze-personali.md').write_text(
             '# Preferenze\n\nRiassunto.\n\n```markdown\n# Intro\n\nTesto.\n```\n', encoding='utf-8')
         (mem / 'avvio-dei-progetti' / 'piattaforme.md').write_text(
             '# Guida\n\nRiassunto.\n\n```markdown\n# Altro\n```\n\n```markdown\n'
-            '# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n```\n', encoding='utf-8')
+            '# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n```\n\n```markdown\n'
+            '## Regole Roccobot in One AI Memory\n\nClaude.\n```\n', encoding='utf-8')
+        (mem / 'avvio-dei-progetti' / 'piattaforme-web.md').write_text(
+            '# Web\n\nRiassunto.\n\n## ChatGPT\n\n```markdown\n**Regole**\n- chat\n```\n\n'
+            '## Grok Bot\n\n```markdown\n**Regole**\n- grok\n```\n', encoding='utf-8')
         for cmd in (['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'm']):
             subprocess.run(['git', '-C', str(mem), *cmd], check=True)
-        target = self.base / 'tools' / 'home' / 'Codex-Antigravity.md'
-        oamcopy.HOME_COPIES = [(target, '# Avvio Roccobot (One AI Memory)')]
+        home = self.base / 'tools' / 'home'
+        oamcopy.HOME_DIR = home
         self.assertEqual(oamcopy.main([]), 0)
-        text = target.read_text(encoding='utf-8')
-        self.assertTrue(text.startswith('<!-- Scritto dal gancio di avvio'))
-        self.assertIn('tools/home/Codex-Antigravity.md', text.split('\n')[0])
-        self.assertTrue(text.endswith('# Intro\n\nTesto.\n\n# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n'))
-        self.assertNotIn('# Altro', text)
+        codex = (home / 'Codex-Antigravity.md').read_text(encoding='utf-8')
+        self.assertTrue(codex.startswith('<!-- Scritto dal gancio di avvio'))
+        self.assertIn('tools/home/Codex-Antigravity.md', codex.split('\n')[0])
+        self.assertTrue(codex.endswith('# Intro\n\nTesto.\n\n# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n'))
+        self.assertNotIn('# Altro', codex)
+        self.assertTrue((home / 'Claude.md').read_text(encoding='utf-8').endswith(
+            '# Intro\n\nTesto.\n\n## Regole Roccobot in One AI Memory\n\nClaude.\n'))
+        # The texts for the settings pages carry no notice: they are pasted as they are.
+        self.assertEqual((home / 'Claude-ai.md').read_text(encoding='utf-8'), '# Intro\n\nTesto.\n')
+        self.assertEqual((home / 'ChatGPT.md').read_text(encoding='utf-8'),
+                         '# Intro\n\nTesto.\n\n**Regole**\n- chat\n')
+        self.assertEqual((home / 'Grok-Bot.md').read_text(encoding='utf-8'),
+                         '# Intro\n\nTesto.\n\n**Regole**\n- grok\n')
         self.assertEqual(oamcopy.main(['--check']), 0)
 
     def test_check_finds_a_hand_edit_and_the_rewrite_removes_it(self):

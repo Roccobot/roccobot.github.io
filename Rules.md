@@ -254,7 +254,8 @@ All'avvio di ogni sessione:
      una cancellazione in One AI Memory chiede sempre conferma.
    - È anche la riga dello script di setup dell'ambiente cloud, l'unico punto che gira prima della
      sessione: un'impostazione scritta dentro una sessione vale da quella dopo, e il file sparisce
-     col container. Quando la riga cambia, la si ridà al titolare per lo script di setup.
+     col container. Quando la riga cambia, la sessione `Oracolo` aggiorna lo script di setup
+     dell'ambiente con `update_environment`, che chiede l'approvazione del titolare.
    - Il gancio del turno (`hooks.py`, modo `prompt`) legge il comando da qui, che ne è la fonte
      unica, e lo esegue al primo messaggio di ogni giorno in ogni sessione; il giorno è in
      `~/.claude/roccobot-passo0.json`. Dove gli hook non girano, lo si lancia a mano.
