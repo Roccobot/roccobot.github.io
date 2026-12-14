@@ -9,7 +9,7 @@
 
 # Core.md: cartello d'avvio e salvagente universale
 
-> **Versione**: 3.45
+> **Versione**: 3.50
 >
 > **Cos'è questo file.** L'ingresso snello che ogni agente riceve in `AGENTS.md` tramite
 > `core-sync`: indirizza alla fonte unica delle regole in **One AI Memory (OAM)** e conserva solo
@@ -82,6 +82,8 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
 - **Tutto ciò che l'utente legge è in italiano** (chat, descrizioni degli strumenti, domande,
   artefatti, commit e PR), registro preciso e non formale, senza calchi dall'inglese né formule
   colloquiali. Critica prima dell'accordo, fonti citate, niente spoiler.
+- Nomina sempre l'app e la piattaforma, anche se il contesto è chiaro. Per leggere un DF
+  segui `regole-condivise/universali-collaudo.md` in OAM (Mac locale e sessioni cloud).
 - **Caratteri vietati**: niente em-dash né en-dash (usa due punti, virgola, parentesi, punto o
   trattino breve `-`), solo apice dritto `'`, niente caporali salvo deroghe registrate, tre punti
   `...`, accenti veri anche maiuscoli (`È`), numeri all'italiana e fuso di Roma.
