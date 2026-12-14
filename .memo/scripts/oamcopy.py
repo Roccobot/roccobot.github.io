@@ -24,8 +24,8 @@ index note in its folder (`universali.md`, `rules.md`), and its notes are chosen
    in the order of their numbers;
 3. otherwise, the index note alone, when it holds the whole text.
 
-Two more copies are not rule files: the home instructions on Rocco's Mac, in tools/home/, each made
-of the personal preferences and one start block of the platform guide (see HOME_COPIES).
+More copies are not rule files: the texts every agent starts from, in tools/home/, each made of
+the personal preferences and one start block of the platform guides (see HOME_COPIES).
 
 Every note starts with its title and a one-line summary, which belong to OAM and are dropped,
 together with an `[Indice](...)` or `Fonte:` line right after them; links between notes become
@@ -150,24 +150,43 @@ def build(folder, pattern, index='rules.md'):
     return NOTICE.format(folder=folder) + '\n\n' + text
 
 
-# The home instructions on Rocco's Mac: ~/.codex/AGENTS.md and ~/.gemini/AGENTS.md for Codex and
-# Antigravity, ~/.claude/CLAUDE.md for Claude Code. Each is the personal preferences followed by
-# the start block of the platform guide that opens with the given line: the code blocks that the
-# guide tells to paste there. hooks.py writes them into the home folders at the start of every
-# Claude Code session on the Mac, so nobody copies them by hand.
+# The texts every agent starts from, one file per place, in tools/home/: the personal preferences,
+# then the start block of the platform guide for that place (none for claude.ai, whose preferences
+# are the whole text). Columns: file, guide note, section of the note that holds the block, first
+# line of the block, written by hooks.py into a home folder on the Mac.
+# - Codex-Antigravity.md and Claude.md: hooks.py writes them into ~/.codex, ~/.gemini and ~/.claude
+#   at the start of every Claude Code session on the Mac, so nobody copies them by hand.
+# - Claude-ai.md, ChatGPT.md and Grok-Bot.md go into settings pages that no agent can write: when
+#   one changes, the oam-copies run opens or updates a card in Admin with the link to the file.
+GUIDE = 'avvio-dei-progetti/piattaforme.md'
+WEB_GUIDE = 'avvio-dei-progetti/piattaforme-web.md'
 HOME_COPIES = [
-    (BASE / 'tools' / 'home' / 'Codex-Antigravity.md', '# Avvio Roccobot (One AI Memory)'),
-    (BASE / 'tools' / 'home' / 'Claude.md', '## Regole Roccobot in One AI Memory'),
+    ('Codex-Antigravity.md', GUIDE, None, '# Avvio Roccobot (One AI Memory)', True),
+    ('Claude.md', GUIDE, None, '## Regole Roccobot in One AI Memory', True),
+    ('Claude-ai.md', None, None, None, False),
+    ('ChatGPT.md', WEB_GUIDE, '## ChatGPT', None, False),
+    ('Grok-Bot.md', WEB_GUIDE, '## Grok Bot', None, False),
 ]
+HOME_DIR = BASE / 'tools' / 'home'
 HOME_NOTICE = ('<!-- Scritto dal gancio di avvio di Claude Code sul Mac (hooks.py dell\'hub) da '
                'tools/home/{name}, generato da One AI Memory: non si modifica qui, le modifiche a '
                'mano spariscono al prossimo avvio. -->')
 
 
-def fenced(text, name, first_line=None):
-    """The lines of the first ```markdown block of a note (the one that opens with first_line)."""
+def fenced(text, name, first_line=None, section=None):
+    """The lines of the first ```markdown block of a note: inside `section` (a heading line) when
+    given, and the one that opens with first_line when given."""
     lines = text.split('\n')
-    for n, line in enumerate(lines):
+    start = 0
+    if section is not None:
+        try:
+            start = lines.index(section) + 1
+        except ValueError:
+            raise CompositionError(f'{name}: manca la sezione {section}') from None
+    for n in range(start, len(lines)):
+        line = lines[n]
+        if section is not None and line.startswith('## ') and n > start:
+            break
         if line.strip() == '```markdown' and (first_line is None or
                                                (n + 1 < len(lines) and lines[n + 1] == first_line)):
             end = next((m for m in range(n + 1, len(lines)) if lines[m].strip() == '```'), None)
@@ -177,14 +196,15 @@ def fenced(text, name, first_line=None):
     raise CompositionError(f'{name}: manca il blocco di codice da copiare')
 
 
-def build_home(name, start):
+def build_home(name, guide, section, start, notice):
     def read(path):
         return subprocess.run(['git', '-C', str(AI_MEMORY), 'show', f'HEAD:{path}'],
                               capture_output=True, text=True, check=True).stdout
     prefs = 'regole-condivise/preferenze-personali.md'
-    guide = 'avvio-dei-progetti/piattaforme.md'
-    return (HOME_NOTICE.format(name=name) + '\n\n' + fenced(read(prefs), prefs) + '\n\n' +
-            fenced(read(guide), guide, start) + '\n')
+    text = fenced(read(prefs), prefs)
+    if guide:
+        text += '\n\n' + fenced(read(guide), guide, start, section)
+    return (HOME_NOTICE.format(name=name) + '\n\n' if notice else '') + text + '\n'
 
 
 def main(argv):
@@ -197,9 +217,9 @@ def main(argv):
         for target, folder, index, pattern in COPIES:
             if target.parent.exists():
                 built.append((target, build(folder, pattern, index)))
-        for target, start in HOME_COPIES:
-            if target.parent.parent.exists():
-                built.append((target, build_home(target.name, start)))
+        if HOME_DIR is not None and HOME_DIR.parent.exists():
+            for name, guide, section, start, notice in HOME_COPIES:
+                built.append((HOME_DIR / name, build_home(name, guide, section, start, notice)))
     except CompositionError as error:
         print(f'oamcopy: {error}', file=sys.stderr)
         return 2
