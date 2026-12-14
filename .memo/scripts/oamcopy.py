@@ -24,8 +24,8 @@ index note in its folder (`universali.md`, `rules.md`), and its notes are chosen
    in the order of their numbers;
 3. otherwise, the index note alone, when it holds the whole text.
 
-One more copy is not a rule file: tools/home/Codex-Antigravity.md, the home instructions of Codex
-and Antigravity on Rocco's Mac, made of the two code blocks to paste (see HOME_COPY).
+Two more copies are not rule files: the home instructions on Rocco's Mac, in tools/home/, each made
+of the personal preferences and one start block of the platform guide (see HOME_COPIES).
 
 Every note starts with its title and a one-line summary, which belong to OAM and are dropped,
 together with an `[Indice](...)` or `Fonte:` line right after them; links between notes become
@@ -150,15 +150,18 @@ def build(folder, pattern, index='rules.md'):
     return NOTICE.format(folder=folder) + '\n\n' + text
 
 
-# The home instructions of Codex and Antigravity on Rocco's Mac (~/.codex/AGENTS.md and
-# ~/.gemini/AGENTS.md): the personal preferences and the start block of the platform guide, the
-# two code blocks that the guide tells to paste there. hooks.py writes this file into the two
-# home folders at the start of every Claude Code session on the Mac, so nobody copies it by hand.
-HOME_COPY = BASE / 'tools' / 'home' / 'Codex-Antigravity.md'
+# The home instructions on Rocco's Mac: ~/.codex/AGENTS.md and ~/.gemini/AGENTS.md for Codex and
+# Antigravity, ~/.claude/CLAUDE.md for Claude Code. Each is the personal preferences followed by
+# the start block of the platform guide that opens with the given line: the code blocks that the
+# guide tells to paste there. hooks.py writes them into the home folders at the start of every
+# Claude Code session on the Mac, so nobody copies them by hand.
+HOME_COPIES = [
+    (BASE / 'tools' / 'home' / 'Codex-Antigravity.md', '# Avvio Roccobot (One AI Memory)'),
+    (BASE / 'tools' / 'home' / 'Claude.md', '## Regole Roccobot in One AI Memory'),
+]
 HOME_NOTICE = ('<!-- Scritto dal gancio di avvio di Claude Code sul Mac (hooks.py dell\'hub) da '
-               'tools/home/Codex-Antigravity.md, generato da One AI Memory: non si modifica qui, '
-               'le modifiche a mano spariscono al prossimo avvio. -->')
-START_BLOCK = '# Avvio Roccobot (One AI Memory)'
+               'tools/home/{name}, generato da One AI Memory: non si modifica qui, le modifiche a '
+               'mano spariscono al prossimo avvio. -->')
 
 
 def fenced(text, name, first_line=None):
@@ -174,14 +177,14 @@ def fenced(text, name, first_line=None):
     raise CompositionError(f'{name}: manca il blocco di codice da copiare')
 
 
-def build_home():
+def build_home(name, start):
     def read(path):
         return subprocess.run(['git', '-C', str(AI_MEMORY), 'show', f'HEAD:{path}'],
                               capture_output=True, text=True, check=True).stdout
     prefs = 'regole-condivise/preferenze-personali.md'
     guide = 'avvio-dei-progetti/piattaforme.md'
-    return (HOME_NOTICE + '\n\n' + fenced(read(prefs), prefs) + '\n\n' +
-            fenced(read(guide), guide, START_BLOCK) + '\n')
+    return (HOME_NOTICE.format(name=name) + '\n\n' + fenced(read(prefs), prefs) + '\n\n' +
+            fenced(read(guide), guide, start) + '\n')
 
 
 def main(argv):
@@ -194,8 +197,9 @@ def main(argv):
         for target, folder, index, pattern in COPIES:
             if target.parent.exists():
                 built.append((target, build(folder, pattern, index)))
-        if HOME_COPY and HOME_COPY.parent.parent.exists():
-            built.append((HOME_COPY, build_home()))
+        for target, start in HOME_COPIES:
+            if target.parent.parent.exists():
+                built.append((target, build_home(target.name, start)))
     except CompositionError as error:
         print(f'oamcopy: {error}', file=sys.stderr)
         return 2

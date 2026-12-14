@@ -182,40 +182,48 @@ def rilettura(avvio=False):
               'RILEGGERE in hooks.py, e intanto rileggi quelle sezioni cercandole a mano.')
 
 
-HOME_AGENTS = ('.codex', '.gemini')
+# (folder in the home, file, generated copy in tools/home/, Mac only)
+HOME_FILES = (
+    ('.codex', 'AGENTS.md', 'Codex-Antigravity.md', False),
+    ('.gemini', 'AGENTS.md', 'Codex-Antigravity.md', False),
+    ('.claude', 'CLAUDE.md', 'Claude.md', True),
+)
 
 
-def istruzioni_di_casa(home, fonte):
-    """Rewrite ~/.codex/AGENTS.md and ~/.gemini/AGENTS.md from tools/home/Codex-Antigravity.md.
+def istruzioni_di_casa(home, copie, mac=None):
+    """Rewrite the home instructions of Codex, Antigravity and Claude Code from tools/home/.
 
-    The file is a generated copy (oamcopy.py: personal preferences plus the start block of the
-    platform guide in One AI Memory), and these two home files are what Codex and Antigravity load
-    at the start of every session on Rocco's Mac. Only a session on the Mac reaches them, so the
-    start of a Claude Code session there keeps them current (his choice Rinfresco-01). A home
-    folder that does not exist is left alone (the agent is not installed, or the session runs in
-    the cloud); the previous text goes to AGENTS.md.bak before it is replaced.
+    The files of `copie` are generated copies (oamcopy.py: personal preferences plus a start block
+    of the platform guide in One AI Memory), and ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md and
+    ~/.claude/CLAUDE.md are what the three agents load at the start of every session on Rocco's
+    Mac. Only a session on the Mac reaches them, so the start of a Claude Code session there keeps
+    them current (his choice Rinfresco-01). A home folder that does not exist is left alone (the
+    agent is not installed); ~/.claude exists in the cloud too, so its file is written on the Mac
+    only. The previous text goes to a .bak file next to it before it is replaced. Claude Code has
+    already read its own file when this runs: the new one counts from the next session.
     """
-    if not fonte.is_file():
-        return []
-    testo = fonte.read_text(encoding='utf-8')
+    if mac is None:
+        mac = sys.platform == 'darwin'
     righe = []
-    for nome in HOME_AGENTS:
+    for nome, file, copia, solo_mac in HOME_FILES:
+        fonte = copie / copia
         cartella = home / nome
-        if not cartella.is_dir():
+        if (solo_mac and not mac) or not fonte.is_file() or not cartella.is_dir():
             continue
-        dest = cartella / 'AGENTS.md'
+        testo = fonte.read_text(encoding='utf-8')
+        dest = cartella / file
         try:
             vecchio = dest.read_text(encoding='utf-8') if dest.exists() else None
             if vecchio == testo:
                 continue
             if vecchio is not None:
-                (cartella / 'AGENTS.md.bak').write_text(vecchio, encoding='utf-8')
+                (cartella / (file + '.bak')).write_text(vecchio, encoding='utf-8')
             dest.write_text(testo, encoding='utf-8')
         except OSError as errore:
-            righe.append(f'~/{nome}/AGENTS.md non aggiornato: {errore.strerror}')
+            righe.append(f'~/{nome}/{file} non aggiornato: {errore.strerror}')
             continue
-        righe.append(f'~/{nome}/AGENTS.md aggiornato dalle istruzioni di One AI Memory'
-                     + (' (la versione di prima è in AGENTS.md.bak)' if vecchio is not None else ''))
+        righe.append(f'~/{nome}/{file} aggiornato dalle istruzioni di One AI Memory'
+                     + (f' (la versione di prima è in {file}.bak)' if vecchio is not None else ''))
     return righe
 
 
@@ -286,7 +294,7 @@ def mode_start(ev):
                      'non girano. La riga del passo 0 del protocollo di avvio (Rules.md dell\'hub) li installa, e '
                      'messa nello script di setup dell\'ambiente vale dalla sessione successiva.')
     # After the alignment above, so the copy in the tools clone is the latest one.
-    righe += istruzioni_di_casa(Path.home(), BASE / 'tools' / 'home' / 'Codex-Antigravity.md')
+    righe += istruzioni_di_casa(Path.home(), BASE / 'tools' / 'home')
     avviso_inizio = repository_in_home(Path.home())
     if avviso_inizio:
         righe.insert(0, avviso_inizio)

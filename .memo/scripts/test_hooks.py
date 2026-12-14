@@ -772,9 +772,10 @@ class OamSizeTests(unittest.TestCase):
 
 
 class HomeInstructionsTests(unittest.TestCase):
-    """At the start of a session on the Mac the home instructions of Codex and Antigravity are
-    rewritten from the generated copy in tools (Rinfresco-01): only where the agent's home folder
-    exists, only when the text differs, with the previous text kept in AGENTS.md.bak."""
+    """At the start of a session on the Mac the home instructions of Codex, Antigravity and Claude
+    Code are rewritten from the generated copies in tools/home/ (Rinfresco-01): only where the
+    agent's home folder exists, only when the text differs, with the previous text in a .bak file;
+    ~/.claude/CLAUDE.md only on the Mac, because ~/.claude exists in the cloud too."""
 
     def setUp(self):
         self.h = load_hooks()
@@ -782,33 +783,45 @@ class HomeInstructionsTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.home = Path(self.dir.name) / 'home'
         self.home.mkdir()
-        self.fonte = Path(self.dir.name) / 'Codex-Antigravity.md'
-        self.fonte.write_text('nuovo\n', encoding='utf-8')
+        self.copie = Path(self.dir.name) / 'copie'
+        self.copie.mkdir()
+        (self.copie / 'Codex-Antigravity.md').write_text('nuovo\n', encoding='utf-8')
+        (self.copie / 'Claude.md').write_text('claude\n', encoding='utf-8')
 
     def test_writes_only_existing_folders_and_keeps_a_backup(self):
         (self.home / '.codex').mkdir()
         (self.home / '.codex' / 'AGENTS.md').write_text('vecchio\n', encoding='utf-8')
-        righe = self.h.istruzioni_di_casa(self.home, self.fonte)
+        righe = self.h.istruzioni_di_casa(self.home, self.copie, mac=True)
         self.assertEqual((self.home / '.codex' / 'AGENTS.md').read_text(encoding='utf-8'), 'nuovo\n')
         self.assertEqual((self.home / '.codex' / 'AGENTS.md.bak').read_text(encoding='utf-8'), 'vecchio\n')
         self.assertFalse((self.home / '.gemini').exists())
+        self.assertFalse((self.home / '.claude').exists())
         self.assertEqual(len(righe), 1)
 
     def test_same_text_changes_nothing(self):
         (self.home / '.gemini').mkdir()
         (self.home / '.gemini' / 'AGENTS.md').write_text('nuovo\n', encoding='utf-8')
-        self.assertEqual(self.h.istruzioni_di_casa(self.home, self.fonte), [])
+        self.assertEqual(self.h.istruzioni_di_casa(self.home, self.copie, mac=True), [])
         self.assertFalse((self.home / '.gemini' / 'AGENTS.md.bak').exists())
 
     def test_new_file_without_backup(self):
         (self.home / '.gemini').mkdir()
-        self.h.istruzioni_di_casa(self.home, self.fonte)
+        self.h.istruzioni_di_casa(self.home, self.copie, mac=True)
         self.assertEqual((self.home / '.gemini' / 'AGENTS.md').read_text(encoding='utf-8'), 'nuovo\n')
         self.assertFalse((self.home / '.gemini' / 'AGENTS.md.bak').exists())
 
+    def test_claude_only_on_the_mac(self):
+        (self.home / '.claude').mkdir()
+        (self.home / '.claude' / 'CLAUDE.md').write_text('mio\n', encoding='utf-8')
+        self.assertEqual(self.h.istruzioni_di_casa(self.home, self.copie, mac=False), [])
+        self.assertEqual((self.home / '.claude' / 'CLAUDE.md').read_text(encoding='utf-8'), 'mio\n')
+        self.h.istruzioni_di_casa(self.home, self.copie, mac=True)
+        self.assertEqual((self.home / '.claude' / 'CLAUDE.md').read_text(encoding='utf-8'), 'claude\n')
+        self.assertEqual((self.home / '.claude' / 'CLAUDE.md.bak').read_text(encoding='utf-8'), 'mio\n')
+
     def test_missing_copy_does_nothing(self):
         (self.home / '.codex').mkdir()
-        self.assertEqual(self.h.istruzioni_di_casa(self.home, Path(self.dir.name) / 'manca.md'), [])
+        self.assertEqual(self.h.istruzioni_di_casa(self.home, Path(self.dir.name) / 'manca', mac=True), [])
         self.assertFalse((self.home / '.codex' / 'AGENTS.md').exists())
 
 
