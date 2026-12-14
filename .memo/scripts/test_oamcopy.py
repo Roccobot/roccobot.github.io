@@ -48,14 +48,14 @@ class OamCopyTests(unittest.TestCase):
             subprocess.run(['git', '-C', str(base / 'ai-memory'), *cmd], check=True)
         (base / 'tools' / 'rules').mkdir(parents=True)
         self.target = base / 'tools' / 'rules' / 'Prova.md'
-        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPY)
+        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPIES)
         self.base = base
-        oamcopy.HOME_COPY = None
+        oamcopy.HOME_COPIES = []
         oamcopy.AI_MEMORY, oamcopy.BASE = base / 'ai-memory', base
         oamcopy.COPIES = [(self.target, 'regole-condivise', 'prova.md', r'^prova-\d+\.md$')]
 
     def tearDown(self):
-        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPY = self.saved
+        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_COPIES = self.saved
         self.tmp.cleanup()
 
     def test_parts_lose_their_oam_lines_and_join_in_order(self):
@@ -81,10 +81,12 @@ class OamCopyTests(unittest.TestCase):
             '# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n```\n', encoding='utf-8')
         for cmd in (['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'm']):
             subprocess.run(['git', '-C', str(mem), *cmd], check=True)
-        oamcopy.HOME_COPY = self.base / 'tools' / 'home' / 'Codex-Antigravity.md'
+        target = self.base / 'tools' / 'home' / 'Codex-Antigravity.md'
+        oamcopy.HOME_COPIES = [(target, '# Avvio Roccobot (One AI Memory)')]
         self.assertEqual(oamcopy.main([]), 0)
-        text = oamcopy.HOME_COPY.read_text(encoding='utf-8')
+        text = target.read_text(encoding='utf-8')
         self.assertTrue(text.startswith('<!-- Scritto dal gancio di avvio'))
+        self.assertIn('tools/home/Codex-Antigravity.md', text.split('\n')[0])
         self.assertTrue(text.endswith('# Intro\n\nTesto.\n\n# Avvio Roccobot (One AI Memory)\n\n1. Uno.\n'))
         self.assertNotIn('# Altro', text)
         self.assertEqual(oamcopy.main(['--check']), 0)
