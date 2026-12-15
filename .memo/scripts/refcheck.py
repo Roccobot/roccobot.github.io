@@ -382,7 +382,6 @@ VIETATI = {
     "\u00bb": "caporali vietati: usa l'apice dritto, salvo citazioni autorizzate",
     "\u2014": "em-dash: usa due punti, virgole o parentesi",
     "\u2013": "en-dash: usa il trattino breve, anche negli intervalli numerici (dal 2026-08-01)",
-    "\u2026": "ellissi unicode: usa tre punti",
     "\u2018": "apice curvo di apertura: usa l'apice dritto",
     "\u2019": "apice curvo di chiusura: usa l'apice dritto",
     "\u201c": "doppio apice curvo di apertura: usa l'apice dritto",
@@ -391,6 +390,14 @@ VIETATI = {
     "\u200b": "spazio a larghezza zero: togli",
     "\ufeff": "BOM: togli",
     "\u00b4": "accento acuto isolato: usa l'apice dritto",
+}
+# Caratteri che sono una PREFERENZA del titolare sui testi, non una regola rigida: si segnalano
+# e non fermano mai niente (né un commit, né una scrittura in One AI Memory, né una corsa di
+# rules-check). Il caso che li ha separati da `VIETATI`: il server di One AI Memory tronca il
+# motivo di una scrittura a 100 caratteri chiudendolo con l'ellissi unicode, e quel titolo di
+# commit, che nessun agente ha scritto, fermava `rules-check` di `ai-memory`.
+CARATTERI_AVVISA = {
+    "\u2026": "ellissi unicode: preferenza del titolare, meglio tre punti",
 }
 # Intervalli di SIMBOLI ammessi, ricavati da quelli davvero in uso nei file di regole più il
 # blocco intero da cui vengono: punteggiatura generale, frecce, operatori matematici, tecnici,
@@ -1220,9 +1227,10 @@ def char_defects(text, path=None):
             if cp < 128:
                 continue
             nome = unicodedata.name(ch, "?")
+            if ch in CARATTERI_AVVISA:
+                continue
             if ch in VIETATI:
-                if not in_code and not (ch in "\u00ab\u00bb" and (n, col) in approved) \
-                        and not (ch == "\u2026" and n in labels):
+                if not in_code and not (ch in "\u00ab\u00bb" and (n, col) in approved):
                     out.append((n, col, ch, VIETATI[ch]))
                 continue
             if any(a <= cp <= b for a, b in SIMBOLI_OK):
@@ -1248,6 +1256,28 @@ def char_defects(text, path=None):
             for m in RE_ACCENTO_SBAGLIATO.finditer(fuori):
                 out.append((n, line.find(m.group(0)) + 1, m.group(0),
                             f"accento su una parola che non lo vuole: {ACCENTO_SBAGLIATO[m.group(0)]}"))
+    return out
+
+
+def char_warnings(text, path=None):
+    """Caratteri di `CARATTERI_AVVISA` fuori dal codice: [(riga, colonna, carattere, motivo)].
+
+    È la corsia che NON blocca, accanto a `char_defects`: stesso contesto del codice (fence e
+    backtick inline), e le righe delle etichette dei documenti di collaudo restano esenti.
+    """
+    out = []
+    labels = feedback_label_lines(text, path)
+    in_fence = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        in_code = in_fence
+        for col, ch in enumerate(line, 1):
+            if ch == "`" and not in_fence:
+                in_code = not in_code
+            elif ch in CARATTERI_AVVISA and not in_code and n not in labels:
+                out.append((n, col, ch, CARATTERI_AVVISA[ch]))
     return out
 
 
@@ -1526,6 +1556,11 @@ def main_text():
         # messaggio di commit e il corpo di una PR non passano da nessun altro controllo, e sono
         # esattamente i posti in cui le formule bandite sono ricomparse il 2026-09-03.
         lex, avvisi = formula_defects(testo, come)
+        car_avvisi = char_warnings(testo, come)
+        if car_avvisi:
+            print(f"\n~~ caratteri da guardare{di}, NON blocca: {len(car_avvisi)}")
+            for n, col, ch, motivo in car_avvisi:
+                print(f"   riga {n} colonna {col}: {etichetta(ch)} -> {motivo}")
         if avvisi:
             print(f"\n~~ registro da guardare{di}, NON blocca: {len(avvisi)}")
             for n, col, forma, motivo in avvisi:
@@ -1652,6 +1687,7 @@ def main_html():
         testo = htmllib.unescape(testo)
         bad = char_defects(testo)
         avvisi = accent_warnings(testo)
+        avvisi += [(n, etichetta(ch), motivo) for n, col, ch, motivo in char_warnings(testo)]
         if avvisi:
             print(f"\n~~ da guardare in {f.name}, NON blocca: {len(avvisi)}")
             for n, tok, motivo in avvisi:
@@ -1872,6 +1908,8 @@ def main_diff():
             if altra_lingua(righe[n - 1]):
                 continue
             avvisi.append((f, righe[n - 1].strip()[:100], tok, motivo))
+        for n, col, ch, motivo in char_warnings(testo):
+            avvisi.append((f, righe[n - 1].strip()[:100], etichetta(ch), motivo))
         # ⚠️ Il lessico gira sulle righe aggiunte di QUALUNQUE file, sorgenti compresi: le
         # formule bandite vivono nei commenti, e i commenti sono la metà del codice di questi
         # repo. ⚠️ La riga in un'altra lingua si salta come per gli accenti: queste sono regole
@@ -2090,6 +2128,8 @@ def main():
         base = f.parent
         for n, col, ch, motivo in char_defects(f.read_text(encoding="utf-8"), f):
             bad_chars.append((f, n, f"{etichetta(ch)} -> {motivo}"))
+        for n, col, ch, motivo in char_warnings(f.read_text(encoding="utf-8"), f):
+            lex_avvisi.append((f, n, f"{etichetta(ch)} -> {motivo}"))
         # ⚠️ Il lessico sui file di REGOLE per intero, non solo sulle righe aggiunte: sono
         # prosa italiana e sono il posto da cui la forma sbagliata si propaga a tutto il
         # resto, perché chi scrive un commento nuovo imita il testo che ha intorno.
