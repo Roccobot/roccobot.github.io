@@ -302,10 +302,11 @@ function alignDocumentVersion() {
 // - the copy keeps the cloud revision it starts from (`from`), and is offered back when the cloud
 //   is still at that revision. Until 6.28 the device's clock was compared with the server's, and a
 //   phone a few seconds behind hid the very edit the copy was there to save.
-// The database is named after the product's first word, `difform-feedback-backup`,
-// `aiv-feedback-backup`, `aomidori-feedback-backup` (Aomidori's Mac and Android pages live on two
-// origins, so one name serves both): the names the three DFs had before they shared this file.
-const BACKUP_NAME = spec.project.split(" ")[0].toLowerCase() + "-feedback-backup";
+// The product's first word, lowercase (`aiv`, `aomidori`, `difform`): it names what the page keeps
+// in the browser and the Markdown it puts on the clipboard. Aomidori's Mac and Android pages live
+// on two origins, so one name serves both.
+const PRODUCT_KEY = spec.project.split(" ")[0].toLowerCase();
+const BACKUP_NAME = PRODUCT_KEY + "-feedback-backup";
 let backupBase = null;
 function backupStore(mode) {
   if (!backupBase) backupBase = new Promise((resolve, reject) => {
