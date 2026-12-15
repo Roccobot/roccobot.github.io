@@ -14,5 +14,14 @@
 - **`dfsync.py check`** dice quali copie sono diverse dalla fonte. Il controllo prima del commit di
   ogni repo (`githook.py`) ferma un commit che cambia una copia senza la fonte.
 - **Quello che è di un prodotto non entra qui**: profili (`feedback_profiles.py`), fonti e pagine
-  generate, nomi del servizio, script di pubblicazione. Il manuale dei DF, in One AI Memory
+  generate, script di pubblicazione, e i file che fanno da profilo del servizio in `cloud/feedback/`:
+  `feedback-name.mjs` (il prodotto, i suoi documenti e ogni nome che ne deriva), `versions.mjs` (lo
+  schema dei giri, con gli esempi per le prove), lo SQL da lanciare in Supabase, `wrangler.toml`,
+  `package.json` e il suo lockfile. Il codice comune legge nomi e schema da lì: un nome scritto a
+  mano in un file di questa cartella è un errore.
+- **Nella pagina il nome del prodotto** è `PRODUCT_KEY` di `publish/feedback-data.js`, la prima
+  parola del progetto dei dati in minuscolo; nel servizio è `PRODUCT_KEY` di `feedback-name.mjs`,
+  cioè `PRODUCT` in minuscolo. I due valori coincidono (`worker-test.mjs` controlla che il progetto
+  cominci col prodotto) e non cambiano mai: ne dipendono le bozze nei browser, i cookie di accesso e
+  la cifratura dei trasferimenti. Il manuale dei DF, in One AI Memory
   (`regole-condivise/manuale-df.md`), dice che cosa è comune e che cosa no.
