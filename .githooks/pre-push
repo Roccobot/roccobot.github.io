@@ -1,0 +1,16 @@
+#!/bin/sh
+# Before a push, for every agent that pushes from a terminal (Argine): the workflows the push will
+# start on GitHub, with their cost from the last runs. In a private repository the push stops until
+# the estimate has been told; ACTIONS_OK=1 git push lets it through.
+# The check lives in the hub, roccobot.github.io/.memo/scripts/githook.py: this file only finds the
+# hub (this repo, or a clone next to it) and hands over, with git's arguments and the refs on stdin.
+# Enabled once per clone with: git config core.hooksPath .githooks
+top=$(git rev-parse --show-toplevel) || exit 0
+for d in "$top" "$top"/../*; do
+  name=$(basename "$d" | tr '[:upper:]' '[:lower:]')
+  if { [ "$d" = "$top" ] || [ "$name" = roccobot.github.io ]; } && [ -f "$d/.memo/scripts/githook.py" ]; then
+    exec python3 "$d/.memo/scripts/githook.py" pre-push "$@"
+  fi
+done
+echo "githook: roccobot.github.io non è clonato accanto a questo repo, quindi il controllo dei flussi prima del push non gira." >&2
+exit 0

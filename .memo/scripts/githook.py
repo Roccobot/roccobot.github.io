@@ -5,6 +5,7 @@ Usage:
     githook.py pre-commit          staged changes of the repo in the current directory
     githook.py commit-msg FILE     the message git is about to record
     githook.py ci BASE HEAD        every commit in BASE..HEAD (the rules-check Action)
+    githook.py pre-push REMOTE URL the workflows a push would start (refs on stdin, as git gives them)
 
 The Claude hooks (hooks.py) run only on Claude Code, and not even there when the session
 mounts several repos side by side without the user-level settings. These checks run for
@@ -194,6 +195,178 @@ def actions_warning(files, root=Path('.')):
     return woken
 
 
+# ── Argine: a push that starts paid workflows (Argine-01, the owner's choice of 2026-12-15) ──
+# The rule (Roccobot.md, GitHub Actions): no workflow starts without a warning and an estimate.
+# Freno speaks at commit time and only for text; a push of code started a paid run with no word,
+# twice in a row from Codex. Here the hook reads the workflows the push will start on GitHub, with
+# their path and branch filters, and their cost from the last runs. In a private repository the
+# push stops until the estimate has been told: ACTIONS_OK=1 git push lets it through. A public
+# repository's minutes are free, so there it only says what starts. Workflows on a self-hosted
+# runner cost nothing, and those of FOR_TEXT are the routine ones every push is meant to start.
+ARGINE_RUNS = 3
+
+
+def push_branches(text):
+    """The branch patterns of a workflow's push trigger, or None when it has no branch filter."""
+    lines = text.splitlines()
+    try:
+        start = next(i for i, l in enumerate(lines) if re.match(r"^['\"]?on['\"]?:", l))
+    except StopIteration:
+        return None
+    inside, listing, found = False, False, None
+    for l in lines[start + 1:]:
+        if l and not l[0].isspace() and not l.startswith('#'):
+            break
+        m = re.match(r'^  (\w[\w-]*):', l)
+        if m:
+            inside, listing = m.group(1) == 'push', False
+            continue
+        if not inside:
+            continue
+        m = re.match(r'^\s+branches:\s*(.*)$', l)
+        if m:
+            found = re.findall(r"[\w./*-]+", m.group(1).split('#')[0])
+            listing = not found
+            continue
+        m = re.match(r"^\s+-\s*['\"]?([^'\"#\s]+)", l)
+        if m and listing:
+            found.append(m.group(1))
+        elif re.match(r'^\s+\w', l):
+            listing = False
+    return found
+
+
+def self_hosted(text):
+    """True when every job of the workflow runs on a self-hosted runner."""
+    runners = re.findall(r'^\s+runs-on:\s*(.+)$', text, re.M)
+    return bool(runners) and all('self-hosted' in r for r in runners)
+
+
+def push_woken(files, branch, root=Path('.')):
+    """The workflows a push of these files to this branch starts on GitHub, and costs minutes."""
+    woken = []
+    for wf in sorted((root / '.github' / 'workflows').glob('*.y*ml')):
+        if wf.stem in FOR_TEXT:
+            continue
+        text = wf.read_text(encoding='utf-8')
+        push = workflow_filters(text).get('push')
+        if not push or self_hosted(text):
+            continue
+        branches = push_branches(text)
+        if branches is not None and not any(_glob(b).match(branch) for b in branches):
+            continue
+        if would_run(push, files):
+            woken.append(wf.name)
+    return woken
+
+
+def gh(*args):
+    """The output of a gh command, or None when gh is missing, fails or takes too long."""
+    try:
+        done = subprocess.run(('gh',) + args, capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def repo_slug(url):
+    m = re.search(r'github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$', url or '')
+    return m.group(1) if m else None
+
+
+def repo_private(slug):
+    """True, False, or None when GitHub cannot say (no gh, no network)."""
+    out = gh('api', f'repos/{slug}', '--jq', '.private')
+    return {'true': True, 'false': False}.get(out)
+
+
+def job_minutes(jobs):
+    """Billable minutes of a run's jobs: each job from start to end, rounded up to the minute as
+    GitHub bills it (the timing endpoint answers 0 for every job)."""
+    from datetime import datetime
+    total = 0
+    for job in jobs:
+        start, end = job.get('startedAt'), job.get('completedAt')
+        if not start or not end or start.startswith('0001'):
+            continue
+        seconds = (datetime.fromisoformat(end.replace('Z', '+00:00')) -
+                   datetime.fromisoformat(start.replace('Z', '+00:00'))).total_seconds()
+        if seconds > 0:
+            total += -(-int(seconds) // 60)
+    return total
+
+
+def estimate(slug, workflow):
+    """Billable minutes of the workflow's last completed runs, on average, or None."""
+    out = gh('run', 'list', '-R', slug, '-w', workflow, '-s', 'completed', '-L', str(ARGINE_RUNS),
+             '--json', 'databaseId', '--jq', '.[].databaseId')
+    if not out:
+        return None
+    minutes = []
+    for run in out.split():
+        jobs = gh('run', 'view', run, '-R', slug, '--json', 'jobs')
+        if jobs:
+            import json
+            minutes.append(job_minutes(json.loads(jobs).get('jobs', [])))
+    return round(sum(minutes) / len(minutes), 1) if minutes else None
+
+
+def pushed_files(local, remote_sha, remote):
+    """The files a push changes: against the remote tip when it is known here, otherwise the
+    commits no remote branch has yet."""
+    known = lambda *args: subprocess.run(['git', *args], capture_output=True).returncode == 0
+    if remote_sha.strip('0') and known('cat-file', '-e', remote_sha + '^{commit}') and \
+            known('merge-base', '--is-ancestor', remote_sha, local):
+        return set(git('diff', '--name-only', '-M', remote_sha, local).split())
+    files = set()
+    for sha in git('rev-list', local, '--not', f'--remotes={remote}').split():
+        files.update(git('diff-tree', '--no-commit-id', '--name-only', '-r', '-M', sha).split())
+    return files
+
+
+def argine_verdict(woken, private, allowed, costs):
+    """(exit status, message) for the workflows a push starts. woken: {workflow: branch}."""
+    if not woken:
+        return 0, ''
+    parts = []
+    for name in sorted(woken):
+        cost = costs.get(name)
+        parts.append(f'{name} su {woken[name]} ({"circa " + str(cost).replace(".", ",") + " minuti a corsa" if cost is not None else "stima non disponibile"})')
+    listed = '; '.join(parts)
+    if private is False:
+        return 0, f'githook (Argine): il push fa partire {listed}. Repo pubblico: minuti gratuiti.'
+    if allowed:
+        return 0, f'githook (Argine): il push fa partire {listed}, con la stima dichiarata (ACTIONS_OK=1).'
+    where = 'Repo privato' if private else 'GitHub non dice se il repo è privato'
+    return 1, (f'githook (Argine): push fermato. Fa partire {listed}. {where}: ogni corsa costa minuti. '
+               'Di\' prima all\'utente quali flussi partono e la stima, poi ripeti con ACTIONS_OK=1 git push '
+               '(Roccobot.md, la voce su GitHub Actions).')
+
+
+def pre_push(remote, url, lines):
+    woken = {}
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 4 or not parts[1].strip('0'):
+            continue  # a deletion starts nothing
+        local, remote_ref, remote_sha = parts[1], parts[2], parts[3]
+        if not remote_ref.startswith('refs/heads/'):
+            continue
+        branch = remote_ref[len('refs/heads/'):]
+        for name in push_woken(pushed_files(local, remote_sha, remote), branch,
+                               Path(git('rev-parse', '--show-toplevel').strip())):
+            woken.setdefault(name, branch)
+    if not woken:
+        return 0
+    slug = repo_slug(url)
+    private = repo_private(slug) if slug else None
+    allowed = os.environ.get('ACTIONS_OK') == '1'
+    costs = {name: estimate(slug, name) for name in woken} if slug and private is not False else {}
+    code, message = argine_verdict(woken, private, allowed, costs)
+    print(message, file=sys.stderr)
+    return code
+
+
 # ── The stamp of the brief (Vaglio, Regole-34, 2026-11-13) ──
 # The second line of the brief, `> **Last turn**: ...`, is what catchup.py reads to show a new
 # session what arrived after the last turn; the rules want it redone at every writing of the
@@ -281,6 +454,8 @@ def main(argv):
             print('githook: manca la riga "Agent: <piattaforma>" in coda al messaggio '
                   '(Claude Code, Codex, Grok Bot).', file=sys.stderr)
         return report(check_message(text), 'commit bloccato')
+    if mode == 'pre-push' and len(argv) == 3:
+        return pre_push(argv[1], argv[2], sys.stdin.read().splitlines())
     if mode == 'ci' and len(argv) == 3:
         base, head = argv[1], argv[2]
         # A scheduled run has no BASE: it checks the commits of the last 25 hours, the ones a

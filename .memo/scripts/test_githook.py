@@ -221,5 +221,95 @@ class NonUtf8Diff(unittest.TestCase):
         self.assertIn('Copyright Mart', diff)
 
 
+FEEDBACK = """name: Feedback cloud
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cloud/feedback/**', 'publish/**']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+"""
+
+LISTED = """name: tests
+on:
+  push:
+    branches:
+      - main
+      - 'release/*'
+jobs:
+  build:
+    runs-on: macos-latest
+"""
+
+LOCAL = """name: build
+on:
+  push:
+jobs:
+  build:
+    runs-on: [self-hosted, macOS]
+"""
+
+MANUAL = """name: Feedback cloud
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+"""
+
+
+class ArgineTests(unittest.TestCase):
+    """The pre-push check (Argine-01): the paid workflows a push starts, with their filters."""
+
+    def test_code_push_wakes_the_filtered_workflow(self):
+        root = repo_with(feedback_cloud=FEEDBACK, rules_check=RULES)
+        self.assertEqual(githook.push_woken({'publish/feedback-ui.js'}, 'main', root), ['feedback-cloud.yml'])
+
+    def test_other_paths_and_branches_stay_quiet(self):
+        root = repo_with(feedback_cloud=FEEDBACK)
+        self.assertEqual(githook.push_woken({'Sources/A.swift'}, 'main', root), [])
+        self.assertEqual(githook.push_woken({'publish/feedback-ui.js'}, 'claude/x', root), [])
+
+    def test_branch_list_and_glob(self):
+        self.assertEqual(githook.push_branches(LISTED), ['main', 'release/*'])
+        root = repo_with(tests=LISTED)
+        self.assertEqual(githook.push_woken({'a.swift'}, 'release/3.3', root), ['tests.yml'])
+        self.assertEqual(githook.push_woken({'a.swift'}, 'feature/x', root), [])
+
+    def test_no_branch_filter_runs_everywhere(self):
+        self.assertIsNone(githook.push_branches(INCLUDE.replace('    branches: [main]\n', '')))
+
+    def test_self_hosted_and_manual_cost_nothing(self):
+        root = repo_with(build=LOCAL, feedback_cloud=MANUAL)
+        self.assertEqual(githook.push_woken({'publish/feedback.html', 'x.swift'}, 'main', root), [])
+
+    def test_private_push_stops_without_the_estimate(self):
+        code, message = githook.argine_verdict({'tests.yml': 'main'}, True, False, {'tests.yml': 6.5})
+        self.assertEqual(code, 1)
+        self.assertIn('circa 6,5 minuti', message)
+        self.assertIn('ACTIONS_OK=1', message)
+
+    def test_declared_estimate_and_public_repo_pass(self):
+        self.assertEqual(githook.argine_verdict({'tests.yml': 'main'}, True, True, {})[0], 0)
+        self.assertEqual(githook.argine_verdict({'tests.yml': 'main'}, False, False, {})[0], 0)
+        self.assertEqual(githook.argine_verdict({}, True, False, {}), (0, ''))
+
+    def test_unknown_privacy_stops(self):
+        self.assertEqual(githook.argine_verdict({'tests.yml': 'main'}, None, False, {})[0], 1)
+
+    def test_job_minutes_round_each_job_up(self):
+        jobs = [{'startedAt': '2026-12-15T10:00:00Z', 'completedAt': '2026-12-15T10:04:10Z'},
+                {'startedAt': '2026-12-15T10:05:00Z', 'completedAt': '2026-12-15T10:05:20Z'},
+                {'startedAt': '0001-01-01T00:00:00Z', 'completedAt': '0001-01-01T00:00:00Z'}]
+        self.assertEqual(githook.job_minutes(jobs), 6)
+
+    def test_repo_slug(self):
+        self.assertEqual(githook.repo_slug('https://github.com/Roccobot/Aomidori.git'), 'Roccobot/Aomidori')
+        self.assertEqual(githook.repo_slug('git@github.com:Roccobot/roccobot.github.io.git'), 'Roccobot/roccobot.github.io')
+        self.assertIsNone(githook.repo_slug('/tmp/elsewhere'))
+
+
 if __name__ == '__main__':
     unittest.main()
