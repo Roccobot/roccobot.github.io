@@ -14,11 +14,13 @@
 - **`dfsync.py check`** dice quali copie sono diverse dalla fonte. Il controllo prima del commit di
   ogni repo (`githook.py`) ferma un commit che cambia una copia senza la fonte.
 - **Quello che è di un prodotto non entra qui**: profili (`feedback_profiles.py`), fonti e pagine
-  generate, script di pubblicazione, e i file che fanno da profilo del servizio in `cloud/feedback/`:
-  `feedback-name.mjs` (il prodotto, i suoi documenti e ogni nome che ne deriva), `versions.mjs` (lo
+  generate, e i file che fanno da profilo del servizio in `cloud/feedback/`: `feedback-name.mjs` (il
+  prodotto, i suoi documenti col loro ambiente di Wrangler dopo il primo, e ogni nome che ne
+  deriva), `versions.mjs` (lo
   schema dei giri, con gli esempi per le prove), lo SQL da lanciare in Supabase, `wrangler.toml`,
   `package.json` e il suo lockfile. Il codice comune legge nomi e schema da lì: un nome scritto a
-  mano in un file di questa cartella è un errore.
+  mano in un file di questa cartella è un errore. Anche `scripts/feedback-publish.sh` è comune:
+  legge prodotto e documenti da `feedback-name.mjs` e le pagine da `feedback_profiles.py`.
 - **Nella pagina il nome del prodotto** è `PRODUCT_KEY` di `publish/feedback-data.js`, la prima
   parola del progetto dei dati in minuscolo; nel servizio è `PRODUCT_KEY` di `feedback-name.mjs`,
   cioè `PRODUCT` in minuscolo. I due valori coincidono (`worker-test.mjs` controlla che il progetto
