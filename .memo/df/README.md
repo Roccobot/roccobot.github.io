@@ -1,0 +1,18 @@
+# La fonte unica del codice comune dei DF
+
+> **Cos'è questa cartella.** Il codice che i documenti di feedback (DF) di Aomidori, AIV e Difform
+> hanno in comune, scritto una volta sola. Ogni repo ne tiene una copia, perché pubblica il suo
+> Worker e fa i suoi controlli; `.memo/scripts/dfsync.py` tiene le copie uguali a questa fonte.
+
+- **Ogni file di questa cartella è comune**, tranne questo `README.md`: aggiungere un file qui lo
+  rende comune a tutti i DF. I percorsi sono quelli del repo di un prodotto, con `scripts/` come
+  cartella degli script (in AIV è `tools/`, e lo script lo traduce).
+- **Una modifica si fa qui e si sparge**: `python3 .memo/scripts/dfsync.py push` dalla radice
+  dell'hub copia nei tre cloni accanto; poi si committa l'hub e ogni repo. Se la modifica è nata in
+  un repo, `dfsync.py pull <repo>` la porta qui, e si ferma se lo stesso file è cambiato in un altro
+  repo in un altro modo.
+- **`dfsync.py check`** dice quali copie sono diverse dalla fonte. Il controllo prima del commit di
+  ogni repo (`githook.py`) ferma un commit che cambia una copia senza la fonte.
+- **Quello che è di un prodotto non entra qui**: profili (`feedback_profiles.py`), fonti e pagine
+  generate, nomi del servizio, script di pubblicazione. Il manuale dei DF, in One AI Memory
+  (`regole-condivise/manuale-df.md`), dice che cosa è comune e che cosa no.

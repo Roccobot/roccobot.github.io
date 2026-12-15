@@ -75,6 +75,10 @@ jobs:
         if: github.event.repository.name == 'roccobot.github.io'
         run: python3 roccobot.github.io/.memo/scripts/test_githook.py
 
+      - name: Prove della fonte unica del codice dei DF (Matrice)
+        if: github.event.repository.name == 'roccobot.github.io'
+        run: python3 roccobot.github.io/.memo/scripts/test_dfsync.py
+
       - name: Prove della chiusura di una card (Contromisura-03)
         if: github.event.repository.name == 'roccobot.github.io'
         run: python3 roccobot.github.io/.memo/scripts/test_closecard.py

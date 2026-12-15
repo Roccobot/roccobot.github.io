@@ -1,0 +1,2398 @@
+@font-face {
+  font-family: Roboto;
+  src: url("assets/Roboto.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* noto-emoji:begin: Noto Color Emoji v50 from Google Fonts, written by scripts/feedback-emoji.py */
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/0.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+1f1e6-1f1ff;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/1.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+2620, U+26a7, U+fe0f, U+1f308, U+1f38c, U+1f3c1, U+1f3f3-1f3f4, U+1f6a9, U+e0062-e0063, U+e0065, U+e0067, U+e006c, U+e006e, U+e0073-e0074, U+e0077, U+e007f;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/2.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+23, U+2a, U+30-39, U+a9, U+ae, U+200d, U+203c, U+2049, U+20e3, U+2122, U+2139, U+2194-2199, U+21a9-21aa, U+23cf, U+23e9-23ef, U+23f8-23fa, U+24c2, U+25aa-25ab, U+25b6, U+25c0, U+25fb-25fe, U+2611, U+2622-2623, U+2626, U+262a, U+262e-262f, U+2638, U+2640, U+2642, U+2648-2653, U+2660, U+2663, U+2665-2666, U+2668, U+267b, U+267e-267f, U+2695, U+269b-269c, U+26a0, U+26a7, U+26aa-26ab, U+26ce, U+26d4, U+2705, U+2714, U+2716, U+271d, U+2721, U+2733-2734, U+2747, U+274c, U+274e, U+2753-2755, U+2757, U+2764, U+2795-2797, U+27a1, U+27b0, U+27bf, U+2934-2935, U+2b05-2b07, U+2b1b-2b1c, U+2b55, U+3030, U+303d, U+3297, U+3299, U+fe0f, U+1f170-1f171, U+1f17e-1f17f, U+1f18e, U+1f191-1f19a, U+1f201-1f202, U+1f21a, U+1f22f, U+1f232-1f23a, U+1f250-1f251, U+1f310, U+1f3a6, U+1f3b5-1f3b6, U+1f3bc, U+1f3e7, U+1f441, U+1f499-1f49c, U+1f49f-1f4a0, U+1f4ac-1f4ad, U+1f4b1-1f4b2, U+1f4b9, U+1f4db, U+1f4f2-1f4f6, U+1f500-1f507, U+1f515, U+1f518-1f524, U+1f52f-1f53d, U+1f549, U+1f54e, U+1f5a4, U+1f5e8, U+1f5ef, U+1f6ab, U+1f6ad-1f6b1, U+1f6b3, U+1f6b7-1f6bc, U+1f6be, U+1f6c2-1f6c5, U+1f6d0-1f6d1, U+1f6d7, U+1f6dc, U+1f7e0-1f7eb, U+1f7f0, U+1f90d-1f90e, U+1f9d1-1f9d2, U+1f9e1, U+1fa75-1fa77, U+1faaf;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/3.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+231a-231b, U+2328, U+23f0-23f3, U+2602, U+260e, U+2692, U+2694, U+2696-2697, U+2699, U+26b0-26b1, U+26cf, U+26d1, U+26d3, U+2702, U+2709, U+270f, U+2712, U+fe0f, U+1f302, U+1f321, U+1f392-1f393, U+1f3a9, U+1f3bd, U+1f3ee, U+1f3f7, U+1f3fa, U+1f451-1f462, U+1f484, U+1f489-1f48a, U+1f48c-1f48e, U+1f4a1, U+1f4a3, U+1f4a5, U+1f4b0, U+1f4b3-1f4b8, U+1f4bb-1f4da, U+1f4dc-1f4f1, U+1f4ff, U+1f508-1f514, U+1f516-1f517, U+1f526-1f529, U+1f52c-1f52e, U+1f550-1f567, U+1f56f-1f570, U+1f576, U+1f587, U+1f58a-1f58d, U+1f5a5, U+1f5a8, U+1f5b1-1f5b2, U+1f5c2-1f5c4, U+1f5d1-1f5d3, U+1f5dc-1f5de, U+1f5e1, U+1f5f3, U+1f6aa, U+1f6ac, U+1f6bd, U+1f6bf, U+1f6c1, U+1f6cb, U+1f6cd-1f6cf, U+1f6d2, U+1f6e0-1f6e1, U+1f6f0, U+1f97b-1f97f, U+1f9af, U+1f9ba, U+1f9e2-1f9e6, U+1f9ea-1f9ec, U+1f9ee-1f9f4, U+1f9f7-1f9ff, U+1fa71-1fa74, U+1fa79-1fa7b, U+1fa86, U+1fa8e-1fa8f, U+1fa91-1fa93, U+1fa96, U+1fa99-1faa0, U+1faa2-1faa7, U+1faaa-1faae;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/4.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+265f, U+26bd-26be, U+26f3, U+26f8, U+fe0f, U+1f004, U+1f0cf, U+1f380-1f384, U+1f386-1f38b, U+1f38d-1f391, U+1f396-1f397, U+1f399-1f39b, U+1f39e-1f39f, U+1f3a3-1f3a5, U+1f3a7-1f3a9, U+1f3ab-1f3b4, U+1f3b7-1f3bb, U+1f3bd-1f3c0, U+1f3c5-1f3c6, U+1f3c8-1f3c9, U+1f3cf-1f3d3, U+1f3f8-1f3f9, U+1f47e, U+1f4e2, U+1f4f7-1f4fd, U+1f52b, U+1f579, U+1f58c-1f58d, U+1f5bc, U+1f6f7, U+1f6f9, U+1f6fc, U+1f93f, U+1f941, U+1f945, U+1f947-1f94f, U+1f9e7-1f9e9, U+1f9f5-1f9f6, U+1fa70-1fa71, U+1fa80-1fa81, U+1fa83-1fa85, U+1fa87-1fa8a, U+1fa94-1fa95, U+1fa97-1fa98, U+1faa1, U+1faa9, U+1fadf;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/5.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+2693, U+26e9-26ea, U+26f1-26f2, U+26f4-26f5, U+26fa, U+26fd, U+2708, U+fe0f, U+1f301, U+1f303, U+1f306-1f307, U+1f309, U+1f310, U+1f3a0-1f3a2, U+1f3aa, U+1f3cd-1f3ce, U+1f3d5, U+1f3d7-1f3db, U+1f3df-1f3e6, U+1f3e8-1f3ed, U+1f3ef-1f3f0, U+1f488, U+1f492, U+1f4ba, U+1f54b-1f54d, U+1f5fa-1f5ff, U+1f680-1f6a2, U+1f6a4-1f6a8, U+1f6b2, U+1f6d1, U+1f6d5-1f6d6, U+1f6dd-1f6df, U+1f6e2-1f6e5, U+1f6e9, U+1f6eb-1f6ec, U+1f6f3-1f6f6, U+1f6f8, U+1f6fa-1f6fb, U+1f9bc-1f9bd, U+1f9ed, U+1f9f3, U+1fa7c;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/6.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+2615, U+fe0f, U+1f32d-1f330, U+1f336, U+1f33d, U+1f344-1f37f, U+1f382, U+1f52a, U+1f7e9, U+1f7eb, U+1f942-1f944, U+1f950-1f96f, U+1f99e, U+1f9aa, U+1f9c0-1f9cb, U+1fad0-1fadc;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/7.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+2600-2601, U+2603-2604, U+2614, U+2618, U+26a1, U+26c4-26c5, U+26c8, U+26f0, U+2728, U+2744, U+2b1b, U+2b50, U+fe0f, U+1f300, U+1f304-1f305, U+1f308, U+1f30a-1f30f, U+1f311-1f321, U+1f324-1f32c, U+1f331-1f335, U+1f337-1f33c, U+1f33e-1f344, U+1f3d4, U+1f3d6, U+1f3dc-1f3de, U+1f3f5, U+1f400-1f43f, U+1f490, U+1f4a7, U+1f4ae, U+1f525, U+1f54a, U+1f573, U+1f577-1f578, U+1f648-1f64a, U+1f6d8, U+1f940, U+1f980-1f9ae, U+1f9ba, U+1fa90, U+1faa8, U+1fab0-1fabf, U+1facd-1facf, U+1fae7;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/8.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+2640, U+2642, U+2695-2696, U+26f7, U+26f9, U+2708, U+2764, U+27a1, U+fe0f, U+1f33e, U+1f373, U+1f37c, U+1f384-1f385, U+1f393, U+1f3a4, U+1f3a8, U+1f3c2-1f3c4, U+1f3c7, U+1f3ca-1f3cc, U+1f3eb, U+1f3ed, U+1f3fb-1f3ff, U+1f430, U+1f466-1f469, U+1f46b-1f478, U+1f47c, U+1f481-1f483, U+1f486-1f487, U+1f48b, U+1f48f, U+1f491, U+1f4bb-1f4bc, U+1f527, U+1f52c, U+1f574-1f575, U+1f57a, U+1f645-1f647, U+1f64b, U+1f64d-1f64e, U+1f680, U+1f692, U+1f6a3, U+1f6b4-1f6b6, U+1f6c0, U+1f6cc, U+1f91d, U+1f926, U+1f930-1f931, U+1f934-1f93a, U+1f93c-1f93e, U+1f977, U+1f9af-1f9b3, U+1f9b8-1f9b9, U+1f9bc-1f9bd, U+1f9cc-1f9cf, U+1f9d1-1f9df, U+1fa70, U+1fa82, U+1fac3-1fac5, U+1fac8, U+1faef;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/9.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+200d, U+2194-2195, U+2603, U+261d, U+2620, U+2639-263a, U+2665, U+26a1, U+26c4, U+270a-270d, U+2728, U+2763-2764, U+2b50, U+fe0f, U+1f31a-1f31f, U+1f32b, U+1f389-1f38a, U+1f3fb-1f3ff, U+1f440-1f450, U+1f463-1f465, U+1f479-1f47b, U+1f47d-1f480, U+1f485, U+1f48b-1f48c, U+1f493-1f49f, U+1f4a2, U+1f4a4-1f4a6, U+1f4a8-1f4ab, U+1f4af, U+1f525, U+1f573, U+1f590, U+1f595-1f596, U+1f5a4, U+1f5e3, U+1f600-1f644, U+1f648-1f64a, U+1f64c, U+1f64f, U+1f90c-1f925, U+1f927-1f92f, U+1f932-1f933, U+1f970-1f976, U+1f978-1f97a, U+1f9a0, U+1f9b4-1f9b7, U+1f9bb, U+1f9be-1f9bf, U+1f9d0, U+1f9e0-1f9e1, U+1fa75-1fa79, U+1fac0-1fac2, U+1fac6, U+1fae0-1fae6, U+1fae8-1faea, U+1faef-1fafa;
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  font-display: swap;
+  src: url("assets/noto-emoji/10.woff2") format("woff2") tech(color-COLRv1);
+  unicode-range: U+1f6d9, U+1fa8b-1fa8d, U+1facc, U+1fadd, U+1faeb;
+}
+/* noto-emoji:end */
+
+/* DF theme tokens: each color is written once, as light-dark(light, dark). The root
+   follows the system until feedback-ui.js sets data-theme; T then overrides it for the session.
+   ⚠️ The two widths of the page, 720px for the phone and 1100px for the two columns, are written
+   in the @media blocks below and, for the scripts, once in MOBILE_UI and DESKTOP_UI of
+   feedback-data.js (since 6.29): a change goes to both. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fcfbf8, #151b1a);
+  --ink: light-dark(#1b2d25, #e3eee8);
+  --ink-strong: light-dark(#173b2c, #e3eee8);
+  --muted: light-dark(#485d51, #b6c8bd);
+  --placeholder: light-dark(#65756d, #b6c8bd);
+  --surface: light-dark(#fffefc, #1e2523);
+  --surface-soft: light-dark(#f4faf7, #1e2523);
+  --surface-archive: light-dark(#edf5ef, #20332b);
+  --surface-strip: light-dark(#fffefcf5, #1e2523f5);
+  --surface-code: light-dark(#e8f2ed, #285347);
+  --surface-hover: light-dark(#e6f4ed, #30483b);
+  --surface-hover-soft: light-dark(#dff3eb, #285347);
+  --surface-drop: light-dark(#ccefe3, #285347);
+  --surface-response: light-dark(#eef0f4, #2c323a);
+  --surface-ok: light-dark(#d2f1e3, #1c4c3d);
+  --surface-warn: light-dark(#fff0c4, #4a3815);
+  --surface-bad: light-dark(#ffe0de, #4d2528);
+  --border: light-dark(#d4ded7, #43564c);
+  --border-strong: #718c7e;
+  --border-field: light-dark(#91a697, #718c7e);
+  --border-chip: light-dark(#86b5a5, #43b59e);
+  --border-response: light-dark(#718096, #8593a6);
+  --accent: light-dark(#0b6b5b, #43b59e);
+  --accent-focus: light-dark(#13896f, #4fd9be);
+  --accent-on: light-dark(#fff, #0b1f18);
+  /* The pill's fill over the frosted glass. Dark: 25% is enough (the user's choice). Light:
+     white glyphs need 65% to reach 3:1 over the page, so 70% (3.4:1, the user's choice). */
+  --pill-fill: light-dark(color-mix(in srgb, var(--accent) 70%, transparent),
+    color-mix(in srgb, var(--accent) 25%, transparent));
+  /* A pill's button under the mouse and with Tab. Light: 14% of the white glyphs, 24 levels up.
+     Dark: 14% of the dark glyphs moved the fill by 4 to 8 levels, too little to see (measured
+     2026-11-14), so a step towards the accent instead, about 20 levels. */
+  --pill-tint: light-dark(color-mix(in srgb, var(--accent-on) 14%, transparent),
+    color-mix(in srgb, var(--accent) 20%, transparent));
+  --link: light-dark(#0b6b5b, #4fd9be);
+  --warn: light-dark(#745713, #e4b348);
+  --bad: light-dark(#a23737, #ff9999);
+  --bad-text: light-dark(#923434, #ffb5b5);
+  --chip-ok: light-dark(#0b6b5b, #4fd9be);
+  --chip-warn: light-dark(#745713, #e6c35c);
+  --chip-bad: light-dark(#a23737, #ffb5b5);
+  --shadow-strip: 0 4px 12px light-dark(#153c2410, #00000040);
+  --shadow-fab: 0 4px 12px light-dark(#0003, #0006);
+  --shadow-modal: 0 12px 40px light-dark(#0b1f1833, #0008);
+  --scrim: light-dark(#0b1f1888, #00000099);
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Selected text in every field (the owner's choice Selezione-01, 2026-11-13): the pair of a
+   pressed button, --accent under --accent-on, at 4.5:1 or more in each theme. The two are
+   registered as colours, so the root works them out against its own theme and ::selection gets
+   plain colours: a light-dark() left for the selection to resolve can take the light half on a
+   dark page, as an early preview did. Presided by check_selection_colors. */
+@property --selection-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --selection-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+:root {
+  --selection-ground: var(--accent);
+  --selection-ink: var(--accent-on);
+}
+.rich-editor::selection,
+.rich-editor ::selection,
+input::selection,
+textarea::selection {
+  background: var(--selection-ground);
+  color: var(--selection-ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+/* The hidden attribute always wins over a component's own display. */
+[hidden] {
+  display: none !important;
+}
+/* No rectangle over what the finger touches on Android (the user's request); the keyboard has no
+   ring either (the rule above button:hover). */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+/* system-ui right after Roboto draws the symbols Roboto lacks (⏎, ◨) with one font, SF Pro on the
+   Mac: further down the list, the system picked a font by the neighbouring characters, and one ⏎
+   had two shapes (Rocco's note and choice A1, 2026-10-13). The text stays Roboto. Emoji come
+   from Google's Noto Color Emoji, right after it (his request of the same day): its block is at
+   the top of this file, and Safari, without COLRv1, keeps the system's emoji. */
+body {
+  margin: 0;
+  font:
+    16px/1.6 Roboto,
+    "Noto Color Emoji",
+    system-ui,
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  /* Lines balanced at their ends (Legatura, the user's note on the 2.01 round), with the
+     non-breaking spaces feedback-build.py puts after the short words. */
+  text-wrap: pretty;
+}
+.intro,
+main,
+footer {
+  max-width: 880px;
+  margin: auto;
+  padding: 28px 24px;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.08;
+  margin: 10px 0 24px;
+}
+/* The platform beside the app's name (Rocco's choice Titoli-03, 2026-11-02): the marks of
+   assets/os-*.svg and device-*.svg, drawn in the muted ink as masks, so they follow the theme. */
+.df-platform {
+  display: inline-flex;
+  flex: none;
+  /* Centred, not stretched: a mark smaller than the others (the phone) sat on the top edge. */
+  align-items: center;
+  gap: 0.12em;
+  margin-left: 0.3em;
+  color: var(--muted);
+  /* 30% lighter than the muted ink (card Mele, 2026-11-30). */
+  opacity: 0.7;
+}
+/* --mark-shift moves a mark so the centre of what reads as its shape sits on the centre of its
+   box (Rocco's note, 2026-11-02: the apple and the laptop were not aligned, and for the apple only
+   its body counts, not the leaf), in units of the 24-unit grid, measured with getBBox on the files.
+   --mark-nudge is an optical correction on top of it, in em, chosen by eye by Rocco. */
+.df-mark {
+  --mark-size: calc(0.62em * var(--mark-scale, 1));
+  width: var(--mark-size);
+  height: var(--mark-size);
+  transform: translateY(calc(var(--mark-shift, 0) * var(--mark-size) / 24 + var(--mark-nudge, 0em)));
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+/* One class per mark, and not an inline style: the Worker's Content-Security-Policy (style-src
+   'self') blocks style attributes, and the marks did not show (the cloud check, 2026-11-02). */
+/* Android's head, antennas included, is as tall as an m of the title and sits on its baseline, with
+   0.283em of ink between it and the last letter (Rocco's mockup, 2026-11-03, measured at 60px: the
+   Apple DFs show two marks, Android's shows one, so it can be bigger). Its ink spans 5.008 to
+   18.990 of the 24-unit grid, centred already; the x-height of Roboto Bold, overshoot included, is
+   0.55em, so the box is 0.55 * 24 / 13.982 = 0.9441em, and the nudge brings the x-height's centre,
+   0.0517em below the row's centre, onto the ink's. Presided by check_android_mark. */
+.df-mark-os-android {
+  --mark: url("assets/os-android.svg");
+  --mark-scale: 1.5227;
+  --mark-nudge: 0.0517em;
+  /* AIV's title ends with an r, and its -0.0162em gives the mockup's 0.283em; 7.5px further, as
+     every DF's marks (card Mele, 2026-11-30). */
+  margin-left: calc(-0.0162em + 7.5px);
+}
+/* A title that ends with an i (Aomidori), whose right side bearing is 0.049em wider than the r's
+   (measured at 60px): 0.049em more (the profile's .df-title-ends-i on the icon). */
+.df-title-ends-i ~ .df-platform .df-mark-os-android {
+  margin-left: calc(-0.0652em + 7.5px);
+}
+/* The macOS marks are small on purpose, 85% of the 0.62em box (card Mele, 2026-11-30, Rocco's choice Mele-04): 0.527em,
+   with their flat bottoms on the title's baseline. The baseline is 0.335em below the row's centre
+   (the x-height's centre is 0.0517em below it, the x-height with its overshoot is 0.55em, and the
+   flat bottoms sit 0.0083em higher, measured at 60px), so each nudge is 0.335em less half the ink.
+   The apple's margin keeps its ink where it was before the shrink, the left side bearing being
+   2.225 of 24 units (2.225 / 24 * (0.62 - 0.527) = 0.0086em), and moves it 7.5px further from
+   the title, as every DF's marks (card Mele). */
+/* The apple's body spans 5.791 to 24, centre 14.896: up by 2.896. Half the body:
+   18.209 / 24 * 0.527 / 2 = 0.1999em. */
+.df-mark-os-apple {
+  --mark: url("assets/os-apple.svg");
+  --mark-shift: -2.896;
+  --mark-scale: 0.85;
+  --mark-nudge: 0.1351em;
+  margin-left: calc(0.0086em + 7.5px);
+}
+/* The laptop spans 3 to 20, centre 11.5: down by 0.5. Half its ink: 17 / 24 * 0.527 / 2 =
+   0.1866em. The phone, 1 to 23, is centred already. */
+.df-mark-device-laptop {
+  --mark: url("assets/device-laptop.svg");
+  --mark-shift: 0.5;
+  --mark-scale: 0.85;
+  --mark-nudge: 0.1484em;
+}
+/* 15% smaller than the other marks (Rocco's choice, 2026-11-02). As far from the apple as the
+   laptop's body (Rocco's note: the laptop's base does not count): ink to ink, apple 21.775 of 24,
+   laptop body from 2.02, phone from 5.02, so the phone moves left by
+   0.62 * (0.85 * 5.02 - 2.02) / 24 em. And lower by eye by half a pixel of the 27px title, one
+   pixel of Rocco's 2x monitor: 0.5 / 27 em. */
+.df-mark-device-phone {
+  --mark: url("assets/device-phone.svg");
+  --mark-scale: 0.85;
+  --mark-nudge: 0.0185em;
+  margin-left: -0.0581em;
+}
+/* Title + chip: chip sits on the h1 row (center of the capital V), not the eyebrow.
+   Spacing eyebrow→title is row-gap (not h1 margin), so align-self:center matches the glyphs. */
+.intro-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-rows: auto auto;
+  column-gap: 24px;
+  row-gap: 10px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.intro-title {
+  display: contents;
+}
+.intro-title-row > .eyebrow,
+.intro-title > .eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+}
+/* The title starts with the project's icon, which tells the two DFs apart (the user's request,
+   2026-10-10, with a mockup measured at 60px: the icon's square 67px wide, 24.5px from it to the
+   ink of the F, centred on the capitals, its left edge 1.5px left of the lines below). */
+.intro-title-row h1 {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+/* --df-icon-inset is the transparent margin of the icon file on each side, as a fraction of its
+   side: the visible square is 1.1167em whatever the file, and the margins below are counted from
+   it. The three values are the mockup's, measured at DPR 2 on the page with Roboto loaded:
+   0.025em left of the box of the lines below; 24.5px at 60px from the square to the ink of the
+   title's first letter (49 device pixels, as in the mockup): 0.3542em when the title began with
+   the F of Feedback, whose ink starts 0.0625em into its box, 0.4085em since Aomidori's
+   Frontespizio (2026-11-02), for the A of the app's name, whose ink starts almost at its box, and
+   0.3585em with .df-icon-snug, for the D of Difform, whose ink starts 0.05em further in
+   (measured: 27.5px at 60px with Aomidori's value); 0.025em up, from
+   the centre of the line to the centre of the capitals. ⚠️ Chromium paints the image on whole
+   device pixels, so a quarter of a CSS pixel does not show: the square starts 2 device pixels
+   left of the text instead of the mockup's 3, and its centre is half a device pixel under the
+   capitals' instead of one. */
+.df-icon {
+  /* An icon that fills its file has no transparent margin around the square (AIV's, and Difform's
+     as the site shows it); .df-icon-grid keeps Apple's grid, 100 of 1024 per side (Aomidori's). */
+  --df-icon-inset: 0;
+  --df-icon-gap: 0.4085em;
+  --df-icon-square: 1.1167em;
+  --df-icon-size: calc(var(--df-icon-square) / (1 - 2 * var(--df-icon-inset)));
+  --df-icon-margin: calc(var(--df-icon-size) * var(--df-icon-inset));
+  flex: none;
+  width: var(--df-icon-size);
+  height: var(--df-icon-size);
+  /* Above and below, the icon takes the height of the title's line (1.08em) and no more: the
+     eyebrow and the summary stay where they were, as in the mockup. */
+  margin: calc((1.08em - var(--df-icon-size)) / 2) calc(var(--df-icon-gap) - var(--df-icon-margin))
+    calc((1.08em - var(--df-icon-size)) / 2) calc(-0.025em - var(--df-icon-margin));
+  transform: translateY(-0.025em);
+}
+.df-icon-dark {
+  display: none;
+}
+.df-icon-grid {
+  --df-icon-inset: 0.09765625;
+}
+.df-icon-snug {
+  --df-icon-gap: 0.3585em;
+}
+/* A black shadow around the icon (the user's request, 2026-10-10), by the profile's classes:
+   .df-icon-shadow on the dark theme, where the icon's dark square would sink into the page, wide
+   and soft, without the tight dark ring of the first version (his note: *più sfumata e più
+   tenue*); .df-icon-shadow-light, lighter and discreet, on the light one (Aomidori's; Difform's
+   icon has none there, his request of 2026-12-01: it is not needed). drop-shadow follows the
+   icon's own outline, transparent margin excluded. */
+.df-icon-shadow.df-icon-dark {
+  filter: drop-shadow(0 0 0.4em rgb(0 0 0 / 0.6));
+}
+.df-icon-shadow-light.df-icon-light {
+  filter: drop-shadow(0 0.02em 0.08em rgb(0 0 0 / 0.2));
+}
+/* Android's flat icon on the light theme (Rocco's request, 2026-11-02: an *ombra MOLTO più
+   graduale*, nothing around it moved; then *un po' più visibile*, and *verde molto scuro anziché
+   nero, e leggermente più ampia*): three stacked shadows, each wider and fainter, spread the
+   fall-off over about a third of the icon instead of the Mac's tight one. Their colour is the
+   icon's hue (162 degrees) at 9% lightness. A filter takes no room in the layout. */
+.df-icon-flat.df-icon-light {
+  filter: drop-shadow(0 0.006em 0.02em rgb(9 37 28 / 0.1)) drop-shadow(0 0.04em 0.125em rgb(9 37 28 / 0.08))
+    drop-shadow(0 0.1em 0.35em rgb(9 37 28 / 0.08));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .df-icon-light {
+    display: none;
+  }
+  :root:not([data-theme]) .df-icon-dark {
+    display: block;
+  }
+}
+[data-theme="dark"] .df-icon-light {
+  display: none;
+}
+[data-theme="dark"] .df-icon-dark {
+  display: block;
+}
+.cloud-account {
+  grid-column: 2;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-self: end;
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-chip);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  line-height: 1;
+}
+/* Logged-out: only the filled Accedi control, no outer chip shell. */
+.cloud-account:not(.is-connected) {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+/* Connected: each end sits as far from the outline on its side as above and below
+   (the user's optical centring): the mark 7px all round, Esci 6px. */
+.cloud-account.is-connected {
+  padding-left: 7px;
+  /* 7 and not 6 on the right since 2026-10-04: at 6 Esci looked 1px too far right (the
+     user's note). Above and below it stays 6. */
+  padding-right: 7px;
+}
+.cloud-account-logo {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 20px;
+  object-fit: contain;
+}
+/* The source mark is black; keep it legible like the username in dark themes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .cloud-account-logo {
+    filter: brightness(0) invert(1);
+  }
+}
+[data-theme="dark"] .cloud-account-logo {
+  filter: brightness(0) invert(1);
+}
+.cloud-account-user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+}
+a.cloud-account-action,
+button.cloud-account-action {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  height: 22px;
+  min-width: 0;
+  min-height: 22px;
+  max-height: 22px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The pill is a flex box, which drops the leading space of an item: pre keeps the one of ' con
+   GitHub', and the label reads Accedi con GitHub. Short, it says Accedi (feedback-ui.js,
+   fitTitleRow). */
+.cloud-account-more {
+  white-space: pre;
+}
+.cloud-account.is-short .cloud-account-more {
+  display: none;
+}
+a.cloud-account-action:hover,
+a.cloud-account-action:focus-visible,
+button.cloud-account-action:hover,
+button.cloud-account-action:focus-visible {
+  background: var(--accent-focus);
+  color: var(--accent-on);
+  outline: none;
+}
+h2 {
+  font-size: 26px;
+  line-height: 1.25;
+  margin-top: 12px;
+}
+h3 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin-top: 6px;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+a {
+  color: var(--link);
+}
+nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button,
+.file-button {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-strong);
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+/* The keyboard leaves no mark of its own (the owner's choice Tastiera-04, 2026-11-13; the rule in
+   Roccobot.md, 'La navigazione con la tastiera non si vede'): no ring, and a control reached with
+   Tab changes as it does under the mouse. So each :focus-visible sits beside its :hover and takes
+   the ring away there; a control with no hover of its own gets the change its hover would have,
+   for the keyboard only. Text fields show the caret alone. Presided by check_keyboard_focus. */
+button:hover,
+button:focus-visible,
+.file-button:hover,
+.file-button:has(:focus-visible) {
+  background: var(--surface-hover);
+  outline: none;
+}
+/* Links have no hover of their own: with Tab the underline thickens. */
+a:focus-visible {
+  text-decoration-thickness: 2px;
+  outline: none;
+}
+/* The checkbox of the download row: its label takes the full ink. */
+.installed-check:has(:focus-visible) {
+  color: var(--ink-strong);
+}
+.installed-check input:focus-visible {
+  outline: none;
+}
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-on);
+  border-color: var(--accent);
+}
+button[data-kind="warn"][aria-pressed="true"] {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+button[data-kind="bad"][aria-pressed="true"] {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+/* A pressed button has no hover of its own: with Tab its fill takes 14% of its text's colour, which
+   moves it by 15 to 25 levels and keeps the text above 4.5:1 in both themes. */
+button[aria-pressed="true"]:focus-visible {
+  background: color-mix(in srgb, var(--accent-on) 14%, var(--accent));
+}
+button[data-kind="warn"][aria-pressed="true"]:focus-visible {
+  background: color-mix(in srgb, var(--accent-on) 14%, var(--warn));
+}
+button[data-kind="bad"][aria-pressed="true"]:focus-visible {
+  background: color-mix(in srgb, var(--accent-on) 14%, var(--bad));
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* A file field dims only when it stays disabled for a while: reading an attachment takes a few
+   milliseconds, and dimming the field for that long only made it flash (the user's report,
+   2026-12-15). It comes back at once. */
+.file-button,
+.attachment {
+  transition: opacity 0s;
+}
+.file-button:has(input:disabled),
+.attachment:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+  transition: opacity 0s linear 400ms;
+}
+.file-button input:disabled {
+  cursor: default;
+}
+.dashboard {
+  position: sticky;
+  top: 0;
+  background: var(--surface-strip);
+  backdrop-filter: blur(8px);
+  border-block: 1px solid var(--border);
+  padding: 12px 24px;
+  z-index: 2;
+  box-shadow: var(--shadow-strip);
+}
+.dashboard > div,
+.dashboard > p,
+.dashboard > progress {
+  max-width: 832px;
+  margin: 0 auto;
+  display: block;
+}
+#counts {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+.dashboard p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 18px 0;
+}
+.card.test {
+  scroll-margin-top: 120px;
+}
+/* The copy mark of a card's reference (2026-10-09, his mockup): top right, in the color of the
+   card's border, faded; a 32px target around a 22px icon. */
+.card.test,
+.card.question {
+  position: relative;
+}
+.card-ref {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--border-strong);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.card-ref svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.card-ref:hover,
+.card-ref:focus-visible {
+  background: transparent;
+  opacity: 0.9;
+  outline: none;
+}
+.card.has-response[data-outcome-kind="ok"] .card-ref {
+  color: var(--accent);
+}
+.card.has-response[data-outcome-kind="warn"] .card-ref {
+  color: var(--warn);
+}
+.card.has-response[data-outcome-kind="bad"] .card-ref {
+  color: var(--bad);
+}
+/* On a label card the screen reader mark keeps the corner, and the copy mark sits at its left. */
+.label-card:has(.label-a11y) .card-ref {
+  right: 41px;
+}
+fieldset {
+  border: 0;
+  margin: 20px 0;
+  padding: 0;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.outcome {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+}
+textarea,
+input:not([type="file"]) {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-field);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+.attachment {
+  font-size: 14px;
+  border: 2px dashed var(--dash, var(--border-strong));
+  border-radius: 10px;
+  padding: 14px;
+}
+.attachment input {
+  display: block;
+  margin-top: 8px;
+  max-width: 100%;
+  font-size: 14px;
+}
+/* Two thumbnails per row, on desktop and mobile alike (the user's request, 2026-10-04). */
+.image-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.image-list:empty {
+  display: none;
+}
+.image-list figure {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  /* The buttons read the width of their own card (below). */
+  container-type: inline-size;
+}
+.image-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+  object-fit: contain;
+}
+/* The name, centred, a little larger and apart from the thumbnail and the buttons (the
+   user's request, 2026-10-06); a click on it writes it in the field, so it shows the hand. */
+.image-list figcaption {
+  margin: 10px 0 2px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.image-list img {
+  cursor: pointer;
+}
+/* Rinomina and Elimina on one row, centred, with the same room between and around them. */
+/* Two columns of the same width, so Rinomina and Elimina are the same size (the user's request,
+   2026-10-06). */
+.attachment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: max-content;
+  margin: 10px auto 0;
+  gap: 8px;
+}
+.image-list button {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+/* Renaming in place: the name alone in the field, the extension beside it and out of reach. */
+.attachment-rename {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  margin: 10px 0 2px;
+  font-size: 14px;
+}
+.attachment-rename-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  text-align: center;
+}
+.attachment-rename-extension {
+  flex: none;
+  color: var(--muted);
+}
+/* Rinomina and Elimina: on a wide screen the icon before the words, which alone looked alike at
+   a glance; on a phone the icon alone (the user's requests, 2026-10-06). The button's label stays
+   the same on both. */
+.image-list button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.image-list button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* ⚠️ A card too narrow for the two buttons side by side stacks them, the same width and with
+   their words (his screenshot of 2026-10-09: in the side column of Altro, on a desktop, the two
+   rows of buttons ran out of their cards and over each other). The words stay, as he asked for
+   wide screens on 2026-10-06; the row is as wide as its content, so the words decide. */
+@container (max-width: 250px) {
+  .attachment-actions {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .image-list button {
+    min-width: 44px;
+    padding: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .image-list button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .image-list button .attachment-action-text {
+    display: none;
+  }
+}
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  font-weight: 400;
+  white-space: nowrap;
+  margin: 0;
+  position: relative;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* A file field is invisible over its box, and the box changes instead (button:hover above, and
+   .altro-attach below). */
+input[type="file"]:focus-visible {
+  outline: none;
+}
+.command[data-command="reset"] {
+  border-color: var(--bad);
+  color: var(--bad-text);
+}
+/* One vertical pill anchored at the bottom: it shows only the buttons that can act now, grows
+   and shrinks with them, and with a single button it is a circle (the user's request,
+   2026-10-03). The radius is half the width, so the ends stay round at any length. */
+.floating-controls {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px;
+  border-radius: 28px;
+  /* The fill depends on the theme (--pill-fill); the glyphs stay solid. */
+  background: var(--pill-fill);
+  /* Frosted glass under the fill (the user's request), light enough to let the page show a
+     little. Where the browser lacks it, the fill alone stays. */
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+  box-shadow: var(--shadow-fab);
+  z-index: 3;
+}
+.floating-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--accent-on);
+  border: 0;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+/* Only where a real pointer hovers (the user's note, 2026-10-07: a circle stayed on Salva). On a
+   phone :hover sticks to the last button touched until the next touch elsewhere, so the round
+   tint read as a state of the button. */
+@media (hover: hover) {
+  .floating-controls button:hover {
+    background: var(--pill-tint);
+  }
+}
+/* With Tab the same round tint, on any screen: focus does not stick after a touch as hover does. */
+.floating-controls button:focus-visible {
+  background: var(--pill-tint);
+}
+.floating-controls button:disabled {
+  cursor: default;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.check-position {
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0 0 6px;
+}
+.test,
+.extra {
+  scroll-margin-top: var(--feedback-scroll-offset, 132px);
+}
+
+.archive {
+  background: var(--surface-archive);
+}
+footer {
+  padding-bottom: 90px;
+  font-size: 14px;
+}
+/* .dashboard p sets the muted color with a stronger selector. */
+.error,
+.dashboard .error {
+  color: var(--bad-text);
+}
+@media (max-width: 500px) {
+  .intro,
+  main,
+  footer {
+    padding: 22px 16px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .dashboard {
+    padding: 10px 16px;
+  }
+  h3 {
+    font-size: 20px;
+  }
+  #counts {
+    font-size: 12px;
+    gap: 4px 12px;
+  }
+  .floating-controls {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    right: 10px;
+  }
+}
+
+/* Responses stand out without changing the cards' dimensions. --frame-ink and --frame-ground are
+   the frame and the ground of the card's state: an outcome sets its own below. */
+.card.has-response {
+  --frame-ink: var(--border-response);
+  --frame-ground: var(--surface-response);
+  background: var(--frame-ground);
+  border-color: var(--frame-ink);
+  box-shadow: inset 0 0 0 1px var(--frame-ink);
+  /* The dashed + box is a shade of its card's frame, 90% of the frame's ink over the card's
+     ground (the user's request, 2026-10-14, with green dashes on a yellow card). Of 100, 90, 85
+     and 80%, 90 is the lightest that keeps 3:1 on the ground in every state and theme; the lowest
+     is a response without an outcome, light, at 3.03. A card without a response, Altro and its
+     overlay keep --border-strong, the strong shade of their own green frame. */
+  --dash: color-mix(in srgb, var(--frame-ink) 90%, var(--frame-ground));
+}
+/* The fields and the format keys of a card with a response take the same shade as its dashes (the
+   user's request, 2026-10-15): their grey-green belonged to the green frame of an empty card. A
+   pressed key keeps its accent, which is more specific. */
+.card.has-response :is(.rich-editor, .format-toolbar button, .format-actions > .label-reset) {
+  border-color: var(--dash);
+}
+.attachment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  position: relative;
+  cursor: pointer;
+  font-weight: 400;
+}
+/* File inputs stay reachable by keyboard and screen reader, out of sight. */
+.attachment input,
+.altro-attach input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.attachment-plus {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+.drop-active .attachment {
+  border-color: var(--accent);
+  background: var(--surface-drop);
+}
+
+/* A ZIP has no picture to show: its place is a rounded rectangle with the word in the middle, as
+   high as the thumbnails (the user's request, 2026-10-24). */
+.file-kind {
+  display: grid;
+  place-items: center;
+  height: 110px;
+  border-radius: 12px;
+  background: var(--surface-code);
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.zip-download {
+  display: block;
+  padding: 6px 0;
+}
+
+/* Only an explicit outcome carries its semantic color. */
+.card.has-response[data-outcome-kind="ok"] {
+  --outcome-ink: var(--accent);
+  --outcome-surface: var(--surface-ok);
+}
+.card.has-response[data-outcome-kind="warn"] {
+  --outcome-ink: var(--warn);
+  --outcome-surface: var(--surface-warn);
+}
+.card.has-response[data-outcome-kind="bad"] {
+  --outcome-ink: var(--bad);
+  --outcome-surface: var(--surface-bad);
+}
+.card.has-response:is([data-outcome-kind="ok"], [data-outcome-kind="warn"], [data-outcome-kind="bad"]) {
+  --frame-ink: var(--outcome-ink);
+  --frame-ground: var(--outcome-surface);
+}
+/* A file dragged over a card with an outcome tints the + box with a deeper shade of that
+   outcome, not with the green of the empty card (the user's note, 2026-10-12: green on a red
+   card). The mix darkens the light theme and lightens the dark one. */
+.card.has-response:is([data-outcome-kind="ok"], [data-outcome-kind="warn"], [data-outcome-kind="bad"]).drop-active .attachment {
+  border-color: var(--outcome-ink);
+  background: color-mix(in srgb, var(--outcome-ink) 16%, var(--outcome-surface));
+}
+
+/* The page has no footer since 2026-10-03: the room under the last card, which keeps it clear
+   of the floating pill, is the main column's own. */
+body[data-feedback] main {
+  padding-bottom: calc(260px + env(safe-area-inset-bottom));
+}
+
+/* Row under the field: reset (etichette) on the left, format tools bottom-right. */
+.format-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 8px 0 0;
+}
+.format-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  /* Outside the field, anchored to the bottom-right of the field block. */
+  margin: 0 0 0 auto;
+}
+.format-actions > .label-reset,
+.format-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px;
+}
+/* Every format glyph keeps its 24px: in Altro on a phone a key is 38px wide, and with its
+   10px of padding a shrinkable icon came out 16px wide (the user's screenshot, 2026-10-05).
+   Bold alone had this before, which is why it was the only one at the right size. */
+.format-toolbar svg,
+.format-actions > .label-reset svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+.format-actions > .label-reset svg {
+  fill: none;
+}
+/* Pressed state must beat the in-frame surface fill, or the icon stays
+   accent-on (near-black in dark, white in light) on the field background. */
+.formatted-field > .format-actions .format-toolbar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-on);
+  border-color: var(--accent);
+}
+.formatted-field > .format-actions .format-toolbar button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.rich-editor {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 200px;
+  height: 200px;
+  resize: vertical;
+  overflow: auto;
+  border: 1px solid var(--border-field);
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  color: var(--ink-strong);
+}
+.extra .rich-editor {
+  min-height: 254px;
+  height: 254px;
+}
+.rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--placeholder);
+  pointer-events: none;
+}
+/* No coloured ring on the field being written in (the user's request, 2026-10-04): the caret
+   already says where the text goes, and since Tastiera-04 no control has a ring. */
+.rich-editor:focus-visible,
+input:not([type="checkbox"]):not([type="file"]):focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+.rich-editor[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+/* --- Feedback UX 3.38: strip, Altro overlay, editing-mobile --- */
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 832px;
+  margin: 0 auto;
+}
+.dash-row #counts {
+  flex: 1;
+  min-width: 0;
+}
+.count-ratio {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+  margin-right: 4px;
+}
+.count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.count-chip > span {
+  min-width: 1.25ch;
+  text-align: center;
+}
+.count-icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.count-chip-ok { color: var(--chip-ok); }
+.count-chip-warn { color: var(--chip-warn); }
+.count-chip-bad { color: var(--chip-bad); }
+
+.rich-editor code,
+.card.test p code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  background: var(--surface-code);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+}
+/* The Copy button after a path on the user's computer (the generator adds it): small and quiet,
+   beside the code it copies. */
+button.path-copy {
+  min-height: 0;
+  margin-left: 0.45em;
+  padding: 0.1em 0.6em;
+  border-color: var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.8em;
+  vertical-align: 0.08em;
+}
+
+/* Mobile Altro overlay (long-press on floating ⇥); same notes field as bottom Altro */
+/* While it is open the page under it stays still (the user's request): a drag on the
+   overlay must not scroll it, nor chain to it from the panel. */
+html:has(body.altro-overlay-open),
+body.altro-overlay-open {
+  overflow: hidden;
+}
+.altro-overlay,
+.altro-overlay-panel {
+  overscroll-behavior: contain;
+}
+/* The overlay covers the whole screen with the page's ground, and the panel starts at the top of
+   the area the keyboard leaves visible (feedback-ui.js, fitAltroOverlay): a panel a step behind
+   the keyboard leaves ground under it, never the cards (his note of 2026-10-11). */
+.altro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  display: flex;
+  justify-content: stretch;
+  align-items: stretch;
+}
+.altro-overlay-panel {
+  flex: 1;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  /* The field starts at the top, with no title and no room above it (the user's request,
+     2026-10-06: *il titolo e lo spazio vuoto sono uno spreco*). Chiudi is in the row of keys. */
+  padding: 0 16px;
+  /* --altro-keyboard is the part of the panel under the keyboard: as room at the end, it lets
+     the last attachment scroll above the keyboard (feedback-ui.js, fitAltroOverlay). */
+  padding-bottom: calc(16px + env(safe-area-inset-bottom) + var(--altro-keyboard, 0px));
+  overflow: auto;
+}
+.altro-overlay-body {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+/* With the user's tall keyboard about 368px stay visible, and since 2026-10-06 the field and
+   both rows of keys fit in them: the rows are 2px lower than before and the field 4px taller
+   (his request). feedback-format.js moves the editor out of the body, so the rule names the
+   panel.
+   With Chrome's address bar at the bottom the page is told some 29px less than it shows: the
+   field does not shrink for it, because the panel runs to the bottom of the screen and both
+   rows show whole there (his note of 2026-10-12). */
+.altro-overlay-panel textarea,
+.altro-overlay-panel .rich-editor {
+  height: 269px;
+  min-height: 269px;
+}
+
+/* Altro: real side column on desktop; in-flow before PP on mobile */
+.feedback-columns {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 24px 28px;
+}
+/* Undo main's horizontal padding for the columns wrapper; keep vertical via sections */
+main {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 28px;
+  padding-bottom: 28px;
+}
+main > .feedback-columns {
+  padding-top: 0;
+}
+.feedback-primary > section:not(.card) {
+  max-width: none;
+}
+.feedback-primary > section > h2,
+.feedback-primary > section > p,
+.feedback-primary > section > #tests {
+  max-width: 832px;
+}
+
+#extra-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Page-bottom Altro only: drop the heading's default bottom margin and the
+   label's top margin so the field sits on the section gap, not a double gap.
+   The overlay heading has its own rule and is not this card. */
+#extra-section > h2 {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+#extra-section .altro-notes-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0;
+}
+/* The row of symbols over Altro's field (his mockup of 2026-10-13): ten equal square keys (his
+   request of the same evening, after 44 and then 40px high), built by feedback-format.js. The
+   width comes from the row, the height from the width: 34.6px in the side column of a wide
+   window. Desktop only: hidden on a phone. */
+.symbol-keys {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+.symbol-keys > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  /* Lighter than the format keys, as in the mockup; the emoji keep their own colours. */
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+}
+/* The × is 20% larger than the other symbols, 28.8px (his request, 2026-10-14), and Roboto's ×
+   sits low: with no help the centre of its ink falls 1.3px below the key's centre (1.5px at 24px,
+   measured on Rocco's screenshot at DPR 2 and in Chromium alike). The day before it was lifted to
+   0.36px above, and that was one pixel of his screen too high: the aim is 0.14px below. Padding at
+   the bottom lifts the flex-centred glyph without moving the border, but Chromium sets the
+   baseline on whole pixels, so the ink moves in steps of about 1px: 1.32px below, 0.36px below,
+   0.60px above. 0.36px below is the closest, and every padding from 0.07 to 0.09em gives it:
+   0.08em, the middle, measured on the ink at DPR 4. */
+.symbol-keys > button[data-symbol="×"] {
+  padding-bottom: 0.08em;
+  font-size: 28.8px;
+}
+/* The three emoji are 20% smaller than the other symbols, 19.2px, and at 85% opacity (his request,
+   2026-10-14). The opacity is on the symbol's span, so the key's border stays as it is. Centred:
+   Chromium sets the baseline on whole pixels, and at 19.2px the centre of their ink fell 0.60px
+   above the key's centre, measured on the ink at DPR 4. Padding at the top, from 0.05 to 0.09em,
+   moves it to the next step, 0.36px below, the closer to the centre: 0.07em, the middle. */
+.symbol-keys > button:is([data-symbol="✅"], [data-symbol="❌"], [data-symbol="⚠️"]) {
+  padding-top: 0.07em;
+  font-size: 19.2px;
+}
+.symbol-keys > button:is([data-symbol="✅"], [data-symbol="❌"], [data-symbol="⚠️"]) > span {
+  opacity: 0.85;
+}
+/* The ❌ 15% smaller again, 16.32px (his request, 2026-10-14). At that size its ink can only sit
+   0.48px above or 0.48px below the key's centre, measured on the ink at DPR 4: below, with the
+   other emoji, the × and the →, which sit 0.36px below. Every padding from 0.11 to past 0.21em
+   gives it: 0.16em, the middle. */
+.symbol-keys > button[data-symbol="❌"] {
+  padding-top: 0.16em;
+  font-size: 16.32px;
+}
+@media (max-width: 720px) {
+  .symbol-keys {
+    display: none;
+  }
+}
+/* Dashed + fills the row left of the format tools (page Altro and overlay). */
+.altro-format-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  width: 100%;
+  margin-left: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.altro-format-cluster > .format-toolbar {
+  flex: 0 0 auto;
+  width: max-content;
+  margin-left: 0;
+  min-width: 0;
+}
+/* The dashed + of Altro and the one moved onto a proof card's format row. */
+.altro-attach,
+.altro-format-cluster > .attachment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  width: auto;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 2px dashed var(--dash, var(--border-strong));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-strong);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  position: relative;
+}
+.altro-attach-mark,
+.altro-format-cluster > .attachment .attachment-plus {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+/* No hover of its own: with Tab it takes a button's hover fill. */
+.altro-attach:has(:focus-visible),
+.altro-format-cluster > .attachment:has(:focus-visible) {
+  background: var(--surface-hover);
+}
+.drop-active .altro-attach,
+.drop-active .altro-format-cluster > .attachment {
+  border-color: var(--accent);
+  background: var(--surface-drop);
+}
+
+/* Altro: the attach button and the four format buttons split the row exactly in half. */
+.altro-halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.altro-halves > .format-toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: auto;
+}
+.altro-halves > .format-toolbar button {
+  width: auto;
+}
+/* The six Consegna commands, as icons, each a sixth of the row under the format row. */
+.altro-commands {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.altro-commands > .command {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+.altro-commands svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.altro-overlay-panel > .altro-commands {
+  margin-top: 8px;
+}
+#action-message:empty {
+  display: none;
+}
+
+/* The download row (the user's request, 2026-10-06): the install link or line with its sober
+   checkbox, and on the right the devices with a small modifica. On a phone the devices go to the
+   line below. */
+.intro-actions {
+  justify-content: space-between;
+  align-items: baseline;
+  row-gap: 6px;
+}
+.intro-install,
+.devices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 4px;
+}
+/* A row with a label and several links (AIV's, the user's request of 2026-11-10): one line on any
+   screen, the label and the links a word apart, the checkbox further on. */
+.intro-install:has(.install-verb) {
+  column-gap: 20px;
+}
+.install-source:has(.install-verb) {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: 8px;
+  white-space: nowrap;
+}
+/* When the row does not fit on one line, the label goes and the links stay (fitInstallRow). */
+.intro-install.is-short .install-verb {
+  display: none;
+}
+.df-platform-switch {
+  display: none;
+}
+.installed-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 0;
+  cursor: pointer;
+}
+.installed-check input {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.devices {
+  font-size: 14px;
+}
+.device-shown {
+  white-space: nowrap;
+}
+.device-row {
+  display: inline-flex;
+  align-items: center;
+}
+/* The per-row edit icons exist on a phone only; on a desktop the small modifica stays. */
+button.device-edit {
+  display: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  /* The buttons' rounded corners clipped the drawing, which fills its canvas sideways. */
+  border-radius: 0;
+  background: currentColor;
+  -webkit-mask: var(--edit-icon) center / contain no-repeat;
+  mask: var(--edit-icon) center / contain no-repeat;
+  cursor: pointer;
+}
+/* The devices' drawings: the Mac's is AIV's tablet, copied as it is (a screen with a pencil).
+   --ink-gap: how much of its 800-unit canvas each drawing leaves empty on the right, measured on
+   the files (ink to 626.21 and to 790.52): the icon moves by that much, so its ink, and not its
+   canvas, reaches the vertical of the GitHub chip's right side. */
+.device-edit-phone {
+  --edit-icon: url("assets/changePhone.svg");
+  --ink-gap: 0.2172;
+}
+.device-edit-mac,
+.device-edit-tablet {
+  --edit-icon: url("assets/changeTablet.svg");
+  --ink-gap: 0.0118;
+}
+/* On a phone (the user's mockup, 2026-10-06): no line of its own for modifica. Each device row
+   is half transparent and fades out towards the right, and ends with its own icon. */
+@media (max-width: 720px) {
+  .devices {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    /* A flex item is as wide as its longest line unless told otherwise: without these the
+       rows ran off the screen instead of fading before their icons. */
+    flex: 1 1 100%;
+    min-width: 0;
+    row-gap: 2px;
+  }
+  button.devices-edit {
+    display: none;
+  }
+  /* A grid and not a flex row: with a long line a flex row grew past the screen. */
+  /* The user's request of 2026-10-06: smaller icons, coloured about #d4d8d2 over the page (the
+     muted ink at 22.5%: 0.222, 0.221 and 0.228 per channel), and the text a little more visible. */
+  .device-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--edit-size);
+    align-items: baseline;
+    gap: 8px;
+    color: var(--muted);
+    --edit-size: 20px;
+  }
+  .device-row .device-shown {
+    opacity: 0.7;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 8px));
+    mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 8px));
+  }
+  /* The icon's bottom sits on the text's baseline (grid baseline alignment of an empty box), then
+     it moves down by half its side less half a capital, so its centre is a capital's centre. */
+  button.device-edit {
+    display: block;
+    width: var(--edit-size);
+    height: var(--edit-size);
+    font: inherit;
+    /* The row's muted ink: a button takes the page's full ink otherwise, and came out darker. */
+    color: inherit;
+    opacity: 0.225;
+    transform: translate(calc(var(--ink-gap) * var(--edit-size)), calc(var(--edit-size) / 2 - 0.5cap));
+  }
+}
+button.devices-edit {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+button.devices-edit:hover {
+  background: none;
+}
+/* Underlined like a link, and like a link with Tab: the underline thickens. */
+button.devices-edit:focus-visible {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+button.devices-edit:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.devices-dialog {
+  width: min(440px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.devices-dialog::backdrop {
+  background: var(--scrim);
+}
+.devices-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.devices-dialog p {
+  margin: 0 0 12px;
+  text-wrap: pretty;
+}
+.devices-dialog label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.devices-dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.devices-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Keep the GitHub chip on the title row at every viewport width. */
+@media (max-width: 640px) {
+  .intro-title-row {
+    column-gap: 8px;
+  }
+  .intro-title-row {
+    --title-size: clamp(22px, 7vw, 40px);
+  }
+  .intro-title-row h1 {
+    font-size: var(--title-size);
+  }
+  .cloud-account {
+    width: max-content;
+    max-width: none;
+    justify-content: flex-start;
+    padding: 4px 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cloud-account-logo {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+  .cloud-account-user {
+    font-size: 13px;
+  }
+  a.cloud-account-action,
+  button.cloud-account-action {
+    height: 20px;
+    min-height: 20px;
+    max-height: 20px;
+    padding: 0 8px;
+  }
+  /* Connected only: the mark 5px from the outline all round, Esci 4px all round (the
+     user's optical centring, as on desktop). */
+  .cloud-account.is-connected {
+    padding-left: 5px;
+    padding-right: 4px;
+  }
+  /* The service line (login, cloud, sync) stays discreet: smaller, lighter, centred. An
+     error keeps full strength. */
+  #saved {
+    font-size: 12px;
+    text-align: center;
+  }
+  #saved:not(.error) {
+    opacity: 0.7;
+  }
+  /* Connected, only the GitHub mark and Esci. */
+  .cloud-account.is-connected .cloud-account-user {
+    display: none;
+  }
+}
+
+/* Desktop: Altro sticky side column; shell shared with strips + intro */
+@media (min-width: 1100px) {
+  body {
+    /* Altro ~50% wider than the previous 300px cap; shell grows with it. */
+    --altro-max: 450px;
+    --altro-rail: minmax(390px, var(--altro-max));
+    --df-column-gap: 24px;
+    --df-shell: 1350px;
+  }
+  /* The devices on the right, also when a narrow window sends them to a line of their own. */
+  .intro-actions > .devices {
+    margin-left: auto;
+  }
+  .intro,
+  .feedback-columns,
+  footer {
+    max-width: var(--df-shell);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  /* The counts live at the top of Altro, which is always there, and nothing is fixed above the
+     page (the user's request, 2026-10-06): feedback-nav.js moves the strip into Altro. */
+  /* Altro scrolls only when it holds attachments, and then the strip stays at its top (the user's
+     request, 2026-10-24): it is sticky to Altro's own scroll area, and takes the card's padding
+     (24px at the top, a negative margin) so that at rest it sits exactly where it did. A sticky
+     box is held inside the scroll area's padding, so its top is -24px to reach the border. Its
+     ground is Altro's, so what scrolls under it is hidden. */
+  #extra-section .dashboard {
+    position: sticky;
+    top: -24px;
+    margin: -24px 0 0;
+    padding: 24px 0 18px;
+    border: 0;
+    border-radius: 0;
+    background: inherit;
+    backdrop-filter: none;
+    box-shadow: none;
+    z-index: 3;
+  }
+  .intro,
+  footer {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  /* 2px more on both sides: the title block moves right and the chip and the devices move left,
+     onto the cards' edges as he measured them (the user's request, 2026-10-06). */
+  .intro {
+    padding-left: 26px;
+    padding-right: 26px;
+    /* With the strip inside Altro the cards follow the devices' row at 30px, as in his
+       screenshot: 12 here, none above the page, and the cards' own 18. */
+    padding-bottom: 12px;
+  }
+  body[data-feedback] main {
+    padding-top: 0;
+  }
+  .dashboard > div,
+  .dashboard > p,
+  .dashboard > progress,
+  .dash-row {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  /* No gap between the rows: Prossimi passi follows the last card at the cards' own 18px,
+     and the bottom padding is what feedback-ui.js measures (--df-tail) so that, at the end
+     of the page, Prossimi passi ends where Altro does (the user's request, 2026-10-04). */
+  .feedback-columns {
+    display: grid;
+    grid-template-columns: var(--altro-rail) minmax(0, 1fr);
+    gap: 0 var(--df-column-gap);
+    align-items: start;
+    padding: 0 24px var(--df-tail, 28px);
+  }
+  #extra-section {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 18px;
+    align-self: start;
+    /* Until the page holds it at the top, Altro starts lower down: feedback-ui.js sets
+       --altro-max so that its end stays 18px above the window's bottom edge, where the wheel can
+       bring the last attachment (his screenshot of 2026-10-10: it ended under the edge). */
+    max-height: var(--altro-max, calc(100vh - 36px));
+    overflow: auto;
+    margin: 18px 0;
+    z-index: 1;
+  }
+  .feedback-primary {
+    grid-column: 2;
+    min-width: 0;
+  }
+  #extra-section .rich-editor {
+    min-height: 280px;
+    height: 40vh;
+    max-height: 50vh;
+  }
+  /* A wheel or a touchpad over Altro never scrolls the page (the user's request, 2026-10-06):
+     here at the end of a scroll, and in feedback-ui.js where Altro has nothing to scroll.
+     ⚠️ On Altro only, not on its field: on the field it stopped the scroll at the end of the
+     text too, so with attachments below Altro could not be scrolled to them (his note,
+     2026-10-06, measured in Chromium: field at its end, Altro 292px from its end, stuck). */
+  #extra-section {
+    overscroll-behavior: contain;
+  }
+  /* Nothing to scroll, within a pixel: no scroll bar either (feedback-ui.js sets the class). */
+  #extra-section.fits {
+    overflow-y: hidden;
+  }
+  .feedback-columns > .next-steps {
+    grid-column: 2;
+    margin-top: 0;
+  }
+  /* The three outcomes on one row under their title (the user's request, 2026-10-06): at rest
+     each is outlined in its own color, chosen it is filled, and the card is colored as before. */
+  .card.test fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card.test fieldset > legend {
+    margin-bottom: 10px;
+  }
+  .card.test .outcome {
+    margin: 0;
+    border-width: 2px;
+  }
+  .card.test .outcome[data-kind="ok"] {
+    border-color: var(--accent);
+  }
+  .card.test .outcome[data-kind="warn"] {
+    border-color: var(--warn);
+  }
+  .card.test .outcome[data-kind="bad"] {
+    border-color: var(--bad);
+  }
+}
+
+
+/* The ids above the questions and the labels: faint, but readable at 4.5:1 on the card in each
+   theme, with or without a response (the owner's choices Sigle-02 and Sigle-03 of 2026-11-13, on
+   the contrast of the Vaglio review). Until then 0.4 gave 1.9:1 in the light theme and 2.6:1 in
+   the dark one; with Sigle-02 alone, 0.82 and 0.64 reached 4.5:1 on the empty card but 4.1:1 and
+   4.0:1 on the grey-blue card of a response. An opacity cannot follow light-dark(), so each theme
+   has its own value: the lowest at 4.5:1 on the darker of the two grounds, measured on this
+   page's colours, the same as AIV's. */
+:root {
+  --id-opacity: 0.86;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --id-opacity: 0.71;
+  }
+}
+[data-theme="dark"] {
+  --id-opacity: 0.71;
+}
+
+/* --- Domande: the questions taken from the brief, after the tests and before the labels (the
+   user's rule of 2026-10-08). No number and no outcome: the options are stacked toggles, the
+   advised one carries a small tag, and Rimando is set apart as the way to leave it open. --- */
+#questions .question {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+#questions .question-id {
+  margin: 0 0 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  opacity: var(--id-opacity);
+}
+#questions .question h3 {
+  margin-top: 0;
+}
+#questions .choices {
+  display: grid;
+  gap: 10px;
+}
+#questions .choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+#questions .choice .advised {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-size: 13px;
+  vertical-align: 1px;
+  opacity: 0.8;
+}
+#questions .choice.postpone {
+  width: fit-content;
+  margin-top: 4px;
+}
+#questions .advice {
+  color: var(--muted);
+}
+
+/* --- Etichette testuali --- */
+#labels .label-card {
+  position: relative;
+  margin-top: 12px;
+  /* Id sits nearer the top edge than the title. Icon stays in this band. */
+  padding-top: 8px;
+}
+#labels .label-id {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: lowercase;
+  color: var(--muted);
+  opacity: var(--id-opacity);
+}
+#labels .label-card h3 {
+  margin-top: 0;
+}
+.label-card h3 .label-modified {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  vertical-align: 2px;
+}
+/* Top-right of the card border, same color as that border. Not inside the field. */
+.label-a11y {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  color: var(--border);
+  pointer-events: none;
+}
+.label-card:has(.label-a11y) .label-id {
+  /* Clear the 22px mark at top: 14px; right: 14px. */
+  padding-right: 28px;
+  max-width: calc(100% - 28px);
+}
+/* Mobile: the strip shows only the centered counts; Altro flows before Prossimi passi and
+   opens as an overlay on a long press of ⇥ or of Salva. This block comes last so it
+   overrides the base rules. */
+@media (max-width: 720px) {
+  .dashboard {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .dash-row {
+    max-width: none;
+    justify-content: center;
+  }
+  .dash-row #counts {
+    flex: 0 1 auto;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 22px 32px;
+    font-size: 14px;
+  }
+  .count-chip {
+    gap: 6px;
+    min-width: 3.5rem;
+    justify-content: center;
+  }
+  .count-chip > span {
+    min-width: 2ch;
+  }
+  body.editing-mobile .floating-controls button:not(#floating-save) {
+    display: none;
+  }
+  body.editing-mobile .floating-controls {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .feedback-columns {
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 20px;
+  }
+  .feedback-primary {
+    order: 1;
+  }
+  #extra-section {
+    order: 2;
+  }
+  .feedback-columns > .next-steps {
+    order: 3;
+  }
+}
+
+/* A short notice that rises at the bottom of the page after Invia (the user's request,
+   2026-10-04: there was no visible answer to the tap). The same words also go to
+   #action-message, which screen readers hear. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--ink-strong);
+  color: var(--bg);
+  font-size: 15px;
+  line-height: 1.4;
+  /* A notice can have two lines (the Invia reminder), and they are centred (his request,
+     2026-10-12). */
+  white-space: pre-line;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast.is-error {
+  background: var(--bad-text);
+}
+
+/* Mobile Altro: two rows of six keys, both always visible and spread over the whole width (the
+   user's request, 2026-10-06), in the order written below. Until
+   then one row with two states and a switch key in front (the mockup Altro_mobile). */
+.altro-overlay-panel .format-actions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+}
+.altro-overlay-panel .format-actions > .altro-format-cluster,
+.altro-overlay-panel .format-actions > .altro-format-cluster > .format-toolbar,
+.altro-overlay-panel .format-actions > .altro-commands {
+  display: contents;
+}
+/* The order of the keys is his, 2026-10-06: Invia, Link, Codice, Grassetto, Corsivo, Allega;
+   then Azzera tutto, Copia, Esporta, Importa, Salva, Chiudi. The DOM keeps the page's order. */
+.altro-overlay-panel .format-actions [data-command="send"] { order: 1; }
+.altro-overlay-panel .format-actions [data-format="link"] { order: 2; }
+.altro-overlay-panel .format-actions [data-format="code"] { order: 3; }
+.altro-overlay-panel .format-actions [data-format="bold"] { order: 4; }
+.altro-overlay-panel .format-actions [data-format="italic"] { order: 5; }
+.altro-overlay-panel .format-actions .altro-attach { order: 6; }
+.altro-overlay-panel .format-actions [data-command="reset"] { order: 7; }
+.altro-overlay-panel .format-actions [data-command="copy"] { order: 8; }
+.altro-overlay-panel .format-actions [data-command="export"] { order: 9; }
+.altro-overlay-panel .format-actions [data-command="import"] { order: 10; }
+.altro-overlay-panel .format-actions [data-command="save"] { order: 11; }
+.altro-overlay-panel .format-actions .altro-row-close { order: 12; }
+.altro-overlay-panel .format-actions button,
+.altro-overlay-panel .format-actions .command,
+.altro-overlay-panel .format-actions .altro-attach {
+  width: auto;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.altro-overlay-panel .format-actions .altro-row-key {
+  background: var(--surface-hover);
+}
+.altro-overlay-panel .format-actions .altro-row-key svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* In the desktop header, the switch starts over the test column. The header's existing
+   2px inset puts it just inside the card's edge. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .intro-actions:has(.df-platform-switch) {
+    display: grid;
+    grid-template-columns: var(--altro-rail) auto minmax(0, 1fr);
+    column-gap: var(--df-column-gap);
+  }
+  .df-platform-switch {
+    display: inline-flex;
+    gap: 0.3em;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--muted) 90%, var(--bg));
+  }
+  .df-other-platform { color: inherit; }
+}
+
+
+/* The ids above the questions and the labels: faint, but readable at 4.5:1 on the card in each
+   theme, with or without a response (the owner's choices Sigle-02 and Sigle-03 of 2026-11-13, on
+   the contrast of the Vaglio review). Until then 0.4 gave 1.9:1 in the light theme and 2.6:1 in
+   the dark one; with Sigle-02 alone, 0.82 and 0.64 reached 4.5:1 on the empty card but 4.1:1 and
+   4.0:1 on the grey-blue card of a response. An opacity cannot follow light-dark(), so each theme
+   has its own value: the lowest at 4.5:1 on the darker of the two grounds, measured on this
+   page's colours, the same as AIV's. */
+:root {
+  --id-opacity: 0.86;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --id-opacity: 0.71;
+  }
+}
+[data-theme="dark"] {
+  --id-opacity: 0.71;
+}
+
+/* --- Domande: the questions taken from the brief, after the tests and before the labels (the
+   user's rule of 2026-10-08). No number and no outcome: the options are stacked toggles, the
+   advised one carries a small tag, and Rimando is set apart as the way to leave it open. --- */
+#questions .question {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+#questions .question-id {
+  margin: 0 0 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  opacity: var(--id-opacity);
+}
+#questions .question h3 {
+  margin-top: 0;
+}
+#questions .choices {
+  display: grid;
+  gap: 10px;
+}
+#questions .choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+#questions .choice .advised {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-size: 13px;
+  vertical-align: 1px;
+  opacity: 0.8;
+}
+#questions .choice.postpone {
+  width: fit-content;
+  margin-top: 4px;
+}
+#questions .advice {
+  color: var(--muted);
+}
+
+/* --- Etichette testuali --- */
+#labels .label-card {
+  position: relative;
+  margin-top: 12px;
+  /* Id sits nearer the top edge than the title. Icon stays in this band. */
+  padding-top: 8px;
+}
+#labels .label-id {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: lowercase;
+  color: var(--muted);
+  opacity: var(--id-opacity);
+}
+#labels .label-card h3 {
+  margin-top: 0;
+}
+.label-card h3 .label-modified {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  vertical-align: 2px;
+}
+/* Top-right of the card border, same color as that border. Not inside the field. */
+.label-a11y {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  color: var(--border);
+  pointer-events: none;
+}
+.label-card:has(.label-a11y) .label-id {
+  /* Clear the 22px mark at top: 14px; right: 14px. */
+  padding-right: 28px;
+  max-width: calc(100% - 28px);
+}
+/* Mobile: the strip shows only the centered counts; Altro flows before Prossimi passi and
+   opens as an overlay on a long press of ⇥ or of Salva. This block comes last so it
+   overrides the base rules. */
+@media (max-width: 720px) {
+  .dashboard {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .dash-row {
+    max-width: none;
+    justify-content: center;
+  }
+  .dash-row #counts {
+    flex: 0 1 auto;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 22px 32px;
+    font-size: 14px;
+  }
+  .count-chip {
+    gap: 6px;
+    min-width: 3.5rem;
+    justify-content: center;
+  }
+  .count-chip > span {
+    min-width: 2ch;
+  }
+  body.editing-mobile .floating-controls button:not(#floating-save) {
+    display: none;
+  }
+  body.editing-mobile .floating-controls {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .feedback-columns {
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 20px;
+  }
+  .feedback-primary {
+    order: 1;
+  }
+  #extra-section {
+    order: 2;
+  }
+  .feedback-columns > .next-steps {
+    order: 3;
+  }
+}
+
+/* A short notice that rises at the bottom of the page after Invia (the user's request,
+   2026-10-04: there was no visible answer to the tap). The same words also go to
+   #action-message, which screen readers hear. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--ink-strong);
+  color: var(--bg);
+  font-size: 15px;
+  line-height: 1.4;
+  /* A notice can have two lines (the Invia reminder), and they are centred (his request,
+     2026-10-12). */
+  white-space: pre-line;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast.is-error {
+  background: var(--bad-text);
+}
+
+/* Mobile Altro: two rows of six keys, both always visible and spread over the whole width (the
+   user's request, 2026-10-06), in the order written below. Until
+   then one row with two states and a switch key in front (the mockup Altro_mobile). */
+.altro-overlay-panel .format-actions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+}
+.altro-overlay-panel .format-actions > .altro-format-cluster,
+.altro-overlay-panel .format-actions > .altro-format-cluster > .format-toolbar,
+.altro-overlay-panel .format-actions > .altro-commands {
+  display: contents;
+}
+/* The order of the keys is his, 2026-10-06: Invia, Link, Codice, Grassetto, Corsivo, Allega;
+   then Azzera tutto, Copia, Esporta, Importa, Salva, Chiudi. The DOM keeps the page's order. */
+.altro-overlay-panel .format-actions [data-command="send"] { order: 1; }
+.altro-overlay-panel .format-actions [data-format="link"] { order: 2; }
+.altro-overlay-panel .format-actions [data-format="code"] { order: 3; }
+.altro-overlay-panel .format-actions [data-format="bold"] { order: 4; }
+.altro-overlay-panel .format-actions [data-format="italic"] { order: 5; }
+.altro-overlay-panel .format-actions .altro-attach { order: 6; }
+.altro-overlay-panel .format-actions [data-command="reset"] { order: 7; }
+.altro-overlay-panel .format-actions [data-command="copy"] { order: 8; }
+.altro-overlay-panel .format-actions [data-command="export"] { order: 9; }
+.altro-overlay-panel .format-actions [data-command="import"] { order: 10; }
+.altro-overlay-panel .format-actions [data-command="save"] { order: 11; }
+.altro-overlay-panel .format-actions .altro-row-close { order: 12; }
+.altro-overlay-panel .format-actions button,
+.altro-overlay-panel .format-actions .command,
+.altro-overlay-panel .format-actions .altro-attach {
+  width: auto;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.altro-overlay-panel .format-actions .altro-row-key {
+  background: var(--surface-hover);
+}
+.altro-overlay-panel .format-actions .altro-row-key svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}

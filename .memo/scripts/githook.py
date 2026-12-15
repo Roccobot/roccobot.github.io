@@ -435,6 +435,10 @@ def main(argv):
         if stale_stamp(staged):
             print(STAMP_WARNING, file=sys.stderr)
         problems = check_diff(staged)
+        # Matrice: a copy of the shared DF code changed without its single source in the hub.
+        import dfsync
+        if dfsync.staged(git('rev-parse', '--show-toplevel').strip()):
+            problems.append('codice comune dei DF diverso dalla fonte unica (dfsync.py)')
         origin = git('config', '--get', 'remote.origin.url').strip().lower().rstrip('/').removesuffix('.git')
         oam = origin.endswith(('github.com/roccobot/ai-memory', 'github.com:roccobot/ai-memory'))
         if oam and any(path.lower().endswith('.md') for path in git(
