@@ -20,10 +20,10 @@ from playwright.sync_api import sync_playwright, expect
 
 import hub
 
-# The session cookie is the product's, written out in the Worker (`const SESSION`): the check reads
-# it there, so the same file serves every DF.
-SESSION_COOKIE = re.search(r"const SESSION = '([^']+)'",
-                           (Path(__file__).resolve().parents[1] / 'cloud/feedback/worker.mjs').read_text())[1]
+# The session cookie carries the product's name, `PRODUCT` of the repo's own feedback-name.mjs in
+# lowercase, as in the Worker: the check reads it there, so the same file serves every DF.
+SESSION_COOKIE = '__Host-' + re.search(r"^export const PRODUCT = '([^']+)';$", (Path(__file__).resolve().parents[1]
+                                       / 'cloud/feedback/feedback-name.mjs').read_text(), re.M)[1].lower() + '-session'
 
 # Il browser come lo cercano tutti gli strumenti (`browser.py`, dalla `6.30`, rilievo H31; nell'hub
 # dalla `Attrezzi`, 2026-11-07).

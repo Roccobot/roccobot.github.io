@@ -42,9 +42,10 @@ body = encode(json.dumps({
     "kind": "session", "owner": "0", "username": "Prova", "exp": int(time.time()) + 300,
 }).encode())
 signature = encode(hmac.new(secret.encode(), body.encode(), hashlib.sha256).digest())
-# The Worker's cookie carries the product's name, the same as the repository's folder (`aiv`,
-# `aomidori`, `difform`), so this file is identical in every DF.
-product = pathlib.Path(__file__).resolve().parent.parent.name.lower()
+# The Worker's cookie carries the product's name, `PRODUCT` of the repo's own feedback-name.mjs in
+# lowercase, so this file is identical in every DF (and in a second clone with another folder name).
+product = re.search(r"^export const PRODUCT = '([^']+)';$", (pathlib.Path(__file__).resolve().parent.parent
+                    / 'cloud/feedback/feedback-name.mjs').read_text(), re.M)[1].lower()
 cookie = {
     "name": f"__Host-{product}-session", "value": body + "." + signature,
     "url": f"https://{url.hostname}/", "httpOnly": True, "secure": True, "sameSite": "Lax",
