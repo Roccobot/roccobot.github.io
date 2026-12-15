@@ -391,9 +391,11 @@ class SpaceSymbolTests(unittest.TestCase):
         result = self.check('Il tasto ⌘⇧␣ scrive ␣ nel campo.\n')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_its_neighbour_is_still_refused(self):
+    def test_its_neighbour_is_reported_without_blocking(self):
+        # An undeclared character is a preference since rules 7.70: reported, never blocking.
         result = self.check('Un simbolo vicino: ␤.\n')
-        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('carattere non previsto', result.stdout)
 
 
 class AbsentProjectTests(unittest.TestCase):
@@ -634,6 +636,11 @@ class SoftCharacterTests(unittest.TestCase):
         self.assertEqual(self.ellipses(Path('docs/Editor.md')), [3, 7, 8, 12])
         self.assertEqual(self.ellipses(None), [3, 7, 8, 12])
 
+    def test_plus_between_letters_is_a_warning(self):
+        text = "Il valore dell+Aria."
+        self.assertEqual(refcheck.char_defects(text), [])
+        self.assertTrue(refcheck.char_warnings(text))
+
     def test_code_is_not_reported(self):
         self.assertEqual(refcheck.char_warnings('Il carattere `\u2026` si nomina fra backtick.'), [])
 
@@ -647,28 +654,44 @@ class SoftCharacterTests(unittest.TestCase):
 
 
 class LexiconTests(unittest.TestCase):
-    """The user's lexical corrections block a commit, and a word named in code still passes.
+    """The user's lexical corrections are reported, and a word named in code still passes.
+
+    Since rules 7.70 a formula is a preference of the owner and warns without blocking; the
+    contraction 'sta/'sto is the one formula he keeps rigid.
 
     On 2026-10-15 the user corrected two words in chat, centratura and orientamento: the first
     had been a preference in `Roccobot.md` for months, and nothing checked it.
     """
 
-    def test_corrected_words_are_rejected(self):
+    def test_corrected_words_are_reported(self):
         for text in ('La prova del centraggio.', 'I centraggi delle pagine.',
                      "Un'orientazione EXIF nuova."):
             with self.subTest(text=text):
-                self.assertTrue(refcheck.formula_defects(text)[0])
+                blocks, warnings = refcheck.formula_defects(text)
+                self.assertEqual(blocks, [])
+                self.assertTrue(warnings)
+
+    def test_the_contraction_still_blocks(self):
+        self.assertTrue(refcheck.formula_defects("Con 'sto file non si lavora.")[0])
+
+    def test_preferences_never_block(self):
+        for text in ('Va in errore e solleva un\'eccezione.', 'Tutta la roba del giro.',
+                     'Niente da fare per oggi.', 'Il testo esce tagliato.'):
+            with self.subTest(text=text):
+                blocks, warnings = refcheck.formula_defects(text)
+                self.assertEqual(blocks, [])
+                self.assertTrue(warnings)
 
     def test_named_words_pass(self):
         self.assertEqual(refcheck.formula_defects('Si dice centratura, mai `centraggio`.')[0], [])
 
-    def test_feedback_document_in_linea_is_rejected(self):
+    def test_feedback_document_in_linea_is_reported(self):
         # The same day: a published page is online; in Italian 'in linea' is someone reachable
         # on a chat or a call.
         for text in ('Il DF 2.00 è in linea.', '**DF 6.21 in linea** (AIV#615).',
                      'Il documento di feedback del giro 1.73 è in linea.'):
             with self.subTest(text=text):
-                self.assertTrue(refcheck.formula_defects(text)[0])
+                self.assertTrue(refcheck.formula_defects(text)[1])
 
     def test_published_in_linea_is_a_warning(self):
         blocks, warnings = refcheck.formula_defects('La pagina nuova è in linea da stamattina.')
@@ -713,12 +736,12 @@ class LexiconTests(unittest.TestCase):
                                 '"path": "Aomidori/index.html", "text": "' + chosen + '"}]}', encoding='utf-8')
             saved, refcheck.EXCEPTIONS = refcheck.EXCEPTIONS, registry
             try:
-                self.assertEqual(refcheck.formula_defects(line, page)[0], [])
+                self.assertEqual(refcheck.formula_defects(line, page), ([], []))
                 for text, path in ((line, refcheck.SITO / 'Rules.md'),
                                    ("claim: 'Niente roba inutile.',", page),
                                    ("claim: 'Niente roba IA a pagamento.',", page)):
                     with self.subTest(text=text, path=path):
-                        self.assertTrue(refcheck.formula_defects(text, path)[0])
+                        self.assertTrue(refcheck.formula_defects(text, path)[1])
             finally:
                 refcheck.EXCEPTIONS = saved
 

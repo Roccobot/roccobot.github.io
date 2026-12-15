@@ -42,7 +42,9 @@ class GhApiTextTests(unittest.TestCase):
         return str(f)
 
     def test_inline_body_with_a_long_dash_is_blocked(self):
-        r = run_hook("gh api repos/o/r/pulls -f title=Titolo -f body='Prima \u2014 dopo'".encode().decode('unicode_escape'))
+        # The dash is built with chr(): an escape decoded as Latin-1 gave control characters,
+        # and the test passed on them instead of on the dash.
+        r = run_hook("gh api repos/o/r/pulls -f title=Titolo -f body='Prima " + chr(0x2014) + " dopo'")
         self.assertEqual(r.returncode, 2, r.stderr)
 
     def test_body_from_a_file_is_read_and_blocked(self):
