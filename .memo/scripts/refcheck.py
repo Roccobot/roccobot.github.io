@@ -460,10 +460,15 @@ INTRO_COPIA = TOOLS / ".memo/LATEST.md"
 # (`a occhio` nel senso di 'allineamento ottico', `esce` nel senso di 'uscire da un luogo')
 # non può bloccare un commit, o il presidio viene disattivato in due giorni. Quelle bloccano
 # solo dove la forma è inequivocabile, e per il resto avvisano.
+# ⚠️⚠️ REGOLE RIGIDE E PREFERENZE (regole universali 7.70): una formula è una preferenza di
+# registro del titolare, e una preferenza si segnala e non ferma mai niente. Per sua scelta resta
+# rigida la sola contrazione 'sta/'sto (`FORMULE_BLOCCA`); le formule di `FORMULE_PREFERENZE`,
+# scritte qui sotto coi loro casi misurati, entrano tutte nel canale che avvisa. I commenti che
+# dicono 'blocca' raccontano dove la forma è inequivocabile, non che oggi fermi un commit.
 MOTIVO_RESA = ("'niente da fare' in italiano vuol dire 'non c'è rimedio': apre un resoconto "
                "di routine con una nota di resa. Non si scrive nessuna formula al suo posto, "
                "si dice il fatto")
-FORMULE_BLOCCA = [
+FORMULE_PREFERENZE = [
     # ⚠️⚠️ IL SENSO FISICO DI `sollevare` È LEGITTIMO e non si tocca: 'sollevare una colonna
     # a piena altezza', 'la firma restava sollevata'. Il divieto riguarda l'errore, quindi la
     # forma si riconosce dalla parola che le sta accanto. Senza questo vincolo il controllo
@@ -558,16 +563,6 @@ FORMULE_BLOCCA = [
     (re.compile(r"\besce\s+(non |NON |già |comunque )?(?!subito\b)[a-zA-Zà-ù]+"
                 r"(ato|ata|ati|ate|ito|ita|iti|ite|uto|uta)\b"),
      "'esce' per 'risulta': risulta, viene, si ottiene"),
-    # ⚠️⚠️ `'sta`/`'sto` PER `questa`/`questo` (2026-09-05), CON DUE GUARDIE, E SENZA LA
-    # SECONDA IL CONTROLLO BLOCCA TESTO CORRETTO. La prima vuole uno spazio e una lettera dopo:
-    # senza, il pattern prenderebbe la stringa `'sto'` di un sorgente, dove l'apostrofo di
-    # chiusura è sintassi. La seconda esclude il VERBO `sto`/`sta`, perché un apostrofo che
-    # APRE una citazione ha la stessa forma della contrazione: `dice 'sto usando il valore di
-    # fabbrica'` è italiano corretto, e sta in `userscripts/CLAUDE.md`. A distinguerli è la
-    # parola dopo: la contrazione regge un NOME, il verbo un gerundio o un avverbio.
-    (re.compile(r"'st[ao]\s+(?!(?:per|bene|male|qui|qua|così|ancora|sempre|solo|già)\b"
-                r"|[a-zà-ù]+(?:ando|endo)\b)[a-zà-ù]", re.I),
-     "'sta/'sto per 'questa/questo' è una contrazione colloquiale: quest'ultima, questo"),
     # ⚠️⚠️ `stare` PER `essere` (2026-09-07), E IL PRESIDIO ARRIVA DOPO UNA BONIFICA COMPLETA:
     # il 2026-09-06 quella forma è stata corretta in 412 punti su tutti e quattordici i file di
     # regole, e il giorno dopo era rientrata in cinque, scritta in tre commit diversi dello
@@ -609,11 +604,25 @@ FORMULE_BLOCCA = [
      "il verbo dei denti in senso figurato: una prova FALLISCE col difetto rimesso, un "
      "limite si applica o riguarda un caso, un errore si è ripetuto"),
 ]
+# La sola formula rigida, per scelta del titolare.
+FORMULE_BLOCCA = [
+    # ⚠️⚠️ `'sta`/`'sto` PER `questa`/`questo` (2026-09-05), CON DUE GUARDIE, E SENZA LA
+    # SECONDA IL CONTROLLO BLOCCA TESTO CORRETTO. La prima vuole uno spazio e una lettera dopo:
+    # senza, il pattern prenderebbe la stringa `'sto'` di un sorgente, dove l'apostrofo di
+    # chiusura è sintassi. La seconda esclude il VERBO `sto`/`sta`, perché un apostrofo che
+    # APRE una citazione ha la stessa forma della contrazione: `dice 'sto usando il valore di
+    # fabbrica'` è italiano corretto, e sta in `userscripts/CLAUDE.md`. A distinguerli è la
+    # parola dopo: la contrazione regge un NOME, il verbo un gerundio o un avverbio.
+    (re.compile(r"'st[ao]\s+(?!(?:per|bene|male|qui|qua|così|ancora|sempre|solo|già)\b"
+                r"|[a-zà-ù]+(?:ando|endo)\b)[a-zà-ù]", re.I),
+     "'sta/'sto per 'questa/questo' è una contrazione colloquiale: quest'ultima, questo"),
+]
 # ⚠️⚠️ QUESTA TABELLA VALE SOLO DOVE LA RIGA APRE UNA FRASE, e il perché sta sul calcolo di
 # `apre` in `formula_defects`: una forma vietata **in apertura** non si può cercare in una riga
 # presa da sola, perché una frase legittima spezzata a capo comincia la riga senza aprire
 # niente. Chi ne aggiunge una la ancori con `^`.
-FORMULE_BLOCCA_IN_APERTURA = [
+# Preferenza come le altre (regole 7.70): avvisa anche quando apre la frase.
+FORMULE_AVVISA_IN_APERTURA = [
     (re.compile(r"^\s*(?:[-*>|]\s*)?(?:niente|nulla) da fare\b", re.I), MOTIVO_RESA),
 ]
 FORMULE_AVVISA = [
@@ -1101,9 +1110,9 @@ def formula_defects(text, path=None):
                     or prima.rstrip().endswith((".", "!", "?", ":", ";"))
                     or riga.lstrip()[:1] in ("-", "*", ">", "|"))
             prima = riga
-            tabelle = [(FORMULE_BLOCCA, blocca), (FORMULE_AVVISA, avvisa)]
+            tabelle = [(FORMULE_BLOCCA, blocca), (FORMULE_PREFERENZE, avvisa), (FORMULE_AVVISA, avvisa)]
             if apre:
-                tabelle.append((FORMULE_BLOCCA_IN_APERTURA, blocca))
+                tabelle.append((FORMULE_AVVISA_IN_APERTURA, avvisa))
             for tabella, dove in tabelle:
                 # ⚠️ I doppioni si scartano: due forme della stessa famiglia possono coprire
                 # lo stesso pezzo di riga ('e non dedotto' contiene 'non dedotto'), e
@@ -1173,14 +1182,22 @@ def feedback_label_lines(text, path):
 
 
 def char_defects(text, path=None):
-    """Difetti di carattere in un testo: [(riga, colonna, carattere, motivo)].
+    """Difetti di carattere che bloccano: [(riga, colonna, carattere, motivo)]."""
+    return _char_scan(text, path)[0]
+
+
+def _char_scan(text, path=None):
+    """Caratteri fuori regola in un testo: (rigidi, preferenze), liste di (riga, colonna, carattere, motivo).
+
+    Le preferenze (regole universali 7.70) sono l'ellissi unicode, il '+' fra due lettere e il
+    carattere non previsto: si segnalano in `char_warnings` e non bloccano.
 
     Traccia il contesto 'codice' (fence ``` e backtick inline) perché i due divieti hanno
     portata diversa: quello tipografico vale FUORI dal codice, quello sulle lettere non
     latine vale SEMPRE. L'ordine dei casi conta: `VIETATI` si controlla prima degli
     intervalli, perché em-dash ed ellissi cadono dentro un blocco per il resto ammesso.
     """
-    out = []
+    out, soft = [], []
     approved = approved_quote_positions(text, path)
     labels = feedback_label_lines(text, path)
     in_fence = False
@@ -1220,7 +1237,7 @@ def char_defects(text, path=None):
                            re.match(r"[A-Za-z0-9+-]*", line[col:]).group())
                 bcp = re.fullmatch(r"(?:values-)?b(?:\+[A-Za-z0-9]{1,8})+", gettone)
                 if prev.isalpha() and nxt.isalpha() and not mod and not codepoint and not bcp:
-                    out.append((n, col, ch, "'+' fra due lettere: refuso da copia-incolla, "
+                    soft.append((n, col, ch, "'+' fra due lettere: refuso da copia-incolla, "
                                             "probabile apostrofo mancato"))
                 continue
             cp = ord(ch)
@@ -1228,6 +1245,8 @@ def char_defects(text, path=None):
                 continue
             nome = unicodedata.name(ch, "?")
             if ch in CARATTERI_AVVISA:
+                if not in_code and n not in labels:
+                    soft.append((n, col, ch, CARATTERI_AVVISA[ch]))
                 continue
             if ch in VIETATI:
                 if not in_code and not (ch in "\u00ab\u00bb" and (n, col) in approved):
@@ -1243,7 +1262,7 @@ def char_defects(text, path=None):
             if cat.startswith("M"):
                 out.append((n, col, ch, f"segno combinante, {nome}: usa la forma precomposta"))
                 continue
-            out.append((n, col, ch, f"carattere non previsto, {nome}: dichiaralo in SIMBOLI_OK se serve"))
+            soft.append((n, col, ch, f"carattere non previsto, {nome}: dichiaralo in SIMBOLI_OK se serve"))
         if not in_fence:
             # Accenti scritti con l'apostrofo: si guarda la riga senza i segmenti inline di
             # codice, dove `è` può essere codice legittimo (una stringa shell, per dire).
@@ -1256,29 +1275,16 @@ def char_defects(text, path=None):
             for m in RE_ACCENTO_SBAGLIATO.finditer(fuori):
                 out.append((n, line.find(m.group(0)) + 1, m.group(0),
                             f"accento su una parola che non lo vuole: {ACCENTO_SBAGLIATO[m.group(0)]}"))
-    return out
+    return out, soft
 
 
 def char_warnings(text, path=None):
-    """Caratteri di `CARATTERI_AVVISA` fuori dal codice: [(riga, colonna, carattere, motivo)].
+    """Caratteri che sono preferenze del titolare: [(riga, colonna, carattere, motivo)].
 
-    È la corsia che NON blocca, accanto a `char_defects`: stesso contesto del codice (fence e
-    backtick inline), e le righe delle etichette dei documenti di collaudo restano esenti.
+    È la corsia che NON blocca, accanto a `char_defects`: l'ellissi unicode (esente nelle righe
+    delle etichette dei documenti di collaudo), il '+' fra due lettere e il carattere non previsto.
     """
-    out = []
-    labels = feedback_label_lines(text, path)
-    in_fence = False
-    for n, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
-            continue
-        in_code = in_fence
-        for col, ch in enumerate(line, 1):
-            if ch == "`" and not in_fence:
-                in_code = not in_code
-            elif ch in CARATTERI_AVVISA and not in_code and n not in labels:
-                out.append((n, col, ch, CARATTERI_AVVISA[ch]))
-    return out
+    return _char_scan(text, path)[1]
 
 
 def accent_warnings(text):
@@ -1908,8 +1914,11 @@ def main_diff():
             if altra_lingua(righe[n - 1]):
                 continue
             avvisi.append((f, righe[n - 1].strip()[:100], tok, motivo))
+        # Nel diff, che gira anche sui sorgenti, la sola preferenza tipografica: il '+' fra due
+        # lettere e il carattere non previsto sarebbero rumore nel codice.
         for n, col, ch, motivo in char_warnings(testo):
-            avvisi.append((f, righe[n - 1].strip()[:100], etichetta(ch), motivo))
+            if ch in CARATTERI_AVVISA:
+                avvisi.append((f, righe[n - 1].strip()[:100], etichetta(ch), motivo))
         # ⚠️ Il lessico gira sulle righe aggiunte di QUALUNQUE file, sorgenti compresi: le
         # formule bandite vivono nei commenti, e i commenti sono la metà del codice di questi
         # repo. ⚠️ La riga in un'altra lingua si salta come per gli accenti: queste sono regole
@@ -2213,6 +2222,14 @@ def main():
                 continue
         return str(p)
 
+    def avviso(label, voci, hint):
+        if not voci:
+            return
+        print(f"\n(avviso) {label}, non contato come difetto: {len(voci)}")
+        for f, n, x in voci:
+            print(f"   {rel(f)}:{n}  ->  {x}")
+        print(f"   {hint}")
+
     def report(label, rotti, hint):
         if not rotti:
             return
@@ -2237,20 +2254,23 @@ def main():
         for f, n, det in lex_avvisi[:12]:
             print(f"   {f.name}:{n} {det}")
 
+    # ⚠️ I tre controlli del brief sono PREFERENZE (regole universali 7.70): si segnalano e non
+    # contano come difetti, perché la pulizia del brief non deve fermare il commit di chi scrive
+    # altro.
     bad_intro, nota_intro = check_intro()
-    report("riquadro del brief fuori sincrono", bad_intro,
+    avviso("riquadro del brief fuori sincrono", bad_intro,
            "la sorgente è la skill handoff: si modifica là e si ricopia nel brief, verbatim")
     if nota_intro:
         print(f"\n(avviso) {nota_intro}, non contato come difetto")
 
     bad_evase, nota_evase = check_brief_evase()
-    report("voci evase rimaste nel brief", bad_evase,
+    avviso("voci evase rimaste nel brief", bad_evase,
            "una voce fatta si cancella, non si annota: skill handoff, regola n. 3")
     if nota_evase:
         print(f"\n(avviso) {nota_evase}, non contato come difetto")
 
     bad_card = check_brief_card()
-    report("lavori del brief senza la card della bacheca", bad_card,
+    avviso("lavori del brief senza la card della bacheca", bad_card,
            "crea la card (titolo `Codice: che cosa`, etichetta del progetto) e scrivi il "
            "collegamento nella voce: `Roccobot.md` § '📌 La bacheca di lavoro (Trello)'")
 
@@ -2275,7 +2295,7 @@ def main():
 
     tot = sum(seen.values())
     rotti = (len(bad_links) + len(bad_paths) + len(bad_sects) + len(volatile)
-             + len(bad_chars) + len(bad_intro) + len(bad_lex) + len(bad_evase) + len(bad_card))
+             + len(bad_chars) + len(bad_lex))
     if missing_repo:
         print(f"\nNota: {TOOLS} non è agganciato a questa sessione, quindi il controllo è "
               "PARZIALE: restano i link interni, i titoli e i caratteri, non i rimandi ai file "
