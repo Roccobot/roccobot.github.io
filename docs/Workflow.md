@@ -189,6 +189,14 @@
     core.hooksPath .githooks`: nelle sessioni Claude lo fa da sé il gancio di avvio di
     `hooks.py`, le altre piattaforme lo leggono nel nucleo. Senza l'hub clonato accanto lo dicono
     e lasciano passare, perché la rete sotto c'è;
+  - **l'hook `pre-push`**, `.githooks/pre-push` in ogni repo, che passa a `githook.py pre-push` i
+    riferimenti che git sta per pubblicare: elenca i flussi che il push fa partire su GitHub (filtri
+    di percorso e di ramo del loro `push`, esclusi quelli su un runner `self-hosted` e quelli di
+    `FOR_TEXT`) con la stima in minuti dalle ultime tre corse, misurata dalla durata dei lavori
+    arrotondata al minuto, perché l'endpoint `timing` di GitHub risponde 0. In un repo privato il
+    push si ferma finché la stima non è detta all'utente, e riparte con `ACTIONS_OK=1 git push`; se
+    GitHub non dice se il repo è privato, si ferma lo stesso. Le prove sono `ArgineTests` di
+    `.memo/scripts/test_githook.py`;
   - **l'Action `rules-check`**, il workflow riusabile `.github/workflows/rules-check.yml` di
     questo repo, che ogni repo richiama con poche righe nel suo `.github/workflows/`: a ogni push
     sul ramo principale e a ogni PR clona accanto hub e `tools` e rifà i controlli su tutti i
