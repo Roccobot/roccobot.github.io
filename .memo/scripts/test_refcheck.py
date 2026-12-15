@@ -606,27 +606,44 @@ class SymbolTests(unittest.TestCase):
         self.assertEqual(refcheck.char_defects('Ruota immagine a sinistra ⟲, a destra ⟳.'), [])
 
 
-class FeedbackLabelTests(unittest.TestCase):
-    """A label of a feedback document is written as the app shows it, ellipsis included.
+class SoftCharacterTests(unittest.TestCase):
+    """The single ellipsis character is a preference of the owner, not a hard rule: it is
+    reported and never blocks anything.
 
-    On 2026-11-22 AIV's session had to write `Esporta GIF...` with three dots in `docs/Feedback.md`
-    of the 1.15.0 round, because the rule-file check refused the single character that the
-    interface rule of 2026-10-15 wants there. The exemption covers the label lines only.
+    The One AI Memory server cuts the reason of a write to 100 characters and closes it with the
+    ellipsis character; that commit title, written by no agent, stopped the first scheduled
+    rules-check of ai-memory. A label of a feedback document, written as the app shows it,
+    is not even reported.
     """
 
-    DF = ('# DF\n\nUna prova con … nel testo.\n\n## Etichette testuali\n\n'
-          '### e-clip_export_gif · Il tasto … della GIF\nEsporta GIF…\n\n'
-          '## Aggiornamenti recenti\n\nRiga … dopo le etichette.\n')
+    DF = ('# DF\n\nUna prova con \u2026 nel testo.\n\n## Etichette testuali\n\n'
+          '### e-clip_export_gif \u00b7 Il tasto \u2026 della GIF\nEsporta GIF\u2026\n\n'
+          '## Aggiornamenti recenti\n\nRiga \u2026 dopo le etichette.\n')
 
     def ellipses(self, path):
-        return [n for n, _, ch, _ in refcheck.char_defects(self.DF, path) if ch == '…']
+        return [n for n, _, ch, _ in refcheck.char_warnings(self.DF, path) if ch == '\u2026']
 
-    def test_label_text_passes_and_prose_does_not(self):
+    def test_never_a_defect(self):
+        self.assertEqual(refcheck.char_defects(self.DF, Path('docs/Editor.md')), [])
+        self.assertEqual(refcheck.char_defects(self.DF), [])
+
+    def test_label_text_is_not_reported_and_prose_is(self):
         self.assertEqual(self.ellipses(Path('docs/Feedback.md')), [3, 7, 12])
 
-    def test_other_files_keep_the_ban(self):
+    def test_other_files_report_every_line(self):
         self.assertEqual(self.ellipses(Path('docs/Editor.md')), [3, 7, 8, 12])
         self.assertEqual(self.ellipses(None), [3, 7, 8, 12])
+
+    def test_code_is_not_reported(self):
+        self.assertEqual(refcheck.char_warnings('Il carattere `\u2026` si nomina fra backtick.'), [])
+
+    def test_text_command_passes_a_truncated_oam_commit(self):
+        message = ('Blocco di avvio di Codex e Antigravity: copie generate, stile delle regole, '
+                   'email e firma dei commi\u2026\n\nvia: Claude Code (Roccobot Cloud) \u00b7 Claude\n')
+        result = subprocess.run([sys.executable, str(Path(refcheck.__file__)), '--text'],
+                                input=message, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('NON blocca', result.stdout)
 
 
 class LexiconTests(unittest.TestCase):
