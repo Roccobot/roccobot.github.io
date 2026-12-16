@@ -73,7 +73,7 @@ echo "Commit $(git rev-parse --short HEAD), allineato."
 # The code every DF shares has one source, .memo/df/ of the hub (Matrice): a copy that drifted
 # from it is not published.
 step "Codice comune dei DF uguale alla fonte unica dell'hub"
-python3 ../roccobot.github.io/.memo/scripts/dfsync.py check "$PRODUCT" || fail "Il codice comune dei DF è diverso dalla fonte dell'hub (riallinea anche l'hub con GitHub)."
+python3 ../roccobot.github.io/.memo/scripts/dfsync.py tree "$PWD" || fail "Il codice comune dei DF è diverso dalla fonte dell'hub (riallinea anche l'hub con GitHub)."
 
 step "Strumenti bloccati dal lockfile"
 npm ci --silent --prefix cloud/feedback

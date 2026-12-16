@@ -1,14 +1,20 @@
 # La fonte unica del codice comune dei DF
 
-> **Cos'è questa cartella.** Il codice che i documenti di feedback (DF) di Aomidori, AIV e Difform
-> hanno in comune, scritto una volta sola. Ogni repo ne tiene una copia, perché pubblica il suo
+> **Cos'è questa cartella.** Il codice che i documenti di feedback (DF) di tutti i prodotti hanno
+> in comune, scritto una volta sola. Ogni repo ne tiene una copia, perché pubblica il suo
 > Worker e fa i suoi controlli; `.memo/scripts/dfsync.py` tiene le copie uguali a questa fonte.
 
 - **Ogni file di questa cartella è comune**, tranne questo `README.md`: aggiungere un file qui lo
   rende comune a tutti i DF. I percorsi sono quelli del repo di un prodotto, con `scripts/` come
-  cartella degli script (in AIV è `tools/`, e lo script lo traduce).
+  cartella degli script: in un repo è quella che contiene `feedback_profiles.py` (in AIV `tools/`),
+  e lo script lo traduce.
+- **I repo non sono elencati: si trovano.** Ogni clone accanto all'hub con
+  `cloud/feedback/feedback-name.mjs` ha un DF, e `check` e `push` lo vedono da sé. Un secondo clone
+  dello stesso repo di GitHub (una cartella che non si chiama come il repo, come `Difform-release`)
+  resta fuori da `check` e `push`; lo controllano `dfsync.py tree <cartella>`, che
+  `feedback-publish.sh` lancia sul clone da cui pubblica, e il controllo prima del commit.
 - **Una modifica si fa qui e si sparge**: `python3 .memo/scripts/dfsync.py push` dalla radice
-  dell'hub copia nei tre cloni accanto; poi si committa l'hub e ogni repo. Se la modifica è nata in
+  dell'hub copia nei cloni accanto; poi si committa l'hub e ogni repo. Se la modifica è nata in
   un repo, `dfsync.py pull <repo>` la porta qui, e si ferma se lo stesso file è cambiato in un altro
   repo in un altro modo.
 - **`dfsync.py check`** dice quali copie sono diverse dalla fonte. Il controllo prima del commit di

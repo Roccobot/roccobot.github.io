@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of dfsync.py, on a fake hub and three fake product clones in a temporary folder.
+"""Tests of dfsync.py, on a fake hub and fake product clones in a temporary folder.
 
 Run: python3 .memo/scripts/test_dfsync.py
 """
@@ -24,44 +24,82 @@ class DfsyncTests(unittest.TestCase):
         (self.source / 'scripts' / 'feedback-build.py').write_text('build 1\n')
         (self.source / 'publish' / 'feedback.css').write_text('css 1\n')
         (self.source / 'README.md').write_text('not shared\n')
-        for repo, folder in dfsync.REPOS.items():
-            (base / repo / folder).mkdir(parents=True)
-            (base / repo / 'publish').mkdir()
-            (base / repo / folder / 'feedback-build.py').write_text('build 1\n')
-            (base / repo / 'publish' / 'feedback.css').write_text('css 1\n')
         self.base = base
+        for repo, folder in self.REPOS.items():
+            self.make_repo(repo, folder)
+
+    REPOS = {'Aomidori': 'scripts', 'AIV': 'tools', 'Difform': 'scripts'}
+
+    def make_repo(self, repo, folder, profiles=True):
+        root = self.base / repo
+        (root / folder).mkdir(parents=True)
+        (root / 'publish').mkdir()
+        (root / 'cloud' / 'feedback').mkdir(parents=True)
+        (root / 'cloud' / 'feedback' / 'feedback-name.mjs').write_text("export const PRODUCT = 'X';\n")
+        if profiles:
+            (root / folder / 'feedback_profiles.py').write_text('PROFILES = {}\n')
+        (root / folder / 'feedback-build.py').write_text('build 1\n')
+        (root / 'publish' / 'feedback.css').write_text('css 1\n')
+        return root
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def quiet(self, fn, *args):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return fn(*args, hub=self.hub, source=self.source) if fn is not dfsync.staged \
-                else fn(*args, source=self.source)
+            return fn(*args, source=self.source) if fn in (dfsync.staged, dfsync.tree) \
+                else fn(*args, hub=self.hub, source=self.source)
 
     def test_readme_is_not_shared(self):
         self.assertEqual(dfsync.shared_files(self.source),
                          ['publish/feedback.css', 'scripts/feedback-build.py'])
 
     def test_scripts_folder_of_aiv(self):
-        self.assertEqual(dfsync.in_repo('scripts/feedback-build.py', 'AIV'), 'tools/feedback-build.py')
-        self.assertEqual(dfsync.in_repo('publish/feedback.css', 'AIV'), 'publish/feedback.css')
+        self.assertEqual(dfsync.scripts_folder(self.base / 'AIV'), 'tools')
+        self.assertEqual(dfsync.in_repo('scripts/feedback-build.py', 'tools'), 'tools/feedback-build.py')
+        self.assertEqual(dfsync.in_repo('publish/feedback.css', 'tools'), 'publish/feedback.css')
+
+    def test_repos_are_found_not_listed(self):
+        (self.base / 'Haul').mkdir()
+        self.make_repo('Nuovo', 'tools')
+        self.assertEqual(dfsync.discover(self.hub)[0],
+                         {'AIV': 'tools', 'Aomidori': 'scripts', 'Difform': 'scripts', 'Nuovo': 'tools'})
+
+    def test_new_repo_without_profiles_gets_scripts_and_the_copies(self):
+        root = self.make_repo('Nuovo', 'scripts', profiles=False)
+        (root / 'scripts' / 'feedback-build.py').unlink()
+        self.assertEqual(self.quiet(dfsync.check, ['Nuovo']), 1)
+        self.quiet(dfsync.push, ['Nuovo'])
+        self.assertEqual((root / 'scripts' / 'feedback-build.py').read_text(), 'build 1\n')
+
+    def test_second_clone_is_left_to_tree(self):
+        for folder in ('Difform', 'Difform-release'):
+            root = self.base / folder if folder == 'Difform' else self.make_repo(folder, 'scripts')
+            subprocess.run(['git', '-C', str(root), 'init', '-q'], check=True)
+            subprocess.run(['git', '-C', str(root), 'remote', 'add', 'origin',
+                            'https://github.com/Roccobot/Difform.git'], check=True)
+        repos, second = dfsync.discover(self.hub)
+        self.assertIn('Difform', repos)
+        self.assertEqual(second, {'Difform-release': 'Difform'})
+        (self.base / 'Difform-release' / 'publish' / 'feedback.css').write_text('css 2\n')
+        self.assertEqual(self.quiet(dfsync.tree, self.base / 'Difform-release'), 1)
+        self.assertEqual(self.quiet(dfsync.tree, self.base / 'Difform'), 0)
 
     def test_aligned_copies_pass(self):
-        self.assertEqual(self.quiet(dfsync.check, list(dfsync.REPOS)), 0)
+        self.assertEqual(self.quiet(dfsync.check, list(self.REPOS)), 0)
 
     def test_changed_copy_is_found_and_push_restores_it(self):
         (self.base / 'AIV' / 'tools' / 'feedback-build.py').write_text('build 2\n')
-        self.assertEqual(dfsync.drift('AIV', self.hub, self.source), ['scripts/feedback-build.py'])
-        self.assertEqual(self.quiet(dfsync.check, list(dfsync.REPOS)), 1)
-        self.quiet(dfsync.push, list(dfsync.REPOS))
+        self.assertEqual(dfsync.drift(self.base / 'AIV', self.source), ['scripts/feedback-build.py'])
+        self.assertEqual(self.quiet(dfsync.check, list(self.REPOS)), 1)
+        self.quiet(dfsync.push, list(self.REPOS))
         self.assertEqual((self.base / 'AIV' / 'tools' / 'feedback-build.py').read_text(), 'build 1\n')
 
     def test_pull_takes_a_change_made_in_one_repo(self):
         (self.base / 'Difform' / 'publish' / 'feedback.css').write_text('css 2\n')
         self.assertEqual(self.quiet(dfsync.pull, 'Difform'), 0)
         self.assertEqual((self.source / 'publish' / 'feedback.css').read_text(), 'css 2\n')
-        self.quiet(dfsync.push, list(dfsync.REPOS))
+        self.quiet(dfsync.push, list(self.REPOS))
         self.assertEqual((self.base / 'Aomidori' / 'publish' / 'feedback.css').read_text(), 'css 2\n')
 
     def test_pull_stops_on_two_different_changes(self):
