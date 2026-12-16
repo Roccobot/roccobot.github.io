@@ -634,6 +634,8 @@ page = (tpl
     .replace('__INSTALL__', install_html)
     .replace('__OTHER_PLATFORM__', other_html)
     .replace('__TOTAL__', str(len(items)))
+    # The eyebrow names the product: '<project> · giro della <version>'.
+    .replace('__PROJECT__', html.escape(PROJECT))
     .replace('__VERSION__', version)
     .replace('__CARDS__', '\n'.join(cards))
     .replace('__QUESTIONS__', questions_html)
