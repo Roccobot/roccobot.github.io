@@ -40,8 +40,8 @@
 <meta property="og:site_name" content="Roccobot">
 <meta property="og:url" content="https://roccobot.github.io/Aomidori/">
 <meta property="og:title" content="Aomidori - book, comic and document reader for macOS and Android">
-<meta property="og:description" content="A light, snappy reader of books, comics and documents for macOS. Books scroll like a web page, and your CSS has the last word.">
-<meta property="og:locale" content="en_GB">
+<meta property="og:description" content="A light, snappy reader of books, comics and documents for macOS and Android. Books scroll like a web page, and your CSS has the last word.">
+<meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="it_IT">
 <meta property="og:image" content="https://roccobot.github.io/Aomidori/assets/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -124,8 +124,9 @@
     min-height:100vh; display:flex; flex-direction:column;
   }
   a{color:var(--text-link); text-decoration:none}
-  a:hover{text-decoration:underline}
-  :focus-visible{outline:2px solid var(--text-link); outline-offset:2px}
+  a:hover,a:focus-visible{text-decoration:underline}
+  /* No focus ring: a control reached with the keyboard looks as under the pointer. */
+  :focus-visible{outline:none}
 
   /* The page's content width, shared by the sheet and the footer: 1000 px since Rocco's note of
      2026-11-08 (too much empty room on a desktop; up to then 912 px, with 840 px of cards), so
@@ -152,7 +153,7 @@
     font-size:16px; font-weight:600; padding:14px 24px; border-radius:12px;
     box-shadow:0 3px 6px rgba(0,0,0,0.18);
   }
-  .scarica:hover{text-decoration:none; filter:brightness(1.06)}
+  .scarica:hover,.scarica:focus-visible{text-decoration:none; filter:brightness(1.06)}
   /* Regalo: the giveaway, under the download button and quieter than it (an outline, not a fill). */
   .regalo{display:flex; flex-direction:column; gap:10px; align-items:flex-start}
   .regalo[hidden],.regalo-codice[hidden],.regalo-tasto[hidden]{display:none}
@@ -161,7 +162,7 @@
     font:inherit; font-size:15px; font-weight:600; color:var(--text-link);
     background:none; border:1.5px solid currentColor; padding:11px 20px; border-radius:12px;
   }
-  .regalo-tasto:hover{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
+  .regalo-tasto:hover,.regalo-tasto:focus-visible{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
   .regalo-tasto:disabled{opacity:0.6; cursor:default}
   .regalo-codice{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
   .regalo-codice code{
@@ -189,13 +190,13 @@
   .parole{--tasto:320px}
   .scarica{min-width:var(--tasto); justify-content:center}
   .scarica.contorno{background:none; color:var(--text-link); box-shadow:inset 0 0 0 1.5px currentColor; margin-top:6px}
-  .scarica.contorno[href]:hover{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
+  .scarica.contorno[href]:hover,.scarica.contorno[href]:focus-visible{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
   .scarica.contorno:not([href]){
     min-width:0; padding:0; margin:0; box-shadow:none; gap:6px; cursor:default;
     font-size:13px; font-weight:400; color:var(--text-muted); opacity:0.72;
   }
   .scarica.contorno:not([href]) svg{width:15px; height:15px}
-  .scarica.contorno:not([href]):hover{filter:none}
+  .scarica.contorno:not([href]):hover,.scarica.contorno:not([href]):focus-visible{filter:none}
   /* On an Android phone the Android button comes first in its block, above the Mac's. */
   .su-android #scarica-android{order:-1}
   .tecnica{font-size:13px; color:var(--text-muted); opacity:0.72; margin:0}
@@ -271,7 +272,7 @@
     font:inherit; font-size:13px; color:var(--text-muted); background:none; border:0;
     border-bottom:1px dotted var(--outline); padding:4px 0 3px; min-height:24px; cursor:pointer;
   }
-  .lingua:hover,.tema:hover{color:var(--text-body)}
+  .lingua:hover,.tema:hover,.lingua:focus-visible,.tema:focus-visible{color:var(--text-body)}
 
   @media (max-width:880px){
     .testa{--icona:88px}
@@ -364,7 +365,7 @@
     <div class="fatto">
       <!-- Your font: a serif-less F with a weight slider. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15V4.4h8M7 9.6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3.6 19.6h16.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="14.4" cy="19.6" r="2" fill="currentColor"></circle></svg>
-      <div class="testi"><div class="titolo" data-t="f3">Your font, all the way</div><div class="corpo" data-c="f3">Any installed family or a TTF, OTF or WOFF file, with weight, style, variable axes and typographic features.</div></div>
+      <div class="testi"><div class="titolo" data-t="f3">Your font, all the way</div><div class="corpo" data-c="f3">Any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.</div></div>
     </div>
     <div class="fatto">
       <!-- CSS Playground: two panes. -->
@@ -389,7 +390,7 @@
     <div class="fatto">
       <!-- Comics: two stacked panels. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16L6.6 20.2 12.4 16H16.2A4.4 4.4 0 0 0 20.6 11.6V8.8A4.4 4.4 0 0 0 16.2 4.4H7.8A4.4 4.4 0 0 0 3.4 8.8V11.6A4.4 4.4 0 0 0 7.8 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f8">Comics, page by page</div><div class="corpo" data-c="f8">CBZ and CBR files read page by page, right to left too like manga, with spreads, filters and the folder's chapters.</div></div>
+      <div class="testi"><div class="titolo" data-t="f8">Comics, scrolled or paged</div><div class="corpo" data-c="f8">CBZ and CBR files scroll vertically or turn page by page, right to left too like manga, with spreads, filters and the folder's chapters.</div></div>
     </div>
     <div class="fatto">
       <!-- Documents: a sheet with its corner folded and a heading's hash. -->
@@ -431,7 +432,7 @@
       titolo: 'Aomidori - lettore di libri, fumetti e documenti per macOS e Android',
       descrizione: 'Aomidori: un lettore di libri, fumetti e documenti per macOS e Android, leggero e scattante. I libri scorrono come una pagina web, e il tuo CSS ha l\'ultima parola.',
       sottotitolo: 'Lettore di libri e fumetti per macOS e Android',
-      claim: 'I libri scorrono come pagine Web, i fumetti si sfogliano come si deve, e il tuo CSS ha sempre ragione. Niente fuffa e niente paccottiglia AI.',
+      claim: 'I libri scorrono come pagine Web, i fumetti si sfogliano come si deve, e il tuo CSS ha sempre ragione. Niente fuffa, niente lettura ad alta voce e niente paccottiglia AI.',
       scarica: 'Scarica Aomidori per macOS',
       sistema: 'macOS 27 o successivo, solo Apple Silicon',
       android: 'In arrivo su Android', scaricaAndroid: 'Scarica Aomidori per Android',
@@ -441,12 +442,12 @@
         ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web, e le frecce cambiano capitolo. Niente impaginazione.'],
         ['Il tuo CSS comanda', 'Gli stili si ricaricano appena li salvi, e con un tasto scavalcano tutta la tipografia del libro.'],
         ['Il testo cresce davvero', 'Più e meno vincono su qualunque limite del CSS; le immagini restano come sono.'],
-        ['Il tuo font, fino in fondo', 'Qualunque famiglia installata o un file TTF, OTF e WOFF, con peso, stile, assi variabili e opzioni tipografiche.'],
-        ['Playground CSS', 'Scrivi uno stile con l\'anteprima dal vivo, e provalo subito nel lettore.'],
+        ['Il tuo font, fino in fondo', 'Qualunque famiglia installata o un file TTF, OTF, WOFF o WOFF2, con peso, stile, assi variabili e opzioni tipografiche.'],
+        ['CSS Playground', 'Scrivi uno stile con l\'anteprima dal vivo, e provalo subito nel lettore.'],
         ['Nativo e leggero', 'Sul Mac: Swift e AppKit per Apple Silicon, Liquid Glass, schede native, temi chiaro e scuro.'],
         ['Trova, e torna', 'Cerca in tutto il libro, tieni i segnalibri, e dopo una nota torna alla riga esatta in cui leggevi.'],
         ['La lettura resta tua', 'Le pagine non caricano mai niente dalla rete: nessun libro può far sapere quando o dove lo leggi.'],
-        ['I fumetti, a pagine', 'I CBZ e i CBR si leggono a pagine, anche da destra a sinistra come i manga, con le pagine affiancate, i filtri e i capitoli della cartella.'],
+        ['I fumetti, in verticale o a pagine', 'I CBZ e i CBR scorrono in verticale o si sfogliano a pagine, anche da destra a sinistra come i manga, con le pagine affiancate, i filtri e i capitoli della cartella.'],
         ['Anche i documenti', 'I file Markdown si aprono come un libro, con formule, note, tabelle e uno stile tutto loro.']
       ],
       regalo: {
@@ -454,7 +455,7 @@
         attesa: 'Un attimo',
         restano: function (n, tot) { return 'Ne restano ' + n + ' su ' + tot + ', uno a persona.'; },
         come: 'Nell\'App Store fai clic sul tuo nome nella barra laterale e riscatta il codice come una carta regalo.',
-        finiti: function () { return 'Codici promo non più disponibili. Grazie a tutti!'; },
+        finiti: function () { return 'Grazie, i codici promo sono finiti.'; },
         errore: 'Il codice non è arrivato. Riprova fra poco.',
         copia: 'Copia', copiato: 'Copiato'
       },
@@ -463,7 +464,7 @@
       titoliTema: { light: 'Passa al tema chiaro', dark: 'Passa al tema scuro' }
     },
     en: {
-      lang: 'en', loc: 'en-GB',
+      lang: 'en', loc: 'en-US',
       titolo: 'Aomidori - book, comic and document reader for macOS and Android',
       descrizione: 'Aomidori: a light, snappy reader of books, comics and documents for macOS and Android. Books scroll like a web page, and your CSS has the last word.',
       sottotitolo: 'Book and comic reader for macOS and Android',
@@ -477,12 +478,12 @@
         ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page, and the arrow keys change chapter. No pagination.'],
         ['Your CSS rules', 'Styles reload as soon as you save them, and one key lets them override the book\'s whole typography.'],
         ['Text that really grows', 'Plus and minus win over any CSS limit; pictures stay as they are.'],
-        ['Your font, all the way', 'Any installed family or a TTF, OTF or WOFF file, with weight, style, variable axes and typographic features.'],
+        ['Your font, all the way', 'Any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.'],
         ['CSS Playground', 'Write a style with a live preview, and try it in the reader at once.'],
         ['Native and light', 'On Mac: Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.'],
         ['Find it, and come back', 'Search the whole book, keep bookmarks, and after a note go back to the exact line you were reading.'],
         ['Your reading stays yours', 'Pages never load anything from the network: no book can tell anyone when or where you read it.'],
-        ['Comics, page by page', 'CBZ and CBR files read page by page, right to left too like manga, with spreads, filters and the folder\'s chapters.'],
+        ['Comics, scrolled or paged', 'CBZ and CBR files scroll vertically or turn page by page, right to left too like manga, with spreads, filters and the folder\'s chapters.'],
         ['Documents too', 'Markdown files open like a book, with formulas, footnotes, tables and a style of their own.']
       ],
       regalo: {
@@ -490,7 +491,7 @@
         attesa: 'One moment',
         restano: function (n, tot) { return n + ' of ' + tot + ' left, one per person.'; },
         come: 'In the App Store, click your name in the sidebar and redeem the code like a gift card.',
-        finiti: function (tot) { return 'Promo codes are no longer available. Thank you!'; },
+        finiti: function (tot) { return 'Thanks, the promo codes are all gone.'; },
         errore: 'The code didn\'t arrive. Try again in a moment.',
         copia: 'Copy', copiato: 'Copied'
       },
