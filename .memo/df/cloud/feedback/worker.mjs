@@ -3,7 +3,7 @@ import {readSubmitted} from './submitted-api.mjs';
 import {SupabaseStore} from './supabase-store.mjs';
 import {ATTACHMENT_TYPES} from './attachment-types.mjs';
 import {versionPattern,testIdPattern} from './versions.mjs';
-import {feedbackOf,PRODUCT,PRODUCT_KEY} from './feedback-name.mjs';
+import {FEEDBACKS,feedbackOf,PRODUCT,PRODUCT_KEY} from './feedback-name.mjs';
 const MAX_FILE = 8 * 1024 * 1024, MAX_TOTAL = 20 * 1024 * 1024;
 const SESSION = `__Host-${PRODUCT_KEY}-session`, STATE = `__Host-${PRODUCT_KEY}-state`;
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json', 'Cache-Control':'no-store', ...extra}});
@@ -91,7 +91,12 @@ async function handle(request, env) {
   if (path === '/feedback-cloud-config.js') return new Response('window.feedbackCloudConfig = '+JSON.stringify({endpoint:'/api/feedback',files:'/api/files/',login:'/auth/login',logout:'/auth/logout',account:'/auth/me'})+';', {headers:{'Content-Type':'application/javascript','Cache-Control':'no-store'}});
   if (!path.startsWith('/auth/') && !path.startsWith('/api/')) {
     // /feedback is the document's own page (feedback-name.mjs), in publish/.
-    const page = feedbackOf(env).page;
+    const {name, page} = feedbackOf(env);
+    // Another document's page (the Android DF on the Mac's Worker) is not served: its drafts would
+    // be refused here, so it answers 404 and the reader goes to that document's own Worker.
+    if (path !== '/feedback' && Object.entries(FEEDBACKS).some(([other, feedback]) => other !== name
+        && (path === '/' + feedback.page || path === '/' + feedback.page + '.html')))
+      return new Response('Pagina non trovata.', {status:404, headers:{'Content-Type':'text/plain; charset=utf-8'}});
     const asset = await env.ASSETS.fetch(path === '/feedback' ? new Request(new URL('/'+page+url.search,url),request) : request);
     // Since 6.29 (H23 of the 6.25 review): a `?v=` is the start of the file's own hash, so that
     // address never changes content. Until 6.28 every opening asked for some twenty files again.

@@ -187,6 +187,12 @@ try {
     await worker.fetch(request('/feedback'),second);
     await worker.fetch(request('/feedback'),{...env,ASSETS:pageAssets});
     assert.deepEqual(pages,['/'+own.page,'/feedback']);
+    // Each Worker answers 404 to the other document's page, which only its own Worker can save.
+    for (const path of ['/'+own.page,'/'+own.page+'.html'])
+      assert.equal((await worker.fetch(request(path),{...env,ASSETS:pageAssets})).status,404,path);
+    assert.equal((await worker.fetch(request('/'+names.page+'.html'),second)).status,404);
+    assert.equal((await worker.fetch(request('/feedback'),second)).status,200);
+    pages.length=0;
     const secondPut=(value,tag='"empty"')=>worker.fetch(authenticated('/api/feedback',{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify(value)}),second);
     assert.equal((await secondPut(draft)).status,400);
     // The tablet is an optional string: refused when it is anything else.
