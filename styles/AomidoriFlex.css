@@ -1,6 +1,6 @@
 /*
 #NAME: Aomidori Flex
-#VERSION: 1.68
+#VERSION: 1.69
 #NOTE: The default style of Aomidori.
 #COMMENT: Reading style for EPUB and Markdown documents.
 */
@@ -710,7 +710,10 @@ mark {
   box-decoration-break: clone;
 }
 
-/* Preserve mathematical notation inside headings and small capitals. */
+/* Preserve mathematical notation inside headings and small capitals. The text's transform is
+   dropped on the formula's own element only (since 1.69): on the letters inside, the browser's
+   `text-transform: math-auto` makes a single-letter identifier italic, as mathematics writes it,
+   and a `none` there kept them upright in Chrome, so on Android. */
 :is(var, math, .katex, .MathJax, mjx-container),
 :is(var, math, .katex, .MathJax, mjx-container) *,
 .small-caps :is(var, math, .katex, .MathJax, mjx-container),
@@ -719,6 +722,10 @@ mark {
 :is(var, math, .katex, .MathJax, mjx-container).small-caps * {
   font-variant-caps: normal;
   letter-spacing: normal;
+}
+:is(var, math, .katex, .MathJax, mjx-container),
+.small-caps :is(var, math, .katex, .MathJax, mjx-container),
+:is(var, math, .katex, .MathJax, mjx-container).small-caps {
   text-transform: none;
 }
 
