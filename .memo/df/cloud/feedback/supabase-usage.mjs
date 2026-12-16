@@ -1,8 +1,9 @@
-// How much the feedback service holds, measured at every deploy since 6.29 (H7 of the 6.25
-// review). The free plan of Supabase turns the project read only past 500 MB of database, and from
-// there no save succeeds; files have a gigabyte. Above half of either the deploy warns: that is the
-// owner's threshold for pruning (choice J1, 2026-10-16). It reads sizes and counts only, never the
-// content, and it never stops a deploy.
+// How much the feedback service holds, measured where the secret key is: a workflow of the
+// product's repository (in Aomidori, every reading of the DF, feedback-read.yml). The free plan
+// of Supabase turns the project read only past 500 MB of database, and from there no save
+// succeeds; files have a gigabyte. Above half of either the run warns: that is the owner's
+// threshold for pruning. It reads sizes and counts only, never the content, and it never stops
+// the run.
 import {appendFileSync, readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {SupabaseStore} from './supabase-store.mjs';

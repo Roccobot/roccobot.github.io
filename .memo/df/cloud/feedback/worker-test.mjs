@@ -48,6 +48,11 @@ await assert.rejects(waitForDocument(origin, pageHTML, async url => url.endsWith
 
 await assert.rejects(waitForDocument(origin, pageHTML, async () => new Response(null, {status:403}), instant),
                      /atteso 401/);
+// The pauses grow with the attempts, so a slow deployment has minutes, not seconds.
+const waits = [];
+await assert.rejects(waitForDocument(origin, pageHTML, async () => new Response(null, {status:503}),
+                                     async (reason, attempt) => { waits.push(attempt); }), /HTTP 503/);
+assert.deepEqual(waits, Array.from({length:23}, (_, index) => index + 1));
 const realFetch=globalThis.fetch;
 let profileId=10722164;
 let profileLogin='Roccobot';

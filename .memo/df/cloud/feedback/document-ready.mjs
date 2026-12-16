@@ -5,10 +5,13 @@ function documentData(html) {
     html.match(/<script id="feedback-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
 }
 
-async function pause(reason) {
+// A fresh deployment can take minutes to reach every Cloudflare location: the pause grows by
+// 2.5 s at each attempt up to 10 s, for about three and a half minutes in all.
+const ATTEMPTS = 24;
+async function pause(reason, attempt) {
   // stdout is reserved for the URL passed to the browser check.
   console.error('In attesa del DF: ' + reason);
-  await new Promise(resolve => setTimeout(resolve, 2500));
+  await new Promise(resolve => setTimeout(resolve, Math.min(2500 * attempt, 10000)));
 }
 
 export async function waitForDocument(origin, source, request = fetch, retry = pause) {
@@ -17,8 +20,8 @@ export async function waitForDocument(origin, source, request = fetch, retry = p
   const options = () => ({redirect:'manual', signal:AbortSignal.timeout(8000),
     headers:{'Cache-Control':'no-cache','User-Agent':'Feedback-release-verification'}});
   let reason;
-  for (let attempt = 0; attempt < 12; attempt++) {
-    if (attempt) await retry(reason);
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    if (attempt) await retry(reason, attempt);
     const api = await request(origin + '/api/feedback', options());
     if (api.ok) throw Error('La bozza deve essere protetta prima di proseguire.');
     if (api.status !== 401) {
