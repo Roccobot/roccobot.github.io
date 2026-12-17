@@ -187,7 +187,8 @@ GROUPS = [
     (('Pagine di servizio', 'Service pages'), ['servizio-fondo', 'servizio-scheda', 'fondo-intermedio', 'scheda-intermedia',
                                                'servizio-linea', 'servizio-testo', 'servizio-testo-secondario',
                                                'servizio-accento', 'servizio-su-accento',
-                                               'servizio-accento-attivo', 'servizio-etichetta', 'soglia-arancio',
+                                               'servizio-accento-attivo', 'servizio-etichetta', 'servizio-interruttore',
+                                               'soglia-arancio',
                                                'soglia-rosso', 'soglia-rosso-intenso']),
 ]
 

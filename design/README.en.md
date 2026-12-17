@@ -147,7 +147,8 @@ is the color of the icon.
   `servizio-accento`, the accent reversed from `accento`: petrol with white text in the light
   theme, turquoise with dark `servizio-su-accento` in the dark one, because white on turquoise
   would read at 2.52. A used-up quota has three levels, `soglia-arancio` from 50%, `soglia-rosso`
-  from 70% and `soglia-rosso-intenso` from 90%, always with the number beside it.
+  from 70% and `soglia-rosso-intenso` from 90%, always with the number beside it. Links a switch
+  has changed are blue, `servizio-interruttore`, far from the green of the other links.
 - **Text**: `testo` (16.55 and 14.21), `testo-secondario` for notes and captions, `contorno` for
   control borders, `linea` for dividers that carry no information.
 - **A slider's rail holds 3:1 on the background it sits on**: the default color of the off track

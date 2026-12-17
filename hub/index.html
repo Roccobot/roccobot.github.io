@@ -38,6 +38,7 @@
     --accent-hover: light-dark(#008577, #4FD9BE); /* servizio-accento-attivo */
     --label: light-dark(#0B6B5B, #43B59E);        /* servizio-etichetta */
     --link: light-dark(#0B6B5B, #4FD9BE);         /* testo-accento */
+    --switched: light-dark(#1A5FD0, #8CB8FF);     /* servizio-interruttore */
     /* The shares used up of the Actions tile */
     --warn: light-dark(#9A5800, #F0B060);         /* soglia-arancio, from 50% */
     --alert: light-dark(#9B4A45, #FA98A8);        /* soglia-rosso, from 70% */
@@ -155,13 +156,13 @@
   a.inl::after { content: ""; position: absolute; inset: -.7rem -.35rem; }
   a.inl:hover { color: var(--link); text-decoration-thickness: 2px; }
   /* The switch after the three texts to paste: a small bullet at the far right of the line, not a
-     link to look at. Pressed, the three links take the accent colour and open their notes instead
-     of copying the text. */
+     link to look at. Pressed, the three links turn blue, far from the green of the other links,
+     and open their notes instead of copying the text. */
   button.modo { float: right; position: relative; z-index: 1; margin-left: .6em; padding: 0; border: 0;
                 background: none; color: inherit; font: inherit; cursor: pointer; }
   button.modo::after { content: ""; position: absolute; inset: -.7rem -.5rem; }
-  button.modo[aria-pressed="true"] { color: var(--link); font-weight: 700; }
-  .note.apri a[data-testo] { color: var(--link); }
+  button.modo[aria-pressed="true"] { color: var(--switched); font-weight: 700; }
+  .note.apri a[data-testo] { color: var(--switched); }
   button.modo:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
   /* The line of the latest run holds its place from the start, with an invisible character, so it is
      as tall as a line of text and nothing below moves when the run arrives */
