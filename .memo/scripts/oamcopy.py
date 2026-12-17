@@ -9,6 +9,7 @@ rules-proxy Worker. This script rebuilds those files from their notes, so that t
 
     oamcopy.py            rewrite the copies from the ai-memory clone next to the hub
     oamcopy.py --check    only compare, exit 1 if a copy differs from what OAM would give
+    oamcopy.py --testi    rewrite only hub/testi-avvio.json (the testi-avvio workflow of the hub)
 
 Exit status 2: the ai-memory clone is missing, or the notes of a copy cannot be composed
 (nothing is written in that case).
@@ -251,15 +252,16 @@ def build_paste():
 
 def main(argv):
     check = '--check' in argv
+    only_paste = '--testi' in argv
     if not (AI_MEMORY / '.git').exists():
         print(f'oamcopy: manca il clone di ai-memory ({AI_MEMORY})', file=sys.stderr)
         return 2
     built = []
     try:
-        for target, folder, index, pattern in COPIES:
+        for target, folder, index, pattern in [] if only_paste else COPIES:
             if target.parent.exists():
                 built.append((target, build(folder, pattern, index)))
-        if HOME_DIR is not None and HOME_DIR.parent.exists():
+        if HOME_DIR is not None and HOME_DIR.parent.exists() and not only_paste:
             for name, guide, section, start, notice in HOME_COPIES:
                 built.append((HOME_DIR / name, build_home(name, guide, section, start, notice)))
         if PASTE_COPY is not None and PASTE_COPY.parent.exists():

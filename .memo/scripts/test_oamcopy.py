@@ -125,6 +125,12 @@ class OamCopyTests(unittest.TestCase):
         self.assertEqual((texts['repo'], texts['sessione'], texts['clear']),
                          ("Nuovo repo: 'apici' e righe.", 'Avvio.', 'Ripresa.'))
         self.assertEqual(oamcopy.main(['--check']), 0)
+        # --testi rewrites the three texts alone, never the rule files.
+        oamcopy.PASTE_COPY.unlink()
+        self.target.unlink(missing_ok=True)
+        self.assertEqual(oamcopy.main(['--testi']), 0)
+        self.assertTrue(oamcopy.PASTE_COPY.exists())
+        self.assertFalse(self.target.exists())
 
     def test_check_finds_a_hand_edit_and_the_rewrite_removes_it(self):
         self.assertEqual(oamcopy.main([]), 0)

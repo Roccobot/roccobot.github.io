@@ -1,0 +1,49 @@
+name: testi-avvio
+
+# Rebuilds hub/testi-avvio.json, the three texts to paste that RoccoHub copies with one click,
+# from their notes in One AI Memory (oamcopy.py --testi). It runs here because this repo is public
+# and its minutes cost nothing, every hour and on demand; it commits only when a text changed.
+# AI_MEMORY_READ_TOKEN is a fine-grained token that can only read Roccobot/ai-memory: without it
+# the run says so and stays green.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testi-avvio
+  cancel-in-progress: false
+
+jobs:
+  testi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: I tre testi da incollare, da One AI Memory
+        env:
+          AI_MEMORY_TOKEN: ${{ secrets.AI_MEMORY_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AI_MEMORY_TOKEN:-}" ]; then
+            echo "::warning::Manca il secret AI_MEMORY_READ_TOKEN: i testi di RoccoHub non si aggiornano."
+            echo "Manca il secret \`AI_MEMORY_READ_TOKEN\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git clone -q --depth 1 "https://x-access-token:${AI_MEMORY_TOKEN}@github.com/Roccobot/ai-memory.git" "$RUNNER_TEMP/ai-memory"
+          AI_MEMORY="$RUNNER_TEMP/ai-memory" python3 .memo/scripts/oamcopy.py --testi
+          if [ -z "$(git status --porcelain -- hub/testi-avvio.json)" ]; then
+            echo "Testi già allineati." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          oam=$(git -C "$RUNNER_TEMP/ai-memory" rev-parse --short HEAD)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898341+github-actions[bot]@users.noreply.github.com'
+          git add hub/testi-avvio.json
+          git commit -q -m "RoccoHub: testi da incollare generati da One AI Memory ($oam)" \
+            -m "Copia generata dal flusso testi-avvio con oamcopy.py --testi." -m "Agent: github-actions"
+          git push -q origin HEAD:master
+          echo "Testi aggiornati da One AI Memory $oam." >> "$GITHUB_STEP_SUMMARY"
