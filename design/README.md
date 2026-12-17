@@ -146,8 +146,7 @@ vale turchese nel tema chiaro e petrolio in quello scuro, ed è il colore dell'i
   rispetto ad `accento`: petrolio col testo bianco nel tema chiaro, turchese con
   `servizio-su-accento` scuro in quello scuro, perché il bianco sul turchese leggerebbe a 2,52.
   Una quota consumata ha tre livelli, `soglia-arancio` dal 50%, `soglia-rosso` dal 70% e
-  `soglia-rosso-intenso` dal 90%, sempre col numero accanto. I link che un interruttore ha
-  cambiato sono blu, `servizio-interruttore`, lontano dal verde degli altri link.
+  `soglia-rosso-intenso` dal 90%, sempre col numero accanto.
 - **Testo**: `testo` (16,55 e 14,21), `testo-secondario` per note e didascalie, `contorno` per i
   bordi dei controlli, `linea` per i separatori che non portano informazione.
 - **Il binario di un cursore regge 3:1 sul fondo su cui si trova**: il colore di serie della
