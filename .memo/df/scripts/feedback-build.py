@@ -515,14 +515,23 @@ next_steps_html += '</ul></section>'
 # 'Riscontro' from the owner's column, 'Esito' from `Azione successiva`. Until 6.28 the sentence
 # glued feature, identifier and `Stato` with spaces, as in "velo del Feed 6.20-01 Giro della 6.10",
 # and the outcome stayed out. An empty table leaves the card out.
-concluded = []
+# The paragraphs are grouped by the round of the identifier, so a row without one has no place on
+# the page: the build stops and names it. An empty cell, or one with a lone `-`, is a part left out.
+concluded, unplaced = [], []
 concluded_match = re.search(r'^## Aggiornamenti recenti\n(.*?)(?=^## |\Z)', md, re.M | re.S)
 if concluded_match:
-    for line in concluded_match[1].splitlines():
-        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+    table = [line.strip() for line in concluded_match[1].splitlines() if line.strip().startswith('|')]
+    # The first two lines are the header and its rule.
+    for line in table[2:]:
+        cells = ['' if c.strip() == '-' else c.strip() for c in line.removeprefix('|').removesuffix('|').split('|')]
         if len(cells) < 5 or not re.fullmatch(IDENTIFIER_PATTERN, cells[1]):
+            unplaced.append(cells[0] or line)
             continue
         concluded.append(cells[:5])
+if unplaced:
+    raise SystemExit('Righe di "Aggiornamenti recenti" senza la sigla di una prova, per esempio 1.2.3-01, o con meno di '
+                     'cinque celle (' + str(len(unplaced)) + '): ' + '; '.join(unplaced) +
+                     '. Scrivi la sigla della prova da cui nasce la riga, anche di un giro precedente.')
 def part(label, text):
     """One labelled part; a cell that begins with the label's own word reads on from it,
     'Richiesta del 2026-10-15' and not 'Richiesta: richiesta del 2026-10-15'."""
