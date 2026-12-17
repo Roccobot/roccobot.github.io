@@ -17,9 +17,10 @@
   ⚠️ Every sentence here is a claim about the code of Roccobot/Difform, and the code is what makes
   it true: no analytics, ads or crash reporting library (Package.swift); the only connection to
   the internet is Sparkle's, in the download edition (Updater.swift, UpdatePolicy); the agent
-  server listens on 127.0.0.1 only (AgentServer.swift); the built-in chat hands Claude Code the
-  compared paths and the opening agent's context (InteractiveAgent.swift); the App Store edition has no network
-  entitlement (Resources/AppStore.entitlements). Whoever adds a library or a request that sends
+  server listens on 127.0.0.1 only (AgentServer.swift); the built-in chat only talks to the agent
+  the person connected, and Difform starts none (AgentChat.swift); the backups of pasted texts stay in
+  Application Support and then go to the Trash (PastedText.swift, PastedTexts.retentionDays); the App
+  Store edition has no network entitlement (Resources/AppStore.entitlements). Whoever adds a library or a request that sends
   something changes this page in the same release, and the App Store's privacy answers with it.
   Author: Rocco Casadei, a.k.a. Roccobot
 -->
@@ -46,7 +47,7 @@
 
 <section id="en" lang="en">
   <h1>Difform: privacy policy</h1>
-  <p class="date">Updated December&nbsp;5, 2026</p>
+  <p class="date">Updated December&nbsp;17, 2026</p>
 
   <p>Difform is&nbsp;a&nbsp;macOS app by&nbsp;Rocco Casadei (Roccobot) that compares text files and folders. It&nbsp;comes in&nbsp;two editions, one downloaded from GitHub and one from the Mac App Store: this policy covers&nbsp;both.</p>
 
@@ -56,6 +57,10 @@
   <h2>Your files</h2>
   <p>Difform reads the files and folders you open and saves changes only where you choose. Difform itself does not upload those files. If you connect an AI agent, see what it can access below.</p>
 
+  <h2>Pasted text</h2>
+  <p>When you paste text to compare it, Difform keeps a backup in its own folder on your Mac, so a crash doesn't lose it. When you save the text or close the comparison, the backup goes to the Trash. If the Trash isn't available, Difform deletes the backup after seven days.</p>
+  <p>After a crash, you find the backups in the File menu, under 'Recoverable pasted texts'. They go to the Trash after seven days.</p>
+
   <h2>Settings</h2>
   <p>Settings, recent comparisons and saved comparisons stay on&nbsp;the Mac, in&nbsp;the app's&nbsp;preferences and in&nbsp;the files you&nbsp;save.</p>
 
@@ -64,7 +69,7 @@
 
   <h2>AI agents</h2>
   <p>The GitHub edition has an optional MCP connector that accepts requests only from your Mac. If you connect an AI agent, such as Claude Code, it can read text and differences in comparisons and take screenshots. Difform does not send that data directly to the AI provider, but the agent may send what it reads to its own service. That service's privacy policy and your settings apply. Leave the connector unused if you don't want an agent to access sensitive files.</p>
-  <p>The GitHub edition can also open a chat with Claude Code inside the Difform window, using the Claude Code installed on your Mac. To start it, Difform passes Claude Code the paths of the two files or folders in the comparison and, when another agent opened the chat, what that agent knows about the task so far. Claude Code may send this to Anthropic, under Anthropic's privacy policy and your Claude settings.</p>
+  <p>The GitHub edition can also show a chat with the agent you connected, inside the Difform window. What you write there goes to that agent, on the same terms. Difform never starts an agent by itself.</p>
 
   <h2>This website</h2>
   <p>This site is hosted on GitHub Pages. GitHub logs and stores visitors' IP addresses for security, even if they are not signed in. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub's hosting documentation</a> and its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p>
@@ -80,7 +85,7 @@
 
 <section id="it" lang="it">
   <h1>Difform: informativa sulla privacy</h1>
-  <p class="date">Aggiornata il&nbsp;5&nbsp;dicembre 2026</p>
+  <p class="date">Aggiornata il&nbsp;17&nbsp;dicembre 2026</p>
 
   <p>Difform è&nbsp;un'app per macOS di&nbsp;Rocco Casadei (Roccobot) che confronta file di&nbsp;testo e&nbsp;cartelle. Esiste in&nbsp;due edizioni, una da&nbsp;scaricare da&nbsp;GitHub e&nbsp;una dal Mac App Store: questa informativa vale per&nbsp;tutte&nbsp;e&nbsp;due.</p>
 
@@ -90,6 +95,10 @@
   <h2>I tuoi file</h2>
   <p>Difform legge i file e le cartelle che apri e salva le modifiche solo dove scegli tu. L'app non carica direttamente quei file su Internet. Se colleghi un agente AI, leggi qui sotto a quali dati può accedere.</p>
 
+  <h2>I testi incollati</h2>
+  <p>Quando incolli un testo per confrontarlo, Difform ne conserva una copia nella propria cartella sul Mac, così non lo perdi se l'app si chiude all'improvviso. Quando salvi il testo o chiudi il confronto, la copia va nel Cestino. Se il Cestino non è disponibile, Difform elimina la copia dopo sette giorni.</p>
+  <p>Dopo una chiusura improvvisa trovi le copie nel menu File, alla voce 'Testi incollati recuperabili'. Vanno nel Cestino dopo sette giorni.</p>
+
   <h2>Le impostazioni</h2>
   <p>Impostazioni, confronti recenti e&nbsp;confronti salvati restano sul Mac, nelle preferenze dell'app e&nbsp;nei file che&nbsp;salvi.</p>
 
@@ -98,7 +107,7 @@
 
   <h2>Gli agenti AI</h2>
   <p>L'edizione GitHub ha un connettore MCP facoltativo che accetta richieste solo dal tuo Mac. Se colleghi un agente AI, come Claude Code, l'agente può leggere il testo e le differenze dei confronti e acquisire schermate. Difform non invia questi dati direttamente al fornitore AI, ma l'agente può trasmettere al proprio servizio ciò che legge. Si applicano l'informativa di quel servizio e le impostazioni che hai scelto. Non usare il connettore con file a cui non vuoi che l'agente abbia accesso.</p>
-  <p>L'edizione GitHub può anche aprire una chat con Claude Code dentro la finestra di Difform, usando il Claude Code installato sul tuo Mac. Per avviarla, Difform passa a Claude Code i percorsi dei due file o delle due cartelle del confronto e, quando la chat l'ha aperta un altro agente, quello che quell'agente sa del lavoro fino a quel momento. Claude Code può inviare questi dati ad Anthropic: si applicano l'informativa di Anthropic e le impostazioni che hai scelto in Claude.</p>
+  <p>L'edizione GitHub può anche mostrare una chat con l'agente che hai collegato, dentro la finestra di Difform. Quello che scrivi lì arriva a quell'agente, alle stesse condizioni. Difform non avvia mai un agente di propria iniziativa.</p>
 
   <h2>Questo sito</h2>
   <p>Il sito è ospitato su GitHub Pages. GitHub registra e conserva gli indirizzi IP dei visitatori per ragioni di sicurezza, anche quando non accedono a un account. Consulta la <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">documentazione sull'hosting</a> e l'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">informativa sulla privacy di GitHub</a>.</p>
