@@ -83,6 +83,7 @@ node cloud/feedback/worker-test.mjs
 node cloud/feedback/supabase-sql-test.mjs
 node cloud/feedback/supabase-test.mjs
 node cloud/feedback/feedback-transfer-test.mjs
+node cloud/feedback/submitted-api-test.mjs
 node "$SCRIPTS/feedback-read-test.mjs"
 
 step "Due dispositivi sul Worker locale con Supabase e PostgreSQL"

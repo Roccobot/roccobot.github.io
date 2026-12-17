@@ -3,6 +3,7 @@ import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {FEEDBACKS,feedbackOf} from './feedback-name.mjs';
 import worker from './worker.mjs';
 import {readDirect} from './read-direct.mjs';
+import {compareRounds} from './submitted-snapshot.mjs';
 
 const original=globalThis.fetch;
 const sha=data=>createHash('sha256').update(data).digest('hex');
@@ -55,6 +56,30 @@ for (const name of Object.keys(FEEDBACKS)) {
   await assert.rejects(readDirect(name,'',false),/incompleto/);
   empty=true;
   assert.equal((await get()).status,404);
+  /*
+   * A round nobody has sent. Filtering the history by version reads every draft ever saved, and the
+   * database stops a statement after 8 seconds: the answer was 503 or 404 depending on the day. The
+   * round after the latest one sent must be told without that query; one before it still needs it.
+   */
+  const latest={schema:1,project,version:'2.50',completed:new Date().toISOString(),entries:{},extra:{images:[]}};
+  const asked=[];
+  globalThis.fetch=async input=>{
+    const version=new URL(input).searchParams.get('draft->>version');
+    asked.push(version);
+    if (!version) return Response.json([{revision,draft:latest}]);
+    if (version==='eq.1.40') return Response.json([{revision,draft:{...latest,version:'1.40'}}]);
+    return Response.json({code:'57014',message:'canceling statement due to statement timeout'},{status:500});
+  };
+  for (const later of ['2.51','10.00','3.0.0']) assert.equal((await get('?version='+later)).status,404,later);
+  assert.deepEqual(asked,[null,null,null]);
+  assert.equal((await (await get('?version=2.50')).json()).version,'2.50');
+  assert.equal((await (await get('?version=1.40')).json()).version,'1.40');
+  assert.equal((await get('?version=1.30')).status,503);
+  // SemVer rounds follow every SlimVer one, and compare number by number.
+  latest.version='1.9.0';
+  assert.equal((await get('?version=1.10.0')).status,404);
   console.log(name+' OK');
 }
+for (const [a,b,expected] of [['1.10.0','1.2.0',1],['1.0.0','8.81',1],['2.10','2.90',-1],['1.2.0','1.2.0',0],['1.1','1.0.1',-1]])
+  assert.equal(Math.sign(compareRounds(a,b)),expected,a+' '+b);
 globalThis.fetch=original;
