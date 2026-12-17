@@ -43,7 +43,7 @@
 <meta property="og:title" content="AIV - Astonishing Image Viewer">
 <meta property="og:description" content="Astonishing Image Viewer: guarda, ritocca e ordina le tue immagini con un'app Android veloce e curata, con zoom fino al pixel, un editor fotografico vero, la rinomina in blocco e tutti i formati moderni.">
 <meta property="og:locale" content="it_IT">
-<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://roccobot.github.io/AIV/anteprima.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -92,13 +92,14 @@
   La fonte resta qui, e chi la cambia la ricopia là nello stesso giro.
 
   ⚠️ IL SITO È UN ELENCO DI FILE: questa pagina, `privacy.html`, `anteprima.jpg`,
-  la cartella `schermate/` e `assets/Roboto.ttf` con la sua licenza. Un file nuovo
+  `favicon.svg`, `roboto-latin.woff2`, la cartella `schermate/` e
+  `assets/Roboto-license.txt`, la licenza del carattere. Un file nuovo
   che la pagina usa va copiato anche là, e `tools/site-check.py`, lanciato sulla
   cartella dell'hub, dice se ne manca uno.
 
   ⚠️⚠️ NESSUN SEGNAPOSTO DA SOSTITUIRE: versione, nome del file e peso arrivano
-  da UNA chiamata all'API di GitHub al caricamento della pagina, quindi la pagina
-  non invecchia fra due release e un rilascio non la ripubblica.
+  da UNA chiamata all'API di GitHub, dopo i sette tocchi sull'icona, quindi la
+  pagina non invecchia fra due release e un rilascio non la ripubblica.
 
   ⚠️⚠️ LE NOTE DI RILASCIO NON CI SONO PIÙ, tolte su richiesta dell'utente il
   2026-09-02 (*presa da GitHub non è abbastanza user friendly*), e con loro il
@@ -115,10 +116,9 @@
   non può linkare il design system; sono gli stessi di `Theme.kt` e di
   `colors.xml` dell'app, e non se ne inventano altri.
 
-  ⚠️ IL TESTO È IN UN DIZIONARIO E IL DOM È UNO SOLO, mentre il documento di
-  Design contiene due blocchi gemelli (uno per lingua). Il risultato reso è lo
-  stesso; qui una frase vive in un posto solo, e le due lingue non possono
-  divergere in silenzio.
+  ⚠️ L'ITALIANO È NELLA PAGINA, L'INGLESE IN UN DIZIONARIO DELLO SCRIPT, e il DOM
+  è uno solo, mentre il documento di Design contiene due blocchi gemelli (uno per
+  lingua). Ogni frase vive in un posto solo, e senza script la pagina è completa.
 
   ⚠️ MAI `innerHTML`: ogni testo entra con `textContent` e i nodi si compongono
   a mano (regola non derogabile del repo, ed è il canale classico delle
@@ -126,7 +126,10 @@
   il peso dell'apk, ma la regola non si allenta per questo: vale sempre.
 -->
 <style>
-  @font-face{font-family:Roboto;src:url("assets/Roboto.ttf") format("truetype");font-weight:100 900;font-display:swap}
+  /* Roboto coi soli caratteri latini e il solo asse del peso: pesa un decimo del TTF, che resta
+     in `assets/` per il documento di feedback. Si rifà da lui con `fonttools varLib.instancer`
+     (wdth=100) e `pyftsubset`; la licenza è la stessa, `assets/Roboto-license.txt`. */
+  @font-face{font-family:Roboto;src:url("roboto-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
   /* ── I token del design system, copiati da tokens/colors.css ── */
   :root{
     /* ⚠️⚠️ `color-scheme` STA ANCHE QUI, e non basta il `<meta>` in testa: quello
@@ -205,6 +208,25 @@
     --outline-variant:var(--dark-outline-variant);
     --glyph:var(--brand-glyph-dark);
   }
+  /* Le stesse righe per chi ha il sistema scuro, finché lo script non ha scritto `data-theme` e
+     dove lo script non gira: chi cambia un colore qui sopra lo cambia anche qui. */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme]){
+      --opacita-schermata:0.94;
+      color-scheme:dark;
+      --bg:var(--dark-back);
+      --surface-container:var(--dark-surface-container);
+      --surface-variant:var(--dark-surface-variant);
+      --text-body:var(--dark-ink);
+      --text-muted:var(--dark-ink-variant);
+      --text-link:var(--brand-link-dark);
+      --accent:var(--brand-accent-dark);
+      --on-accent:#FFFFFF;
+      --outline:var(--dark-outline);
+      --outline-variant:var(--dark-outline-variant);
+      --glyph:var(--brand-glyph-dark);
+    }
+  }
 
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -246,8 +268,7 @@
      il più alto dei due: se un giorno il testo sforasse, spingerebbe giù la pagina
      invece di finire sopra il pannello di sotto.
      ⚠️⚠️ `--vuoto` È UNA MISURA DELLE IMMAGINI, e non un numero scelto: il quadrato vuoto
-     è 1330 pixel su 2530 di lato, in tutte e due, letto sul canale di trasparenza (prima,
-     nelle copie da 2000 arrivate in chat, era 1051). Chi cambia le immagini lo rimisuri. */
+     è il 52,57% del lato, in tutte e due, letto sul canale di trasparenza dei PNG originali. Chi cambia le immagini lo rimisuri. */
   .incastro{--vuoto:52.57%; --aria:36px; display:grid}
   .incastro > *{grid-area:1 / 1}
   .parole{position:relative; z-index:1; align-self:start; width:calc(var(--vuoto) - var(--aria))}
@@ -265,7 +286,6 @@
      prima lo faceva solo sul telefono. Dalla 6.61 non c'è più il pezzo 'codice sorgente',
      perché il repo del codice è privato (scelta Serratura-03-A). */
   .tecnica{font-size:13px; line-height:1.45; color:var(--text-muted); font-variant-numeric:tabular-nums}
-  .tecnica .minuta{opacity:0.72}
   .tecnica .sep{display:none}
   .tecnica .pezzo{display:block}
   /* Larga quanto le due colonne della testata, testo e immagine (sua richiesta del 2026-11-13,
@@ -331,8 +351,8 @@
     margin-top:calc((var(--titolo-corpo) * var(--titolo-interlinea) - var(--glifo)) / 2);
   }
   .fatto .testi{display:flex; flex-direction:column; gap:3px}
-  .fatto .titolo{font-size:var(--titolo-corpo); line-height:var(--titolo-interlinea); font-weight:500}
-  .fatto .corpo{font-size:14px; line-height:1.5; color:var(--text-muted); text-wrap:pretty}
+  .fatto .titolo{font-size:var(--titolo-corpo); line-height:var(--titolo-interlinea); font-weight:500; margin:0}
+  .fatto .corpo{margin:0; font-size:14px; line-height:1.5; color:var(--text-muted); text-wrap:pretty}
 
   footer > nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 16px;margin-bottom:20px;font-size:15px}
   footer{max-width:960px; width:100%; margin:56px auto 0; padding:0 24px 32px}
@@ -473,7 +493,7 @@
         </svg>
         <h1>Astonishing Image Viewer</h1>
       </div>
-        <p class="claim" id="claim"></p>
+        <p class="claim" id="claim">Sfoglia, ritocca e organizza le tue immagini con un'app Android veloce e curata in ogni dettaglio: zoom fino al pixel anche sui file enormi, un editor fotografico vero, la rinomina in blocco e tutti i formati moderni. Solo funzionalità curate, zero fuffa AI.</p>
         <div class="blocco-scarica">
           <!-- Il tasto porta alla scheda di AIV Play (`Uovo`, scelta Tasto-01 di Rocco,
                2026-11-10): la forma e il colore di prima, e il logo di Google Play al posto
@@ -484,11 +504,11 @@
                il tasto scaricava l'APK di AIV GitHub. -->
           <a class="scarica" id="scarica" href="https://play.google.com/store/apps/details?id=io.github.roccobot.aiv.play" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path id="scarica-logo" fill="currentColor" d=""></path>
+              <path id="scarica-logo" fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"></path>
             </svg>
-            <span id="scarica-testo"></span>
+            <span id="scarica-testo">Scarica da Google Play</span>
           </a>
-          <div class="tecnica" id="tecnica"></div>
+          <div class="tecnica" id="tecnica"><span class="pezzo" id="android">Android 9 o successivo</span><span class="pezzo" id="fiducia">Niente pubblicità, niente tracciamento.</span></div>
         </div>
       </div>
 
@@ -531,10 +551,10 @@
            sua condizione senza il tema, che `applicaTema()` usa per forzarlo. -->
       <div class="schermata-blocco">
         <picture>
-          <source data-scuro="(max-width:880px), (orientation:landscape) and (max-height:500px)" srcset="schermate/orizzontale-chiara.webp" width="2530" height="1200" media="(max-width:880px) and (prefers-color-scheme: dark), (orientation:landscape) and (max-height:500px) and (prefers-color-scheme: dark)">
-          <source srcset="schermate/orizzontale-scura.webp" width="2530" height="1200" media="(max-width:880px), (orientation:landscape) and (max-height:500px)">
+          <source data-scuro="(max-width:880px), (orientation:landscape) and (max-height:500px)" srcset="schermate/orizzontale-chiara.webp" width="1400" height="665" media="(max-width:880px) and (prefers-color-scheme: dark), (orientation:landscape) and (max-height:500px) and (prefers-color-scheme: dark)">
+          <source srcset="schermate/orizzontale-scura.webp" width="1400" height="665" media="(max-width:880px), (orientation:landscape) and (max-height:500px)">
           <source data-scuro="all" srcset="schermate/desktop-chiara.webp" media="(prefers-color-scheme: dark)">
-          <img id="schermata" src="schermate/desktop-scura.webp" width="2530" height="2530" alt="">
+          <img id="schermata" src="schermate/desktop-scura.webp" width="1400" height="1400" alt="Due schermate di AIV: l'elenco delle cartelle accanto alle miniature di una di loro, e la griglia di una cartella con una selezione in corso, il peso della selezione in testata e in basso il pannello delle azioni.">
         </picture>
       </div>
     </div>
@@ -559,8 +579,8 @@
        non li ha ancora: va riallineato a mano (scelta Design-01, perché quel documento vive
        fuori dal progetto `Roccobot Design` e una sessione non lo raggiunge). -->
   <section class="sezione">
-    <h2 data-s="s0"></h2>
-    <p class="intro" data-i="s0"></p>
+    <h2 data-s="s0">Sfoglia</h2>
+    <p class="intro" data-i="s0">Ogni immagine com'è davvero, dalla griglia al singolo pixel.</p>
   <div class="fatti">
     <div class="fatto">
       <!-- ⚠️ LA SCACCHIERA È UN GLIFO COME GLI ALTRI dal 2026-09-02, e prima era un
@@ -574,15 +594,15 @@
            La 3x3 con l'aria intorno è durata un giro. ⚠️ E la cornice è 16 invece di
            17,6, cioè un filo più piccola delle vicine: l'ha chiesto lui guardandola. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><defs><clipPath id="clip-scacchiera"><rect x="4.9" y="4.9" width="14.2" height="14.2" rx="1.5"></rect></clipPath></defs><g clip-path="url(#clip-scacchiera)"><path d="M4.9 4.9h7.1v7.1h-7.1zM12 12h7.1v7.1h-7.1z" fill="currentColor"></path></g><rect x="4" y="4" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect></svg>
-      <div class="testi"><div class="titolo" data-t="f0"></div><div class="corpo" data-c="f0"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f0">La trasparenza c'è, e si vede</h3><p class="corpo" data-c="f0">Tratta la trasparenza come merita, con la scacchiera adattiva da 12dp per visualizzare il canale alfa.</p></div>
     </div>
     <div class="fatto">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M10.4 9.2l5 2.8-5 2.8z" fill="currentColor"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f1"></div><div class="corpo" data-c="f1"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f1">Video, più GIF, WebP e JXL animate</h3><p class="corpo" data-c="f1">Player nativo per i video, immagini animate con avanzamento e salvataggio dei fotogrammi.</p></div>
     </div>
     <div class="fatto">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 10.8v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="7.8" r="1.2" fill="currentColor"></circle></svg>
-      <div class="testi"><div class="titolo" data-t="f2"></div><div class="corpo" data-c="f2"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f2">Pannello dei dettagli</h3><p class="corpo" data-c="f2">Dimensioni, peso, formato, bit per canale, EXIF quando c'è. Una riga per fatto, senza interpretazioni.</p></div>
     </div>
     <div class="fatto">
       <!-- Molte immagini: il foglio dietro che sporge più la cornice davanti col suo
@@ -590,80 +610,80 @@
            dietro le passerebbe attraverso: è l'unico posto in questa pagina in cui un
            glifo ha un pieno che non è `currentColor`. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 3.6h12.4v12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><rect x="3.2" y="7.6" width="13.2" height="13.2" rx="2.4" fill="var(--bg)" stroke="currentColor" stroke-width="1.8"></rect><path d="M5.4 18.2l3.2-3.8 2.2 2.6 1.6-1.9 2.4 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="7" cy="11.6" r="1.2" fill="currentColor"></circle></svg>
-      <div class="testi"><div class="titolo" data-t="f3"></div><div class="corpo" data-c="f3"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f3">Tutti i formati che contano</h3><p class="corpo" data-c="f3">JPG, PNG, AVIF, JXL, GIF, WebP, HEIC, TIFF, DNG, SVG: grandi e piccoli, vettoriali e animati. Non lasciamo indietro nessuno.</p></div>
     </div>
     <div class="fatto">
       <!-- File enormi: la lente con il più. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.4" cy="10.4" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.2 15.2l5 5M10.4 7.6v5.6M7.6 10.4h5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f4"></div><div class="corpo" data-c="f4"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f4">File enormi, al pixel</h3><p class="corpo" data-c="f4">Le foto da decine di megapixel si aprono subito e si ingrandiscono fino al singolo pixel.</p></div>
     </div>
     <div class="fatto">
       <!-- Telefono e tablet: i due schermi affiancati. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.8" y="4.4" width="11.2" height="15.2" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="16" y="9.2" width="5.2" height="10.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect></svg>
-      <div class="testi"><div class="titolo" data-t="f5"></div><div class="corpo" data-c="f5"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f5">Telefono e tablet</h3><p class="corpo" data-c="f5">Disposizioni pensate per ogni schermo, in verticale e in orizzontale.</p></div>
     </div>
   </div>
   </section>
 
   <section class="sezione">
-    <h2 data-s="s1"></h2>
-    <p class="intro" data-i="s1"></p>
+    <h2 data-s="s1">Ritocca</h2>
+    <p class="intro" data-i="s1">Un editor fotografico vero: salva una copia e lascia l'originale com'è.</p>
   <div class="fatti">
     <div class="fatto">
-      <!-- Luce, Colore e Stili: tre cursori. -->
+      <!-- Luce e Colore: tre cursori. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6.4h16M4 12h16M4 17.6h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="8.4" cy="6.4" r="2.2" fill="currentColor"></circle><circle cx="15.2" cy="12" r="2.2" fill="currentColor"></circle><circle cx="10.4" cy="17.6" r="2.2" fill="currentColor"></circle></svg>
-      <div class="testi"><div class="titolo" data-t="f6"></div><div class="corpo" data-c="f6"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f6">Luce e Colore</h3><p class="corpo" data-c="f6">Le regolazioni di un editor fotografico, con curve, HSL e maschere per cielo e sfumature.</p></div>
     </div>
     <div class="fatto">
       <!-- Geometria: i due angoli del ritaglio. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 3.2V17h13.8M3.2 7H17v13.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f7"></div><div class="corpo" data-c="f7"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f7">Geometria</h3><p class="corpo" data-c="f7">Ritaglio, Raddrizza, Angoli e Fluidifica: controlli avanzati per correggere qualsiasi inquadratura.</p></div>
     </div>
     <div class="fatto">
       <!-- Correggi/Rimuovi: il cerotto. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="2.6" y="8" width="18.8" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9.2 8v8M14.8 8v8" fill="none" stroke="currentColor" stroke-width="1.8"></path></g></svg>
-      <div class="testi"><div class="titolo" data-t="f13"></div><div class="corpo" data-c="f13"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f13">Correggi/Rimuovi</h3><p class="corpo" data-c="f13">Cancella macchie, graffi e piccoli oggetti: basta un colpo di pennello.</p></div>
     </div>
     <div class="fatto">
-      <!-- Disegno, Testo e Filigrana: la matita. -->
+      <!-- Grafica, Testo e Filigrana: la matita. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 20l1-4.2L15.4 5.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M13.6 7.2l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f8"></div><div class="corpo" data-c="f8"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f8">Grafica, Testo e Filigrana</h3><p class="corpo" data-c="f8">Forme, testi, didascalie a pillola, pannelli effetto vetro e la tua firma sulle immagini.</p></div>
     </div>
   </div>
   </section>
 
   <section class="sezione">
-    <h2 data-s="s2"></h2>
-    <p class="intro" data-i="s2"></p>
+    <h2 data-s="s2">Organizza</h2>
+    <p class="intro" data-i="s2">Le cartelle e i file, in ordine senza fatica.</p>
     <!-- La selezione in corso, solo sul telefono in verticale (Ritratto-03): `loading="lazy"`
          fa sì che altrove, dove il blocco non si vede, l'immagine non si scarichi. -->
     <div class="schermata-blocco selezione">
       <picture>
         <source data-scuro="all" srcset="schermate/verticale-chiara.webp" media="(prefers-color-scheme: dark)">
-        <img id="schermata-selezione" src="schermate/verticale-scura.webp" width="1200" height="2530" loading="lazy" alt="">
+        <img id="schermata-selezione" src="schermate/verticale-scura.webp" width="1080" height="2277" loading="lazy" alt="La griglia di una cartella con una selezione in corso: il peso della selezione in testata, in basso il pannello delle azioni.">
       </picture>
     </div>
   <div class="fatti">
     <div class="fatto">
       <!-- Rinomina in blocco: il campo col cursore. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.2" y="6.8" width="17.6" height="10.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M12 9.6v4.8M10.4 9.6h3.2M10.4 14.4h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f9"></div><div class="corpo" data-c="f9"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f9">Rinomina in blocco</h3><p class="corpo" data-c="f9">Tieni ordinate le tue cartelle rinominando centinaia di file alla volta: il nuovo nome diventa modello con un tocco.</p></div>
     </div>
     <div class="fatto">
       <!-- Esporta/Converti: le due frecce che si scambiano. Prima di Cartelle preferite dal
            2026-10-18, su richiesta dell'utente; le chiavi `f10` e `f11` non cambiano. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4.8 8.8h13.6M15.2 5.2l3.6 3.6-3.6 3.6M19.2 15.2H5.6M8.8 11.6l-3.6 3.6 3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f11"></div><div class="corpo" data-c="f11"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f11">Esporta/Converti</h3><p class="corpo" data-c="f11">Un altro formato e un'altra qualità, senza toccare l'originale.</p></div>
     </div>
     <div class="fatto">
       <!-- Cartelle preferite: la cartella con la stella. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.2 7.2a2 2 0 0 1 2-2h4l2 2.2h7.6a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 10.6l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="currentColor"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f10"></div><div class="corpo" data-c="f10"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f10">Cartelle preferite</h3><p class="corpo" data-c="f10">Le cartelle che usi di più, sempre a portata di mano.</p></div>
     </div>
     <div class="fatto">
       <!-- Il cestino. -->
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4.6 6.8h14.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M6.4 6.8l1 11.4a1.4 1.4 0 0 0 1.4 1.2h6.4a1.4 1.4 0 0 0 1.4-1.2l1-11.4" fill="none" stroke="currentColor" stroke-width="1.8"></path><path d="M9.6 6.8V5.2a1.2 1.2 0 0 1 1.2-1.2h2.4a1.2 1.2 0 0 1 1.2 1.2v1.6" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f12"></div><div class="corpo" data-c="f12"></div></div>
+      <div class="testi"><h3 class="titolo" data-t="f12">Un vero Cestino</h3><p class="corpo" data-c="f12">Per fare le cose bene, ma anche a cuor leggero.</p></div>
     </div>
   </div>
   </section>
@@ -699,8 +719,8 @@
          lingua è all'estrema destra da quando esiste la pagina, e chi la conosce
          lo cerca là. Il tasto nuovo si mette accanto, non al suo posto. -->
     <div class="piede-tasti">
-      <button type="button" class="tema" id="tema"></button>
-      <button type="button" class="lingua" id="lingua"></button>
+      <button type="button" class="tema" id="tema" hidden></button>
+      <button type="button" class="lingua" id="lingua" hidden></button>
     </div>
   </div>
 </footer>
@@ -733,7 +753,7 @@
 
   // I due loghi del tasto, monocromi, da Simple Icons (CC0), sulla griglia di 24.
   var LOGO = {
-    play: 'M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z',
+    play: document.getElementById('scarica-logo').getAttribute('d'),
     github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'
   };
 
@@ -799,43 +819,13 @@
    *    dell'app, in tutte e due le lingue (l'inglese dell'app è americano: `Color`).
    */
   var TESTI = {
+    // Solo quello che la pagina non contiene già: il resto lo aggiunge `leggiPagina()`.
     it: {
       lang: 'it',
       loc: 'it-IT',
-      claim: 'Sfoglia, ritocca e organizza le tue immagini con un\'app Android veloce e curata in ogni dettaglio: zoom fino al pixel anche sui file enormi, un editor fotografico vero, la rinomina in blocco e tutti i formati moderni. Solo funzionalità curate, zero fuffa AI.',
-      fiducia: 'Niente pubblicità, niente tracciamento.',
-      sezioni: [
-        ['Sfoglia', 'Ogni immagine com\'è davvero, dalla griglia al singolo pixel.'],
-        ['Ritocca', 'Un editor fotografico vero, che salva sempre una copia e lascia l\'originale com\'è.'],
-        ['Organizza', 'Le cartelle e i file, in ordine senza fatica.']
-      ],
-      scarica: 'Scarica da Google Play',
       github: 'Scarica da GitHub',
-      android: 'Android 9 o successivo',
       installa: 'L\'apk è firmato ma non arriva dal Play Store, quindi la prima volta Android chiede il permesso: apri il file scaricato e consenti al browser o al gestore file di installare app sconosciute.',
       impronta: 'SHA-256 del certificato:',
-      /* ⚠️ NIENTE CONTI qui: diceva 'il pannello con le dieci azioni', e un numero in un
-         testo alternativo invecchia al primo mockup nuovo, che disegna l'utente e non io.
-         Vedi `Roccobot.md` § 'I conti si contano, non si scrivono'. */
-      schermataAlt: 'Due schermate di AIV: l\'elenco delle cartelle accanto alle miniature di una di loro, e la griglia di una cartella con una selezione in corso, il peso della selezione in testata e in basso il pannello delle azioni.',
-      selezioneAlt: 'La griglia di una cartella con una selezione in corso: il peso della selezione in testata, in basso il pannello delle azioni.',
-      fatti: [
-        ['La trasparenza c\'è, e si vede', 'Tratta la trasparenza come merita, con la scacchiera adattiva da 12dp per visualizzare il canale alfa.'],
-        ['Video, più GIF, WebP e JXL animate','Player nativo per i video, immagini animate con avanzamento e salvataggio dei fotogrammi.'],
-        ['Pannello dei dettagli', 'Dimensioni, peso, formato, bit per canale, EXIF quando c\'è. Una riga per fatto, senza interpretazioni.'],
-        ['Tutti i formati che contano', 'JPG, PNG, AVIF, JXL, GIF, WebP, HEIC, DNG, SVG: grandi e piccoli, vettoriali e animati. Non lasciamo indietro nessuno.'],
-        ['File enormi, al pixel', 'Le foto da decine di megapixel si aprono subito e si ingrandiscono fino al singolo pixel.'],
-        ['Telefono e tablet', 'Disposizioni pensate per ogni schermo, in verticale e in orizzontale.'],
-        ['Luce, Colore e Stili', 'Le regolazioni di un editor fotografico, con gli stili da salvare, esportare e riusare.'],
-        ['Geometria', 'Ritaglio, Raddrizza, Angoli e Fluidifica: controlli avanzati per correggere qualsiasi inquadratura.'],
-        ['Disegno, Testo e Filigrana', 'Forme, testi, didascalie a pillola, pannelli effetto vetro e la tua firma sulle immagini.'],
-        ['Rinomina in blocco', 'Tieni ordinate le tue cartelle rinominando centinaia di file alla volta: il nuovo nome diventa modello con un tocco.'],
-        ['Cartelle preferite', 'Le cartelle che usi di più, sempre a portata di mano.'],
-        ['Esporta/Converti', 'Un altro formato e un\'altra qualità, senza toccare l\'originale.'],
-        ['Un vero Cestino', 'Per fare le cose bene, ma anche a cuor leggero.'],
-        // In `Ritocca`, dopo Geometria: l'ultima in coda per non rinumerare le altre.
-        ['Correggi/Rimuovi', 'Cancella macchie, graffi e piccoli oggetti: basta un colpo di pennello.']
-      ],
       altra: 'English',
       titoloAltra: 'Read this page in English',
       /* ⚠️ Le due parole sono quelle DETTATE dall'utente il 2026-09-03, e non si
@@ -848,13 +838,13 @@
     },
     en: {
       lang: 'en',
-      loc: 'en-GB',
-      claim: 'Browse, retouch and organise your images with a fast Android app crafted in every detail: zoom down to the pixel even on huge files, a real photo editor, batch renaming and every modern format. Only features made with care, zero AI fluff.',
+      loc: 'en-US',
+      claim: 'Browse, retouch and organize your images with a fast Android app crafted in every detail: zoom down to the pixel even on huge files, a real photo editor, batch renaming and every modern format. Only features made with care, zero AI fluff.',
       fiducia: 'No ads, no tracking.',
       sezioni: [
         ['Browse', 'Every image as it really is, from the grid down to the single pixel.'],
-        ['Retouch', 'A real photo editor that always saves a copy and leaves the original as it is.'],
-        ['Organise', 'Folders and files, kept in order without effort.']
+        ['Retouch', 'A real photo editor: it saves a copy and leaves the original as it is.'],
+        ['Organize', 'Folders and files, kept in order without effort.']
       ],
       scarica: 'Get it on Google Play',
       github: 'Download from GitHub',
@@ -867,16 +857,16 @@
         ['Transparency is there, and it shows', 'Treats transparency as it deserves, with the adaptive 12dp checkerboard that shows the alpha channel.'],
         ['Video, plus animated GIF, WebP and JXL','Native player for videos, animated images with frame stepping and frame saving.'],
         ['Details panel', 'Size, weight, format, bits per channel, EXIF when there is one. One row per fact, no interpretation.'],
-        ['Every format that matters', 'JPG, PNG, AVIF, JXL, GIF, WebP, HEIC, DNG, SVG: large and small, vector and animated. We leave none behind.'],
+        ['Every format that matters', 'JPG, PNG, AVIF, JXL, GIF, WebP, HEIC, TIFF, DNG, SVG: large and small, vector and animated. We leave none behind.'],
         ['Huge files, down to the pixel', 'Photos of tens of megapixels open at once and zoom in down to the single pixel.'],
         ['Phone and tablet', 'Layouts designed for every screen, in portrait and landscape.'],
-        ['Light, Color and Styles', 'The adjustments of a photo editor, with styles to save, export and reuse.'],
+        ['Light and Color', 'The adjustments of a photo editor, with curves, HSL and masks for sky and gradients.'],
         ['Geometry', 'Crop, Straighten, Corners and Liquify: advanced controls to fix any framing.'],
-        ['Drawing, Text and Watermark', 'Shapes, text, pill captions, frosted glass panels and your signature on your images.'],
+        ['Markup, Text and Watermark', 'Shapes, text, pill captions, frosted glass panels and your signature on your images.'],
         ['Batch renaming', 'Keep your folders tidy by renaming hundreds of files at once: the new name becomes a pattern with one tap.'],
         ['Favorite folders', 'The folders you use most, always at hand.'],
         ['Export and convert', 'Another format and another quality, without touching the original.'],
-        ['A real bin', 'For doing things properly, and with a light heart.'],
+        ['A real trash', 'For doing things properly, and with a light heart.'],
         ['Heal/Remove', 'Erase spots, scratches and small objects: one brush stroke is all it takes.']
       ],
       altra: 'Italiano',
@@ -888,6 +878,32 @@
       }
     }
   };
+
+  /*
+   * ⚠️ L'ITALIANO È SCRITTO NELLA PAGINA, e da lì si legge: chi non esegue lo script (un motore di
+   * ricerca, un lettore semplice) trova i testi completi, e una frase italiana vive in un posto
+   * solo. Va chiamata prima di `disegna()`, che li sostituisce.
+   * ⚠️ NIENTE CONTI nei testi alternativi delle immagini: un numero invecchia al primo mockup
+   * nuovo, che disegna l'utente. Vedi `Roccobot.md` § 'I conti si contano, non si scrivono'.
+   */
+  function leggiPagina() {
+    var T = TESTI.it;
+    ['claim', 'fiducia', 'android'].forEach(function (id) { T[id] = el(id).textContent; });
+    T.scarica = el('scarica-testo').textContent;
+    T.schermataAlt = el('schermata').alt;
+    T.selezioneAlt = el('schermata-selezione').alt;
+    T.sezioni = coppie('s', 'i', TESTI.en.sezioni.length, 's');
+    T.fatti = coppie('t', 'c', TESTI.en.fatti.length, 'f');
+  }
+  function coppie(sopra, sotto, quante, lettera) {
+    var fuori = [];
+    for (var i = 0; i < quante; i++) {
+      fuori.push([sopra, sotto].map(function (d) {
+        return document.querySelector('[data-' + d + '="' + lettera + i + '"]').textContent;
+      }));
+    }
+    return fuori;
+  }
 
   // Italiano su browser o sistemi italiani, inglese per tutti gli altri.
   function linguaIniziale() {
@@ -1032,14 +1048,12 @@
     // col repo privato (scelta Serratura-03-A).
     var tecnica = el('tecnica');
     svuota(tecnica);
-    // ⚠️ La versione di Android porta una classe sua: è il pezzo meno importante, e
-    // l'utente l'ha voluta un filo più trasparente degli altri.
     var righe = [];
-    if (stato.uovo && asset) righe.push([asset.name + ' · ' + peso(asset.size, T.loc), '']);
-    righe.push([T.android, ' minuta']);
+    if (stato.uovo && asset) righe.push(asset.name + ' · ' + peso(asset.size, T.loc));
+    righe.push(T.android);
     // ⚠️ La riga di Fiducia-01 è un pezzo della riga tecnica, l'ultimo: così va a capo come
     // gli altri sul telefono, e su schermo largo resta accanto al tasto senza un blocco suo.
-    righe.push([T.fiducia, '']);
+    righe.push(T.fiducia);
     for (var r = 0; r < righe.length; r++) {
       if (r) {
         var sep = document.createElement('span');
@@ -1048,8 +1062,8 @@
         tecnica.appendChild(sep);
       }
       var pz = document.createElement('span');
-      pz.className = 'pezzo' + righe[r][1];
-      if (typeof righe[r][0] === 'string') pz.textContent = righe[r][0]; else pz.appendChild(righe[r][0]);
+      pz.className = 'pezzo';
+      pz.textContent = righe[r];
       tecnica.appendChild(pz);
     }
 
@@ -1080,7 +1094,9 @@
     tastoTema.title = T.titoliTema[altro];
   }
 
-  /* ── Una sola chiamata a GitHub, e da lì tutto il resto ── */
+  /* ── Una sola chiamata a GitHub, e da lì tutto il resto ──
+     ⚠️ Solo dopo i sette tocchi sull'icona: prima il risultato non serve a niente, e la chiamata
+     manderebbe a GitHub l'indirizzo IP di ogni visitatore. */
   function leggiRelease() {
     fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=1', {
       headers: { Accept: 'application/vnd.github+json' }
@@ -1121,6 +1137,7 @@
     if (conto < TOCCHI || stato.uovo) return;
     stato.uovo = true;
     disegna();
+    leggiRelease();
   });
 
   el('lingua').addEventListener('click', function () {
@@ -1152,9 +1169,10 @@
     el(tasto).click();
   });
 
+  leggiPagina();
   applicaTema();
   disegna();
-  leggiRelease();
+  el('tema').hidden = el('lingua').hidden = false;
 })();
 </script>
 
