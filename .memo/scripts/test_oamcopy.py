@@ -131,6 +131,11 @@ class OamCopyTests(unittest.TestCase):
         self.assertEqual(oamcopy.main(['--testi']), 0)
         self.assertTrue(oamcopy.PASTE_COPY.exists())
         self.assertFalse(self.target.exists())
+        # --senza-testi rewrites the rule files and leaves the three texts to the testi-avvio workflow.
+        oamcopy.PASTE_COPY.unlink()
+        self.assertEqual(oamcopy.main(['--senza-testi']), 0)
+        self.assertTrue(self.target.exists())
+        self.assertFalse(oamcopy.PASTE_COPY.exists())
 
     def test_check_finds_a_hand_edit_and_the_rewrite_removes_it(self):
         self.assertEqual(oamcopy.main([]), 0)
