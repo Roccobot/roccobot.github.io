@@ -329,15 +329,15 @@
         </div>
         <p class="regalo-nota" id="regalo-nota" aria-live="polite"></p>
       </div>
-        <!-- Android-01 (2026-11-08): for everyone, a quiet line until the latest release of
-             Aomidori-releases holds an APK, then a button (see the script). -->
-        <a class="scarica contorno" id="scarica-android">
+        <!-- The Android button: the latest release's page, which the script turns into the
+             latest APK's direct link. -->
+        <a class="scarica contorno" id="scarica-android" href="https://github.com/Roccobot/Aomidori-releases/releases/latest">
           <!-- A phone. -->
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
             <path d="M10.6 17.8h2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
           </svg>
-          <span id="scarica-android-testo">Coming soon to Android</span>
+          <span id="scarica-android-testo">Download Aomidori for Android</span>
         </a>
         <p class="tecnica" id="tecnica-android" hidden></p>
       </div>
@@ -541,29 +541,27 @@
   // On an Android phone the Android button comes first in its block.
   if (/Android/i.test(navigator.userAgent)) document.body.classList.add('su-android');
 
-  // The Android button leads to the latest release of Aomidori-releases (the owner's choice
-  // Pubblico-01, 2026-11-23), whose newest release is the Mac's 2.27 ZIP until the first Android
-  // one: so it lights up only when the GitHub API says that release holds an APK. Without an
-  // answer (no JavaScript, no network, the API's hourly limit) it stays the quiet line. Once it
-  // is on, the titles should name Android too (the owner's choice Android-01, 2026-11-08).
+  // The Android button downloads the latest APK of Aomidori-releases at once, the same direct link
+  // the owner gets in chat (releases/download/v<version>/aomidori-android-<version>.apk), read from
+  // the GitHub API. Without an answer (no JavaScript, no network, the API's hourly limit) it leads
+  // to the latest release's page, where the APK is the only file.
   var ANDROID_RELEASE = 'https://github.com/Roccobot/Aomidori-releases/releases/latest';
   var ANDROID_API = 'https://api.github.com/repos/Roccobot/Aomidori-releases/releases/latest';
-  var androidPronto = false;
+  var androidPronto = true;
   function cercaAndroid() {
     fetch(ANDROID_API, { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (r) { if (!r.ok) throw new Error('release ' + r.status); return r.json(); })
       .then(function (release) {
         var file = release.assets || [];
         for (var i = 0; i < file.length; i++) {
-          if (/\.apk$/i.test(file[i].name)) {
-            androidPronto = true;
-            el('scarica-android').href = ANDROID_RELEASE;
-            disegna();
+          if (/^aomidori-android-[\d.]+\.apk$/i.test(file[i].name) &&
+              /^https:\/\/github\.com\/Roccobot\/Aomidori-releases\/releases\/download\//.test(file[i].browser_download_url)) {
+            el('scarica-android').href = file[i].browser_download_url;
             return;
           }
         }
       })
-      .catch(function () { /* no answer: the quiet line stays */ });
+      .catch(function () { /* no answer: the button keeps the latest release's page */ });
   }
 
   // Regalo (2026-11-01): the promo code giveaway. The codes live only in the Worker
