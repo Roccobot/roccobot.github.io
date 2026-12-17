@@ -25,12 +25,15 @@ index note in its folder (`universali.md`, `rules.md`), and its notes are chosen
 3. otherwise, the index note alone, when it holds the whole text.
 
 More copies are not rule files: the texts every agent starts from, in tools/home/, each made of
-the personal preferences and one start block of the platform guides (see HOME_COPIES).
+the personal preferences and one start block of the platform guides (see HOME_COPIES); and the
+three texts to paste that RoccoHub copies with one click, in hub/testi-avvio.json of the hub (see
+PASTE_TEXTS).
 
 Every note starts with its title and a one-line summary, which belong to OAM and are dropped,
 together with an `[Indice](...)` or `Fonte:` line right after them; links between notes become
 absolute links to the OAM site.
 """
+import json
 import os
 import re
 import subprocess
@@ -207,6 +210,45 @@ def build_home(name, guide, section, start, notice):
     return (HOME_NOTICE.format(name=name) + '\n\n' if notice else '') + text + '\n'
 
 
+# The three texts to paste that RoccoHub copies with one click: a new repo, a new session, a
+# session after /clear. The hub's page cannot read OAM, which wants a sign-in, so it reads this
+# copy from its own site. Columns: key, note, section that holds the block (None: the first block).
+PASTE_TEXTS = [
+    ('repo', 'regole-condivise/onboarding.md', None),
+    ('sessione', 'avvio-dei-progetti/avvio-sessione.md', '## Il testo'),
+    ('clear', 'avvio-dei-progetti/ripresa-sessione.md', '## Il testo'),
+]
+PASTE_COPY = BASE / 'roccobot.github.io' / 'hub' / 'testi-avvio.json'
+
+
+def first_block(text, name, section=None):
+    """The lines of the first fenced block of a note, of any language, after `section` if given."""
+    lines = text.split('\n')
+    start = 0
+    if section is not None:
+        try:
+            start = lines.index(section) + 1
+        except ValueError:
+            raise CompositionError(f'{name}: manca la sezione {section}') from None
+    for n in range(start, len(lines)):
+        if lines[n].startswith('```'):
+            end = next((m for m in range(n + 1, len(lines)) if lines[m].strip() == '```'), None)
+            if end is None:
+                raise CompositionError(f'{name}: blocco di codice non chiuso')
+            return '\n'.join(lines[n + 1:end]).strip('\n')
+    raise CompositionError(f'{name}: manca il blocco di codice da copiare')
+
+
+def build_paste():
+    def read(path):
+        return subprocess.run(['git', '-C', str(AI_MEMORY), 'show', f'HEAD:{path}'],
+                              capture_output=True, text=True, check=True).stdout
+    texts = {'_fonte': 'Generato da One AI Memory con .memo/scripts/oamcopy.py: non si modifica qui.'}
+    for key, note, section in PASTE_TEXTS:
+        texts[key] = first_block(read(note), note, section)
+    return json.dumps(texts, ensure_ascii=False, indent=1) + '\n'
+
+
 def main(argv):
     check = '--check' in argv
     if not (AI_MEMORY / '.git').exists():
@@ -220,6 +262,8 @@ def main(argv):
         if HOME_DIR is not None and HOME_DIR.parent.exists():
             for name, guide, section, start, notice in HOME_COPIES:
                 built.append((HOME_DIR / name, build_home(name, guide, section, start, notice)))
+        if PASTE_COPY is not None and PASTE_COPY.parent.exists():
+            built.append((PASTE_COPY, build_paste()))
     except CompositionError as error:
         print(f'oamcopy: {error}', file=sys.stderr)
         return 2

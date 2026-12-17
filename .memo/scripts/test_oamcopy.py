@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for oamcopy.py: the rule files rebuilt from their notes in One AI Memory."""
+import json
 import subprocess
 import tempfile
 import unittest
@@ -48,14 +49,17 @@ class OamCopyTests(unittest.TestCase):
             subprocess.run(['git', '-C', str(base / 'ai-memory'), *cmd], check=True)
         (base / 'tools' / 'rules').mkdir(parents=True)
         self.target = base / 'tools' / 'rules' / 'Prova.md'
-        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR)
+        self.saved = (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR,
+                      oamcopy.PASTE_COPY)
         self.base = base
         oamcopy.HOME_DIR = None
+        oamcopy.PASTE_COPY = None
         oamcopy.AI_MEMORY, oamcopy.BASE = base / 'ai-memory', base
         oamcopy.COPIES = [(self.target, 'regole-condivise', 'prova.md', r'^prova-\d+\.md$')]
 
     def tearDown(self):
-        oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR = self.saved
+        (oamcopy.AI_MEMORY, oamcopy.BASE, oamcopy.COPIES, oamcopy.HOME_DIR,
+         oamcopy.PASTE_COPY) = self.saved
         self.tmp.cleanup()
 
     def test_parts_lose_their_oam_lines_and_join_in_order(self):
@@ -101,6 +105,25 @@ class OamCopyTests(unittest.TestCase):
                          '# Intro\n\nTesto.\n\n**Regole**\n- chat\n')
         self.assertEqual((home / 'Grok-Bot.md').read_text(encoding='utf-8'),
                          '# Intro\n\nTesto.\n\n**Regole**\n- grok\n')
+        self.assertEqual(oamcopy.main(['--check']), 0)
+
+    def test_the_hub_gets_the_three_texts_to_paste(self):
+        mem = self.base / 'ai-memory'
+        (mem / 'avvio-dei-progetti').mkdir()
+        (mem / 'regole-condivise' / 'onboarding.md').write_text(
+            '# Onboarding\n\nRiassunto.\n\n```markdown\nNuovo repo: \'apici\' e righe.\n```\n', encoding='utf-8')
+        for name, text in (('avvio-sessione.md', 'Avvio.'), ('ripresa-sessione.md', 'Ripresa.')):
+            (mem / 'avvio-dei-progetti' / name).write_text(
+                f'# T\n\nR.\n\n```\nNon questo.\n```\n\n## Il testo\n\n```\n{text}\n```\n\n## Perché\n',
+                encoding='utf-8')
+        for cmd in (['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'p']):
+            subprocess.run(['git', '-C', str(mem), *cmd], check=True)
+        oamcopy.PASTE_COPY = self.base / 'roccobot.github.io' / 'hub' / 'testi-avvio.json'
+        oamcopy.PASTE_COPY.parent.mkdir(parents=True)
+        self.assertEqual(oamcopy.main([]), 0)
+        texts = json.loads(oamcopy.PASTE_COPY.read_text(encoding='utf-8'))
+        self.assertEqual((texts['repo'], texts['sessione'], texts['clear']),
+                         ("Nuovo repo: 'apici' e righe.", 'Avvio.', 'Ripresa.'))
         self.assertEqual(oamcopy.main(['--check']), 0)
 
     def test_check_finds_a_hand_edit_and_the_rewrite_removes_it(self):
