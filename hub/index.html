@@ -154,6 +154,14 @@
           text-underline-offset: .2em; text-decoration-thickness: 1px; }
   a.inl::after { content: ""; position: absolute; inset: -.7rem -.35rem; }
   a.inl:hover { color: var(--link); text-decoration-thickness: 2px; }
+  /* The switch after the three texts to paste: a small dot, not a link to look at. Pressed, the
+     three links take the accent colour and open their notes instead of copying the text. */
+  button.modo { position: relative; z-index: 1; margin-left: .3em; padding: 0; border: 0;
+                background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+  button.modo::after { content: ""; position: absolute; inset: -.7rem -.5rem; }
+  button.modo[aria-pressed="true"] { color: var(--link); font-weight: 700; }
+  .note.apri a[data-testo] { color: var(--link); }
+  button.modo:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
   /* The line of the latest run holds its place from the start, with an invisible character, so it is
      as tall as a line of text and nothing below moves when the run arrives */
   #actions-last:empty::before { content: "\200B"; }
@@ -251,7 +259,7 @@
       <li><a href="https://trello.com/b/QqbH70M5" target="_blank" rel="noopener"><span class="name">Trello</span><span class="note">Bacheca di lavoro degli agenti</span></a></li>
       <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><span class="name">Cloudflare</span><span class="note">I worker dei DF e delle regole condivise</span></a></li>
       <li><div class="tile"><a class="name" href="../design/" target="_blank" rel="noopener">Design System</a><span class="note">Riferimento UI/UX · <a class="inl" href="../ruias/" target="_blank" rel="noopener">Animazioni</a></span></div></li>
-      <li><div class="tile"><a class="name" href="https://one-ai-memory.roccobot-b90.workers.dev" target="_blank" rel="noopener">Memoria AI unificata</a><span class="note"><a class="inl" href="https://github.com/AndrianLeah/one-ai-memory" target="_blank" rel="noopener">Autore</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/onboarding.md" target="_blank" rel="noopener" data-testo="repo" title="Copia il testo per un repo nuovo">+Repo</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/avvio-sessione.md" target="_blank" rel="noopener" data-testo="sessione" title="Copia il testo per una sessione nuova">+Sessione</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/ripresa-sessione.md" target="_blank" rel="noopener" data-testo="clear" title="Copia il testo per riprendere dopo /clear">&gt;Clear</a></span></div></li>
+      <li><div class="tile"><a class="name" href="https://one-ai-memory.roccobot-b90.workers.dev" target="_blank" rel="noopener">Memoria AI unificata</a><span class="note"><a class="inl" href="https://github.com/AndrianLeah/one-ai-memory" target="_blank" rel="noopener">Autore</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/onboarding.md" target="_blank" rel="noopener" data-testo="repo" title="Copia il testo per un repo nuovo">+Repo</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/avvio-sessione.md" target="_blank" rel="noopener" data-testo="sessione" title="Copia il testo per una sessione nuova">+Sessione</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/ripresa-sessione.md" target="_blank" rel="noopener" data-testo="clear" title="Copia il testo per riprendere dopo /clear">&gt;Clear</a><button class="modo" type="button" aria-pressed="false" title="Apri le note invece di copiare i testi">·</button></span></div></li>
     </ul>
     <h3 class="group">Siti e strumenti</h3>
     <ul class="tiles">
@@ -358,9 +366,23 @@
   let testi = null;
   fetch('testi-avvio.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
     .then(d => { testi = d; }).catch(() => {});
+  // The dot after the three links switches them between copying and opening their notes, until
+  // it is pressed again or the page reloads: nothing is remembered.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button.modo');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.closest('.note').classList.toggle('apri', on);
+    for (const a of b.closest('.note').querySelectorAll('a[data-testo]')) {
+      a.dataset.copia ??= a.title;
+      a.title = on ? 'Apri la nota in One AI Memory' : a.dataset.copia;
+    }
+  });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-testo]');
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!a || a.closest('.note.apri') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+        e.button !== 0) return;
     const text = testi && testi[a.dataset.testo];
     if (!text || !navigator.clipboard) return;
     e.preventDefault();
