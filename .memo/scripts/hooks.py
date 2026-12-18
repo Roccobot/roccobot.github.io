@@ -1082,7 +1082,7 @@ def mode_bash(ev):
         if diff.strip():
             rc, out = refcheck('--diff', stdin=diff, cwd=repo)
             if rc:
-                blocca(f'Commit bloccato in {repo.name}: accento reso con apostrofo, caporale vietato o formula fuori '
+                blocca(f'Commit bloccato in {repo.name}: accento reso con apostrofo, caporale vietato, apice curvo o formula fuori '
                        f'regola, nelle righe aggiunte (vale in ogni file, commenti compresi).\n{out}')
             if out:
                 print(out)

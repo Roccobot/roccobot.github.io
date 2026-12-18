@@ -95,8 +95,9 @@ class FrenoTests(unittest.TestCase):
 
 
 class ScheduledRunTests(unittest.TestCase):
-    """Vaglio, Macchine-14: a scheduled run has no `before`, and must check the last day of
-    commits, the ones the push filter let through without a run (the brief of `tools`)."""
+    """Vaglio, Macchine-14: a scheduled run has no `before`, and must check the commits since
+    the run before, the ones the push filter let through without a run (the brief of `tools`).
+    The scheduled callers run once a week, so the window is a week plus one day."""
 
     def commit(self, root, name, hours_ago):
         import os
@@ -109,7 +110,7 @@ class ScheduledRunTests(unittest.TestCase):
             subprocess.run(['git', '-C', str(root), *args], check=True, env=env,
                            capture_output=True)
 
-    def test_scheduled_run_checks_the_last_day(self):
+    def test_scheduled_run_checks_the_last_week(self):
         import contextlib
         import io
         import os
@@ -118,8 +119,10 @@ class ScheduledRunTests(unittest.TestCase):
         subprocess.run(['git', 'init', '-q', str(root)], check=True)
         for args in (['config', 'user.email', 'a@b.c'], ['config', 'user.name', 'prova']):
             subprocess.run(['git', '-C', str(root), *args], check=True)
-        self.commit(root, 'old.txt', 48)
-        self.commit(root, 'one.txt', 20)
+        # Ten days ago: before the run of the week before. Five days ago: after it, and missed
+        # by a window of one day.
+        self.commit(root, 'old.txt', 240)
+        self.commit(root, 'one.txt', 120)
         self.commit(root, 'two.txt', 2)
         here = os.getcwd()
         out = io.StringIO()
@@ -309,6 +312,43 @@ class ArgineTests(unittest.TestCase):
         self.assertEqual(githook.repo_slug('https://github.com/Roccobot/Aomidori.git'), 'Roccobot/Aomidori')
         self.assertEqual(githook.repo_slug('git@github.com:Roccobot/roccobot.github.io.git'), 'Roccobot/roccobot.github.io')
         self.assertIsNone(githook.repo_slug('/tmp/elsewhere'))
+
+
+class OamCommitTests(unittest.TestCase):
+    """The pre-commit of a clone of ai-memory runs refcheck --oam on the staged notes
+    (Revisione-23): a broken link blocks there, and the same note passes in any other repo."""
+
+    def run_hook(self, origin, note):
+        import subprocess
+        import sys
+        root = Path(tempfile.mkdtemp())
+        subprocess.run(['git', 'init', '-q', str(root)], check=True)
+        subprocess.run(['git', '-C', str(root), 'remote', 'add', 'origin', origin], check=True)
+        (root / 'context.md').write_text('# Contesto\n', encoding='utf-8')
+        (root / 'progetti').mkdir()
+        (root / 'progetti' / 'aiv.md').write_text(note, encoding='utf-8')
+        subprocess.run(['git', '-C', str(root), 'add', '-A'], check=True)
+        return subprocess.run([sys.executable, str(Path(__file__).with_name('githook.py')),
+                               'pre-commit'], cwd=root, text=True, capture_output=True, timeout=60)
+
+    def test_a_broken_link_blocks_the_commit_in_ai_memory(self):
+        for origin in ('https://github.com/Roccobot/ai-memory.git', 'git@github.com:Roccobot/ai-memory'):
+            with self.subTest(origin=origin):
+                result = self.run_hook(origin, '- Vedi [manca](progetti/manca.md).\n')
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('rimando OAM non raggiungibile', result.stderr)
+
+    def test_a_sound_note_passes_in_ai_memory(self):
+        result = self.run_hook('https://github.com/Roccobot/ai-memory',
+                               '- Vedi [contesto](context.md).\n')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('refcheck OAM:', result.stdout)
+
+    def test_other_repos_skip_the_memory_check(self):
+        result = self.run_hook('https://github.com/Roccobot/tools',
+                               '- Vedi [manca](progetti/manca.md).\n')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('refcheck OAM', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

@@ -36,6 +36,10 @@ REFCHECK = Path(__file__).resolve().parent / 'refcheck.py'
 DASHES = (chr(0x2014), chr(0x2013))
 
 
+# Days a scheduled run looks back: a week, plus one day of overlap with the run before.
+SCHEDULED_DAYS = 8
+
+
 def git(*args):
     # A diff can hold bytes that are not UTF-8 (third-party sources in Latin-1, like Little CMS in
     # AIV): they are replaced, so the hook checks the rest instead of stopping on a decode error.
@@ -71,7 +75,7 @@ def check_diff(diff):
     if diff.strip():
         rc, out = refcheck('--diff', stdin=diff)
         if rc:
-            problems.append('accento reso con apostrofo, caporale vietato o formula fuori regola, nelle righe '
+            problems.append('accento reso con apostrofo, caporale vietato, apice curvo o formula fuori regola, nelle righe '
                             f'aggiunte (vale in ogni file, commenti compresi).\n{out}')
     touched = re.findall(r'^\+\+\+ b/(.+)$', diff, flags=re.M)
     # A new version of a file of rules/ goes with a line in rules/Changelog.md, the short log
@@ -462,13 +466,15 @@ def main(argv):
         return pre_push(argv[1], argv[2], sys.stdin.read().splitlines())
     if mode == 'ci' and len(argv) == 3:
         base, head = argv[1], argv[2]
-        # A scheduled run has no BASE: it checks the commits of the last 25 hours, the ones a
+        # A scheduled run has no BASE: it checks the commits of the last 8 days, the ones a
         # push filter let through without a run (in tools, the brief: Vaglio, Macchine-14). The
-        # extra hour overlaps the run of the day before, so a late run leaves no gap.
+        # scheduled callers run once a week, on Monday (core-sync of tools, the dependencies
+        # check, ai-memory); the extra day overlaps the run of the week before, so a late run
+        # leaves no gap.
         if not base.strip('0') and os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
-            recent = git('rev-list', '--since=25 hours ago', head).split()
+            recent = git('rev-list', f'--since={SCHEDULED_DAYS} days ago', head).split()
             if not recent:
-                print('controllo delle regole: nessun commit nelle ultime 25 ore')
+                print(f'controllo delle regole: nessun commit negli ultimi {SCHEDULED_DAYS} giorni')
                 return 0
             base = f'{recent[-1]}~1'
         # A new branch has no BASE (all zeros): then only HEAD itself is checked.
