@@ -109,6 +109,19 @@ a `hub/` per i segnalibri vecchi.
   lo inverte per la sola pagina aperta, senza pulsanti e senza memorizzare niente.
 - **La tessera `GitHub Actions`** legge `GET /actions` del Worker `rules-proxy`; testi, soglie dei
   colori e importi sono in `hub/index.html` e nel Worker.
+- **La tessera `Memoria AI unificata`** ha in una riga `Autore`, poi i tre testi da incollare:
+  `+Repo`, `+Sessione` e `>Clear`. Un clic su uno dei tre copia il suo testo e lo dice sul link per
+  un momento; con un tasto modificatore, o senza i testi, il link apre la sua nota in One AI
+  Memory. Il pallino al margine destro della riga, il più lontano possibile da `>Clear`, è un
+  interruttore voluto semi-nascosto: acceso, i tre link
+  diventano blu (lontano dal verde degli altri link; per scelta del titolare il colore vive solo qui,
+  fuori dal design system) e aprono le loro note; si spegne con un altro clic o ricaricando, e
+  non si memorizza. I testi li legge da `hub/testi-avvio.json`, una copia generata da `oamcopy.py` (One AI
+  Memory vuole l'accesso, e la pagina non lo ha), e la copia avviene dentro il clic perché Safari
+  lo chiede. La rigenera ogni ora il flusso `testi-avvio` dell'hub (`oamcopy.py --testi`), che
+  gira qui perché un repo pubblico non consuma minuti, col token `AI_MEMORY_READ_TOKEN` che legge
+  soltanto `ai-memory`; senza il token la corsa lo dice e resta verde. È l'unica a scriverla: la
+  corsa giornaliera delle copie di `tools` la lascia fuori (`oamcopy.py --senza-testi`).
 - **Il marchio della pagina e della favicon** è centrato sul riquadro del disegno, non con la
   centratura ponderata, per scelta del titolare. La favicon è un tondo pieno `#43B59E` col segno in
   negativo, il tracciato di `design/assets/mark/tian-turchese.svg` senza modifiche; `favicon.png` e
