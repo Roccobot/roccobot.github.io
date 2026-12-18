@@ -204,9 +204,11 @@
     GitHub ne avvisa il proprietario.
     - **In `tools` il brief non fa partire la corsa** (dal 2026-11-13, `Vaglio`, Macchine-14): il
       repo è privato, ogni corsa si paga, e il brief si scrive decine di volte al giorno. Il push
-      che tocca solo `.memo/LATEST.md` è filtrato, e una corsa a orario al giorno controlla i
-      commit delle ultime 25 ore (`githook.py ci` senza base, con `GITHUB_EVENT_NAME=schedule`),
-      compreso il brief scritto dal Worker, che non passa dagli hook.
+      che tocca solo `.memo/LATEST.md` è filtrato, e la corsa a orario, una alla settimana il
+      lunedì (`core-sync.yml`), controlla i commit degli ultimi 8 giorni (`githook.py ci` senza
+      base, con `GITHUB_EVENT_NAME=schedule`; `SCHEDULED_DAYS`), compreso il brief scritto dal
+      Worker, che non passa dagli hook: una settimana più un giorno, perché una corsa in ritardo
+      non lasci scoperto niente.
     - **Le prove degli script dell'hub girano solo nell'hub** (stesso giorno, Macchine-15): negli
       altri repo esercitano codice che quella corsa non ha cambiato.
     - **Su una PR il confronto parte dalla base comune** (`base...head`, Macchine-16): così una

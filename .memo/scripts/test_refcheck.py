@@ -952,5 +952,128 @@ class OamGrowthTests(unittest.TestCase):
         self.assertIn('oltre la soglia di 100', out)
 
 
+class CurlyQuoteDiffTests(unittest.TestCase):
+    """--diff blocks a curly apostrophe or quote in the added lines of a file people read
+    (Revisione-08), and lets through the uses that name the character instead of writing with it."""
+
+    @staticmethod
+    def diff(path, line):
+        return ('diff --git a/%s b/%s\n--- a/%s\n+++ b/%s\n@@ -1 +1 @@\n-old\n+%s\n'
+                % (path, path, path, path, line))
+
+    def run_diff(self, path, line):
+        with tempfile.TemporaryDirectory() as empty:
+            return subprocess.run([sys.executable, str(SCRIPT), '--diff'],
+                                  input=self.diff(path, line), text=True, capture_output=True,
+                                  cwd=empty, timeout=30)
+
+    def test_curly_quotes_in_prose_block(self):
+        cases = [('Difform/privacy.html', '<p>L\u2019app non raccoglie dati.</p>'),
+                 ('docs/Guida.md', 'Il file si chiama \u201cprova\u201d.'),
+                 ('app.js', "el.textContent = 'L\u2019elenco \u00e8 vuoto';"),
+                 ('note.txt', 'Un\u2018altra riga.')]
+        for path, line in cases:
+            with self.subTest(path=path):
+                result = self.run_diff(path, line)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn('apici curvi', result.stdout)
+
+    def test_uses_that_name_the_character_pass(self):
+        cases = [('RoccobotOS/Characters.html', '<td class="c">\u2018</td>'),
+                 ('ENFRoccobot.user.js', "const q = s.replace(/[\u2018\u2019]/g, \"'\");"),
+                 ('docs/Guida.md', 'Si scrive `l\u2019app` solo per nominare il carattere.'),
+                 ('scripts/js-tests/fixtures/marks.html', '<p>L\u2019app.</p>'),
+                 ('build.py', "CURLY = '\u2019'")]
+        for path, line in cases:
+            with self.subTest(path=path):
+                result = self.run_diff(path, line)
+                self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class OamLinkTests(unittest.TestCase):
+    """refcheck --oam (Revisione-23): a missing context.md, a link to a note that is not there or
+    that the server refuses for its size, and the staged notes in place of the working tree."""
+
+    def run_oam(self, notes, context=True, staged=False, unstaged=None):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = {'context.md': '# Contesto\n', **notes} if context else dict(notes)
+            for name, text in files.items():
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(text, encoding='utf-8')
+            args = [tmp]
+            if staged:
+                subprocess.run(['git', 'init', '-q', tmp], check=True)
+                subprocess.run(['git', '-C', tmp, 'add', '-A'], check=True)
+                args.append('--staged')
+            for name, text in (unstaged or {}).items():
+                (root / name).write_text(text, encoding='utf-8')
+            out, err = io.StringIO(), io.StringIO()
+            saved = os.environ.pop('GITHUB_STEP_SUMMARY', None)
+            try:
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = refcheck.main_oam(args)
+            finally:
+                if saved is not None:
+                    os.environ['GITHUB_STEP_SUMMARY'] = saved
+            return code, out.getvalue(), err.getvalue()
+
+    def test_a_memory_without_context_is_a_defect(self):
+        code, _, err = self.run_oam({'progetti/aiv.md': '# AIV\n'}, context=False)
+        self.assertEqual(code, 1)
+        self.assertIn('context.md mancante', err)
+
+    def test_links_to_present_notes_pass(self):
+        host = 'https://' + refcheck.OAM_HOST + '/memory/'
+        code, out, err = self.run_oam({
+            'progetti/aiv.md': '# AIV\n',
+            'regole-di-progetto/aiv/rules.md': '- La scheda: [AIV](./progetti/aiv.md).\n'
+                                               '- Da fuori: [AIV](' + host + 'progetti/aiv.md).\n'
+                                               '- Un altro sito: [x](https://example.com/a.md).\n'
+                                               '- Dalla radice: [AIV](progetti/aiv.md).\n'})
+        self.assertEqual(code, 0, err)
+        self.assertIn('rimandi interni', out)
+
+    def test_a_link_to_a_missing_note_is_a_defect(self):
+        host = 'https://' + refcheck.OAM_HOST + '/memory/'
+        for link in ('progetti/manca.md', host + 'progetti/manca.md'):
+            with self.subTest(link=link):
+                code, _, err = self.run_oam({'progetti/aiv.md': f'- Vedi [manca]({link}).\n'})
+                self.assertEqual(code, 1)
+                self.assertIn('progetti/aiv.md:1: rimando OAM non raggiungibile', err)
+
+    def test_a_link_to_a_note_the_server_refuses_is_a_defect(self):
+        saved = dict(refcheck.shared.OAM_NOTE_EXCEPTIONS)
+        # The limit of the note is raised above what the server serves, so the only defect left
+        # is the link: a note past OAM_MAX_BYTES cannot be read.
+        refcheck.shared.OAM_NOTE_EXCEPTIONS['progetti/grande.md'] = (refcheck.OAM_MAX_BYTES * 2, 'prova')
+        try:
+            code, _, err = self.run_oam({
+                'progetti/grande.md': 'x' * (refcheck.OAM_MAX_BYTES + 1),
+                'progetti/aiv.md': '- Vedi [grande](progetti/grande.md).\n'})
+            code_ok, _, err_ok = self.run_oam({
+                'progetti/grande.md': 'x' * refcheck.OAM_MAX_BYTES,
+                'progetti/aiv.md': '- Vedi [grande](progetti/grande.md).\n'})
+        finally:
+            refcheck.shared.OAM_NOTE_EXCEPTIONS.clear()
+            refcheck.shared.OAM_NOTE_EXCEPTIONS.update(saved)
+        self.assertEqual(code, 1)
+        self.assertIn('rimando OAM non raggiungibile: progetti/grande.md', err)
+        self.assertEqual(code_ok, 0, err_ok)
+
+    def test_staged_reads_the_index_not_the_working_tree(self):
+        broken = '- Vedi [manca](progetti/manca.md).\n'
+        code, _, err = self.run_oam({'progetti/aiv.md': '# AIV\n'}, staged=True,
+                                    unstaged={'progetti/aiv.md': broken})
+        self.assertEqual(code, 0, err)
+        code, _, err = self.run_oam({'progetti/aiv.md': broken}, staged=True,
+                                    unstaged={'progetti/aiv.md': '# AIV\n'})
+        self.assertEqual(code, 1)
+        self.assertIn('rimando OAM non raggiungibile', err)
+
+
 if __name__ == '__main__':
     unittest.main()

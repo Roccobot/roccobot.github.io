@@ -1823,6 +1823,35 @@ def diff_quote_defects(text, path, added_lines):
             if n in touched and "caporali" in reason]
 
 
+# Curly apostrophes and quotes in the added lines of the files people read (Revisione-08): a
+# page with a curly apostrophe went online because `--diff` checked only accents, caporali and
+# formulas, and the straight apostrophe is a rule that admits no exception. Code spans and fenced
+# blocks are skipped by `char_defects`, as for the dashes; three uses that name the character
+# instead of writing with it are skipped here: a cell or element that holds the character alone
+# (the character tables of RoccobotOS), a regex character class in a script, and test fixtures.
+CURLY_QUOTES = ("\u2018", "\u2019", "\u201c", "\u201d")
+CURLY_SUFFIXES = (".html", ".md", ".js", ".txt")
+
+
+def curly_quote_defects(text, path):
+    """Curly quotes in the added lines of a readable file: [(line, column, character, reason)]."""
+    if not path.endswith(CURLY_SUFFIXES) or "/fixtures/" in "/" + path:
+        return []
+    lines = text.splitlines()
+    out = []
+    for n, col, ch, reason in char_defects(text):
+        if ch not in CURLY_QUOTES:
+            continue
+        line = lines[n - 1]
+        if re.search(r">\s*" + re.escape(ch) + r"\s*<", line):
+            continue
+        if path.endswith(".js") and re.search(r"\[[^\]\s]*" + re.escape(ch) + r"[^\]\s]*\]",
+                                              line):
+            continue
+        out.append((n, col, ch, reason))
+    return out
+
+
 def main_diff():
     """Modo `--diff`: controlla le RIGHE AGGIUNTE di un `git diff` (file o stdin), in OGNI file.
 
@@ -1896,6 +1925,8 @@ def main_diff():
                     caporali.append((hunk[n - 1][1], ch, motivo))
         for line, ch, motivo in caporali:
             blocca.append((f, line.strip()[:100], etichetta(ch), motivo))
+        for n, col, ch, motivo in curly_quote_defects(testo, f):
+            blocca.append((f, righe[n - 1].strip()[:100], etichetta(ch), motivo))
         for n, col, ch, motivo in char_defects(testo):
             # ⚠️ Due uscite, e stanno QUI e non in `char_defects` per la stessa ragione: il
             # modo a file intero gira sui soli file di REGOLE, che sono prosa italiana, e là
@@ -1937,10 +1968,12 @@ def main_diff():
         for f, riga, tok, motivo in avvisi:
             print(f"   {f}: {tok}\n      {riga}\n      {motivo}")
     if not blocca:
-        print(f"diffcheck: nessun accento, caporale o formula fuori regola nelle righe aggiunte "
+        print(f"diffcheck: nessun accento, caporale, apice curvo o formula fuori regola nelle "
+              f"righe aggiunte "
               f"({sum(len(v) for v in aggiunte.values())} righe in {len(aggiunte)} file)")
         return 0
-    print(f"\n!! accenti, caporali o formule fuori regola nelle righe aggiunte: {len(blocca)}")
+    print(f"\n!! accenti, caporali, apici curvi o formule fuori regola nelle righe aggiunte: "
+          f"{len(blocca)}")
     for f, riga, tok, motivo in blocca:
         print(f"   {f}: {tok} -> {motivo}\n      {riga}")
     return 1
