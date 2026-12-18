@@ -97,6 +97,10 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   menta `#EBFFF7` su turchese `#43B59E`, e l'inversa, coi due colori scambiati. La piastrella è
   un supercerchio disegnato nel file, e non un quadrato con gli angoli arrotondati: non si rifà
   con un `border-radius` e non si ritaglia.
+  - `roccobot-icon.png` è l'icona positiva resa in PNG da 288 × 288 px, quattro volte i 72 px a
+    cui la mostra la firma email del titolare (`hub/signature/signature.html`), che la chiama col
+    suo indirizzo: Gmail non mostra gli SVG. Né `build.py` né `assets.py` la scrivono; l'indirizzo
+    non cambia, e se cambia l'icona il PNG si rifà alla stessa misura.
 - **Il logotipo** (`design/assets/wordmark/`): il segno seguito dal nome, in tre versioni. Su
   chiaro le lettere sono nere al 60% e il segno turchese; su scuro le lettere sono `#FCFBF8` al
   70% e il segno turchese; sul turchese le lettere sono `#FCFBF8` al 70% e il segno menta. Le
