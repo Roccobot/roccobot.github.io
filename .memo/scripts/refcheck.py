@@ -112,7 +112,8 @@ def stato_in_oam(p):
 
 PROGETTI = {nome: _clone(nome) for nome in (
     "earthsea", "arda", "ratiolab", "CleanSVG", "ABP", "userscripts", "RoccobotOS",
-    "cheparolae", "Aomidori", "rocco.bot", "Haul", "CraftLook", "Roccobot", "monochromenewtab", "Difform")}
+    "cheparolae", "Aomidori", "rocco.bot", "Haul", "CraftLook", "Roccobot", "monochromenewtab", "Difform",
+    "Nami")}
 
 RULEFILES = [
     SITO / "CLAUDE.md",
@@ -874,7 +875,7 @@ NOMI_PROGETTI = {"earthsea": ("Terramare",), "arda": ("Arda",), "ratiolab": ("Ra
                  "Haul": ("Haul",), "CraftLook": ("ArtCraft Quick Look", "CraftLook"),
                  "Roccobot": ("profilo GitHub",),
                  "monochromenewtab": ("Monochrome New Tab", "monochromenewtab"),
-                 "Difform": ("Difform",)}
+                 "Difform": ("Difform",), "Nami": ("Nami",)}
 
 
 def cita_progetto_assente(righe, i, intorno=1):
