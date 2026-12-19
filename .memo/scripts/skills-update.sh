@@ -31,6 +31,18 @@ DEST="$RADICE/.agents/skills"
 # Copiate a mano da un repo che non è in PACCHETTI: lo script non le aggiorna e non le segnala come
 # 'ritirate' e non le cancella (la corsa del 2026-10-26 segnalò così `security-audit`, di Cloudflare).
 MANUALI=(security-audit)
+# Skill che partono solo quando l'utente le chiama per nome (`/nome`): l'intestazione riceve
+# `disable-model-invocation: true`, così la descrizione esce dall'elenco che ogni sessione legge
+# all'avvio. Gli autori non la scrivono, quindi la rimette lo script a ogni aggiornamento. Una
+# skill che deve restare automatica non entra qui (scelta dell'utente).
+SOLO_A_MANO=(
+  answer-first voiceprint humanizer stop-slop
+  hallmark frontend-slides slides banner-design brand design design-system ui-styling
+  tdd-red-green-refactor typed-service-contracts
+  understand understand-chat understand-dashboard understand-diff understand-domain
+  understand-explain understand-figma understand-knowledge understand-onboard archify-pr
+  grilling
+)
 # 'VoltAgent/awesome-design-md' non c'è di proposito: non porta nessun SKILL.md, quindi non è
 # una skill ma una raccolta di documenti.
 PACCHETTI=(
@@ -57,6 +69,34 @@ PACCHETTI=(
   # 2026-10-30, Wayfinder-01).
   mattpocock/skills:wayfinder,grilling,domain-modeling,research,prototype,setup-matt-pocock-skills
 )
+
+# Dopo la copia: la riga che tiene fuori dall'elenco le skill di SOLO_A_MANO. Si può lanciare da
+# sola, con `--solo-a-mano`, per riapplicarla senza riscaricare niente.
+solo_a_mano() {
+  for n in "${SOLO_A_MANO[@]}"; do
+    f="$DEST/$n/SKILL.md"
+    if [ ! -f "$f" ]; then echo "SOLO A MANO: manca   $n"; continue; fi
+    python3 - "$f" <<'PY'
+import re, sys
+p = sys.argv[1]
+t = open(p, encoding='utf-8').read()
+m = re.match(r'---\n(.*?)\n---\n', t, re.S)
+if not m:
+    print(f'SOLO A MANO: intestazione non trovata   {p}')
+    sys.exit(0)
+head = m.group(1)
+if re.search(r'^disable-model-invocation:\s*true\s*$', head, re.M):
+    sys.exit(0)
+head = re.sub(r'^disable-model-invocation:.*\n?', '', head, flags=re.M).rstrip('\n')
+open(p, 'w', encoding='utf-8').write('---\n' + head + '\ndisable-model-invocation: true\n---\n' + t[m.end():])
+PY
+  done
+}
+
+if [ "${1:-}" = "--solo-a-mano" ]; then
+  solo_a_mano
+  exit 0
+fi
 
 LAVORO="$(mktemp -d)"
 trap 'rm -rf "$LAVORO"' EXIT
@@ -90,3 +130,5 @@ for d in "$DEST"/*/; do
   # segnala e non si cancella.
   if [ "$FALLITI" -gt 0 ]; then echo "NON PIÙ FORNITA (forse: pacchetto fallito, non rimossa)   $n"; else rm -rf "${DEST:?}/$n"; echo "RIMOSSA   $n"; fi
 done
+
+solo_a_mano

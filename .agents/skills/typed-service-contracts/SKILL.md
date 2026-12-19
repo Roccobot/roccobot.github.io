@@ -1,6 +1,7 @@
 ---
 name: typed-service-contracts
 description: Architecture standard for building robust, type-safe TypeScript services using the "Spec and Handler" pattern. Use when building CLIs, libraries, or complex business logic.
+disable-model-invocation: true
 ---
 
 # Typed Service Contracts (Spec & Handler Pattern)

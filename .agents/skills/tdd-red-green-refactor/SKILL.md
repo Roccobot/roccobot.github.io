@@ -4,6 +4,7 @@ description: >
   Enforces a disciplined Red-Green-Refactor (TDD) workflow in TypeScript/Node.js. 
   Use this whenever creating new features, fixing bugs, or migrating logic to ensure 
   high-quality, verifiable implementations.
+disable-model-invocation: true
 ---
 
 # Red-Green-Refactor (TDD) Skill: TypeScript Edition

@@ -1,6 +1,7 @@
 ---
 name: voiceprint
 description: Use when writing an article, newsletter, blog post or long social post that must genuinely be the user's own writing. Triggers on "voiceprint", "write this in my voice", "turn my recording into an article", "cut my transcript down", "make this actually mine", "write from my video". Turns the user's own spoken words into a finished piece by cutting, never by composing.
+disable-model-invocation: true
 ---
 
 # voiceprint

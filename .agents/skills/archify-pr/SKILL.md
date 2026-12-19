@@ -5,6 +5,7 @@ license: Apache-2.0
 metadata:
   version: "3.3"
   author: tt-a1i
+disable-model-invocation: true
 ---
 
 # Archify PR

@@ -8,6 +8,7 @@ description: |
 license: MIT
 metadata:
   version: "4.0.0"
+disable-model-invocation: true
 ---
 
 # Humanizer: remove AI writing patterns

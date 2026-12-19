@@ -1,6 +1,7 @@
 ---
 name: answer-first
 description: Shape every answer so the action comes first. Use when the user asks for output that is short, skimmable, action-led or "no waffle", and apply it for the whole conversation once invoked, not just one reply. Triggers on "answer first", "no preamble", "no waffle", "keep it short", "just tell me what to do", "cut the fluff", "ADHD mode", or any request to stop burying the answer in paragraph four.
+disable-model-invocation: true
 ---
 
 # answer-first
