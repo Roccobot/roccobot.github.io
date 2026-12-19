@@ -2,6 +2,8 @@
 """Validate and exercise the actual agent feedback page, including persistence and import."""
 import base64
 import colorsys
+import concurrent.futures
+import contextlib
 import functools
 import sys
 import html
@@ -138,9 +140,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def launch_chromium(pw, missing):
-    """Chromium for every check, found where every tool looks for it (`browser.py`). Without it the
-    check fails with `missing`, which says what could not be verified."""
+def _launch(pw, missing):
     # Let Playwright select its matching headless shell when its browser is installed.
     if Path(pw.chromium.executable_path).is_file():
         return pw.chromium.launch(args=['--no-sandbox'])
@@ -150,18 +150,80 @@ def launch_chromium(pw, missing):
     return pw.chromium.launch(executable_path=browser_path, args=['--no-sandbox'])
 
 
+class _Shared:
+    """One Playwright and one Chromium for every check of a run: starting them costs about half a
+    second each time, and the checks open about twenty. Each check still gets contexts of its own,
+    which share nothing (storage, permissions, viewport), and closes them when it is done."""
+    playwright = None
+    browser = None
+
+
+@contextlib.contextmanager
+def shared_playwright():
+    """The Playwright of this run, started once and stopped by `check()` when it ends."""
+    if _Shared.playwright is None:
+        from playwright.sync_api import sync_playwright
+        _Shared.playwright = sync_playwright().start()
+    yield _Shared.playwright
+
+
+def _stop_shared():
+    if _Shared.browser is not None:
+        _Shared.browser.close()
+    if _Shared.playwright is not None:
+        _Shared.playwright.stop()
+    _Shared.playwright = _Shared.browser = None
+
+
+class _Borrowed:
+    """The shared Chromium as one check sees it: what it opens is closed by its close(), and the
+    browser stays up for the next check."""
+    def __init__(self, browser):
+        self._browser = browser
+        self._contexts = []
+
+    def new_context(self, **options):
+        context = self._browser.new_context(**options)
+        self._contexts.append(context)
+        return context
+
+    def new_page(self, **options):
+        return self.new_context(**options).new_page()
+
+    def close(self):
+        for context in self._contexts:
+            try:
+                context.close()
+            except Exception:
+                pass
+        self._contexts = []
+
+    def __getattr__(self, name):
+        return getattr(self._browser, name)
+
+
+def launch_chromium(pw, missing):
+    """Chromium for every check, found where every tool looks for it (`browser.py`). Without it the
+    check fails with `missing`, which says what could not be verified. With the shared Playwright
+    it lends the run's one Chromium; with another (a thread of its own) it starts one."""
+    if pw is not _Shared.playwright:
+        return _launch(pw, missing)
+    if _Shared.browser is None:
+        _Shared.browser = _launch(pw, missing)
+    return _Borrowed(_Shared.browser)
+
+
 def check_attachment_buttons(path):
     """Rinomina and Elimina stay inside their attachment card at every width (his screenshot of
     2026-10-09: in the side column of Altro, on a desktop, the two rows ran out of their cards
     and over each other). Two images in Altro, measured at the widths of a desktop and a phone."""
-    from playwright.sync_api import sync_playwright
     with tempfile.TemporaryDirectory() as temporary:
         files = []
         for name in ['etichetta.png', 'pillola.png']:
             file = Path(temporary) / name
             file.write_bytes(PIXEL_PNG)
             files.append(str(file))
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: tasti degli allegati non verificati.')
             for width in [390, 800, 1024, 1280, 1440, 1920]:
                 page = engine.new_page(viewport={'width': width, 'height': 900})
@@ -182,7 +244,6 @@ def check_altro_reaches_last_attachment(path):
     """On a desktop the wheel over Altro brings the last attachment, buttons included, into view,
     and the page does not move (his screenshot of 2026-10-10: with the page at the top, Altro's end
     was under the bottom edge of the window, so Rinomina and Elimina could not be reached)."""
-    from playwright.sync_api import sync_playwright
     measure = """() => { const altro = document.querySelector('#extra-section');
         const figures = altro.querySelectorAll('.image-list figure');
         const last = figures[figures.length - 1].getBoundingClientRect();
@@ -194,7 +255,7 @@ def check_altro_reaches_last_attachment(path):
             file = Path(temporary) / name
             file.write_bytes(PIXEL_PNG)
             files.append(str(file))
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: scorrimento di Altro non verificato.')
             for width, height in [(1280, 800), (1440, 900), (1920, 1080)]:
                 page = engine.new_page(viewport={'width': width, 'height': height})
@@ -231,7 +292,7 @@ def check_attachment_kinds(path):
     in Altro only, where the field set no limit). A JSON and a text file come with no type, as a
     browser may give them, and the extension decides. A file past 8 MB is refused with a message
     that names it and the limits, and a file named MP4 that is not one is refused."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     zipped = io.BytesIO()
     with zipfile.ZipFile(zipped, 'w') as container:
         container.writestr('pagina.txt', 'ciao')
@@ -242,7 +303,7 @@ def check_attachment_kinds(path):
         ('nota.md', 'text/markdown', b'# Nota\n'), ('dati.json', '', b'{"a": 1}\n'),
         ('clip.mp4', 'video/mp4', mp4), ('registro.txt', '', b'riga\n'),
         ('schema.PDF', '', b'%PDF-1.7\n%%EOF\n')]]
-    with sync_playwright() as pw:
+    with shared_playwright() as pw:
         engine = launch_chromium(pw, 'Chromium non disponibile: tipi di allegato non verificati.')
         page = engine.new_page(viewport={'width': 1280, 'height': 900})
         page.goto(Path(path).resolve().as_uri())
@@ -278,7 +339,7 @@ def check_id_contrast(path):
     color, the card's ground and the opacity are read from the page and blended. The Mac's page may
     have no labels or questions, so the check builds a synthetic page with both, with the real
     generator, template and style."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     import subprocess
     import sys
     folder = Path(path).resolve().parent
@@ -294,7 +355,7 @@ def check_id_contrast(path):
         page_copy = stage / Path(path).name
         subprocess.run([sys.executable, str(BUILD),
                         '--source', str(source), '--output', str(page_copy)], check=True, stdout=subprocess.DEVNULL)
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: contrasto delle sigle non verificato.')
             for scheme in ['light', 'dark']:
                 page = engine.new_page(viewport={'width': 390, 'height': 900}, color_scheme=scheme)
@@ -357,9 +418,9 @@ def check_selection_colors(path):
     page's ink on it). Measured on the pixels of a real selection, in a test's field and in the
     device's text field, in the theme of the system and in the one T turns the page to: an early
     preview gave light text on the dark page. The expected pair is read from a pressed outcome."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     from collections import Counter
-    with sync_playwright() as pw:
+    with shared_playwright() as pw:
         engine = launch_chromium(pw, 'Chromium non disponibile: colori della selezione non verificati.')
         for system, flip in [('light', False), ('dark', False), ('light', True), ('dark', True)]:
             page = engine.new_page(viewport={'width': 1280, 'height': 900}, color_scheme=system, device_scale_factor=2)
@@ -420,7 +481,7 @@ def check_keyboard_focus(path):
     once for each kind of control (the same name, state and card: Android's page repeats the same
     four format keys on 55 labels): the band around its box keeps its pixels (no ring), and the
     pixels inside change, fields excepted, where the caret is the sign."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     zipped = io.BytesIO()
     with zipfile.ZipFile(zipped, 'w') as container:
         container.writestr('pagina.txt', 'ciao')
@@ -445,78 +506,89 @@ def check_keyboard_focus(path):
         return {box: [box.left, box.top, box.width, box.height], ring, shadow: getComputedStyle(shown).boxShadow,
                 field, visible: el.matches(':focus-visible')}; }"""
     margin = 8
-    with sync_playwright() as pw:
-        engine = launch_chromium(pw, 'Chromium non disponibile: navigazione con la tastiera non verificata.')
-        for scheme in ['light', 'dark']:
-            for width in [1280, 390]:
-                page = engine.new_page(viewport={'width': width, 'height': 900}, color_scheme=scheme)
-                page.goto(Path(path).resolve().as_uri())
-                expect(page.locator('#save')).to_be_enabled()
-                first = page.locator('.card.test').first
-                first.locator('input.images').set_input_files(files)
-                expect(first.locator('.image-list figure')).to_have_count(2)
-                page.locator('#extra-section input.images').set_input_files(files[:1])
-                expect(page.locator('#extra-section .image-list figure')).to_have_count(1)
-                first.locator('[data-status="Tutto OK"]').click()
-                if page.locator('#questions .choice').count():
-                    page.locator('#questions .choice').first.click()
-                page.mouse.move(0, 0)
-                page.evaluate('document.activeElement.blur(); window.scrollTo(0, 0)')
-                problems, walked, shot = [], 0, set()
-                for _ in range(2000):
-                    page.keyboard.press('Tab')
-                    reached = page.evaluate(reach)
-                    if not reached:
-                        break
-                    walked += 1
-                    name = reached['name']
-                    focused = page.evaluate_handle('document.activeElement')
-                    # The page answers a scroll on the next frame (Altro's height, the keys of the
-                    # pill): two frames, or the two shots below catch it moving.
-                    page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
-                    now = focused.evaluate(state)
-                    if not now['visible']:
-                        problems.append(f'{name}: raggiunto col Tab ma senza :focus-visible')
-                    if now['ring']:
-                        problems.append(f'{name}: ha un contorno')
-                    left, top, w, h = now['box']
-                    clip_left, clip_top = max(0, left - margin), max(0, top - margin)
-                    clip = {'x': clip_left, 'y': clip_top,
-                            'width': min(width, left + w + margin) - clip_left,
-                            'height': min(900, top + h + margin) - clip_top}
-                    if clip['width'] < 2 or clip['height'] < 2:
-                        problems.append(f'{name}: raggiunto col Tab ma fuori dalla finestra')
+
+    def walk(scheme, width):
+        # A thread of its own needs a Playwright of its own: the shared one is bound to the
+        # thread that started it.
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            engine = _launch(pw, 'Chromium non disponibile: navigazione con la tastiera non verificata.')
+            page = engine.new_page(viewport={'width': width, 'height': 900}, color_scheme=scheme)
+            page.goto(Path(path).resolve().as_uri())
+            expect(page.locator('#save')).to_be_enabled()
+            first = page.locator('.card.test').first
+            first.locator('input.images').set_input_files(files)
+            expect(first.locator('.image-list figure')).to_have_count(2)
+            page.locator('#extra-section input.images').set_input_files(files[:1])
+            expect(page.locator('#extra-section .image-list figure')).to_have_count(1)
+            first.locator('[data-status="Tutto OK"]').click()
+            if page.locator('#questions .choice').count():
+                page.locator('#questions .choice').first.click()
+            page.mouse.move(0, 0)
+            page.evaluate('document.activeElement.blur(); window.scrollTo(0, 0)')
+            problems, walked, shot = [], 0, set()
+            for _ in range(2000):
+                page.keyboard.press('Tab')
+                reached = page.evaluate(reach)
+                if not reached:
+                    break
+                walked += 1
+                name = reached['name']
+                focused = page.evaluate_handle('document.activeElement')
+                # The page answers a scroll on the next frame (Altro's height, the keys of the
+                # pill): two frames, or the two shots below catch it moving.
+                page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
+                now = focused.evaluate(state)
+                if not now['visible']:
+                    problems.append(f'{name}: raggiunto col Tab ma senza :focus-visible')
+                if now['ring']:
+                    problems.append(f'{name}: ha un contorno')
+                left, top, w, h = now['box']
+                clip_left, clip_top = max(0, left - margin), max(0, top - margin)
+                clip = {'x': clip_left, 'y': clip_top,
+                        'width': min(width, left + w + margin) - clip_left,
+                        'height': min(900, top + h + margin) - clip_top}
+                if clip['width'] < 2 or clip['height'] < 2:
+                    problems.append(f'{name}: raggiunto col Tab ma fuori dalla finestra')
+                    continue
+                measure = not now['field'] and reached['kind'] not in shot
+                shot.add(reached['kind'])
+                # A screenshot waits for a new frame of its own; without one, blur(), the
+                # reading at rest and the focus back are one call.
+                if measure:
+                    row, on_focus = screen_pixels(page, clip)
+                    focused.evaluate('(el) => el.blur()')
+                    _, at_rest = screen_pixels(page, clip)
+                rest = focused.evaluate(f'(el) => {{ el.blur(); const rest = ({state})(el); el.focus({{preventScroll: true}}); return rest; }}')
+                if rest['shadow'] != now['shadow']:
+                    problems.append(f"{name}: ombra aggiunta dal fuoco ({now['shadow']})")
+                if not measure:
+                    continue
+                inside = band = 0
+                for index, (a, b) in enumerate(zip(on_focus, at_rest)):
+                    if max(abs(x - y) for x, y in zip(a, b)) <= 8:
                         continue
-                    measure = not now['field'] and reached['kind'] not in shot
-                    shot.add(reached['kind'])
-                    # A screenshot waits for a new frame of its own; without one, blur(), the
-                    # reading at rest and the focus back are one call.
-                    if measure:
-                        row, on_focus = screen_pixels(page, clip)
-                        focused.evaluate('(el) => el.blur()')
-                        _, at_rest = screen_pixels(page, clip)
-                    rest = focused.evaluate(f'(el) => {{ el.blur(); const rest = ({state})(el); el.focus({{preventScroll: true}}); return rest; }}')
-                    if rest['shadow'] != now['shadow']:
-                        problems.append(f"{name}: ombra aggiunta dal fuoco ({now['shadow']})")
-                    if not measure:
-                        continue
-                    inside = band = 0
-                    for index, (a, b) in enumerate(zip(on_focus, at_rest)):
-                        if max(abs(x - y) for x, y in zip(a, b)) <= 8:
-                            continue
-                        x, y = clip_left + index % row, clip_top + index // row
-                        if left + 0.5 <= x < left + w - 0.5 and top + 0.5 <= y < top + h - 0.5:
-                            inside += 1
-                        elif not (left - 2 <= x < left + w + 2 and top - 2 <= y < top + h + 2):
-                            band += 1
-                    if band:
-                        problems.append(f'{name}: {band} pixel cambiati attorno al riquadro, cioè un anello')
-                    if inside < 8:
-                        problems.append(f'{name}: col fuoco uguale a riposo ({inside} pixel diversi)')
-                assert walked >= 20, f'{scheme}, {width}px: il Tab ha raggiunto solo {walked} comandi.'
-                assert not problems, f'{scheme}, {width}px: ' + '; '.join(problems)
-                page.close()
-        engine.close()
+                    x, y = clip_left + index % row, clip_top + index // row
+                    if left + 0.5 <= x < left + w - 0.5 and top + 0.5 <= y < top + h - 0.5:
+                        inside += 1
+                    elif not (left - 2 <= x < left + w + 2 and top - 2 <= y < top + h + 2):
+                        band += 1
+                if band:
+                    problems.append(f'{name}: {band} pixel cambiati attorno al riquadro, cioè un anello')
+                if inside < 8:
+                    problems.append(f'{name}: col fuoco uguale a riposo ({inside} pixel diversi)')
+            assert walked >= 20, f'{scheme}, {width}px: il Tab ha raggiunto solo {walked} comandi.'
+            assert not problems, f'{scheme}, {width}px: ' + '; '.join(problems)
+
+            page.close()
+            engine.close()
+
+    # The four walks share nothing and take most of the time of the page's checks: each runs in a
+    # thread with its own Chromium, and the first failure is raised.
+    walks = [(scheme, width) for scheme in ['light', 'dark'] for width in [1280, 390]]
+    with concurrent.futures.ThreadPoolExecutor(len(walks)) as pool:
+        for future in [pool.submit(walk, *pair) for pair in walks]:
+            future.result()
     print('Tastiera: col Tab nessun anello e ogni comando diverso dal riposo, campi esclusi, a 1280 e 390px nei due temi.')
 
 
@@ -524,7 +596,6 @@ def check_altro_strip_and_zip(path):
     """On a desktop the strip of counts stays at the top of Altro while the attachments scroll
     under it (his request of 2026-10-24), and a ZIP is drawn as a rounded rectangle with its word
     in the middle, where an image would show its picture (same request)."""
-    from playwright.sync_api import sync_playwright
     measure = """() => { const altro = document.querySelector('#extra-section');
         const counts = document.querySelector('#counts').getBoundingClientRect();
         const strip = document.querySelector('.dashboard').getBoundingClientRect();
@@ -540,7 +611,7 @@ def check_altro_strip_and_zip(path):
         archive = Path(temporary) / 'registro.zip'
         write_export(archive, {}, {'nota.txt': b'ciao'})
         files.append(str(archive))
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: barra di Altro e anteprima ZIP non verificate.')
             for width, height in [(1280, 600), (1440, 700)]:
                 page = engine.new_page(viewport={'width': width, 'height': height})
@@ -643,14 +714,13 @@ def check_line_ends(path):
     user's note on Aomidori's round 2.01, the same here). In Chromium, the engine of the document
     on AIV's phone. Since 2026-10-17 (Gemella) it runs here too, in the check that gates the deploy;
     `scripts/js-tests/feedback-lines.js` measures the same lines in WebKit, Safari's engine."""
-    from playwright.sync_api import sync_playwright
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/{Path(path).name}'
     problems = []
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: righe del DF non verificate.')
             for width in [360, 390, 412, 1280]:
                 page = engine.new_page(viewport={'width': width, 'height': 900})
@@ -681,7 +751,6 @@ def check_account_chip(path):
     GitHub it covered the end of Feedback Aomidori Android). The chip exists only with the Worker's
     configuration, so the page gets it here, with the account answered signed out, then signed in;
     a page opened as a file, as in the other checks, never shows it."""
-    from playwright.sync_api import sync_playwright
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -689,7 +758,7 @@ def check_account_chip(path):
     config = ('window.feedbackCloudConfig = {"endpoint":"/api/feedback","files":"/api/files/",'
               '"login":"/auth/login","logout":"/auth/logout","account":"/auth/me"};')
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: pillola di GitHub non verificata.')
             for signed_in in (False, True):
                 account = {'authenticated': signed_in, 'username': 'Roccobot' if signed_in else None}
@@ -782,7 +851,6 @@ def check_platform_marks(path):
     the top edge of the row). The shapes' bounds come from the SVG files the page uses, and their
     position from the page's own CSS, at the phone's and the desktop's title size; besides the
     title's own marks, every mark in assets/ is measured in one row."""
-    from playwright.sync_api import sync_playwright
     assets = Path(path).resolve().parent / 'assets'
     every = sorted(p.stem for pattern in ('os-*.svg', 'device-*.svg') for p in assets.glob(pattern))
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
@@ -790,7 +858,7 @@ def check_platform_marks(path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/{Path(path).name}'
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: segni dei sistemi non verificati.')
             for width in (390, 1280):
                 page = engine.new_page(viewport={'width': width, 'height': 800})
@@ -860,14 +928,13 @@ def check_mac_marks(path):
     2026-11-30, Rocco's choice Mele-04), with the apple's body and the laptop's flat bottom on the title's baseline, and
     the marks at 70% opacity. Over HTTP, at the phone's and the desktop's title size, with Roboto
     loaded; a page without the marks passes."""
-    from playwright.sync_api import sync_playwright
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/{Path(path).name}'
     measured = False
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: misura dei segni di macOS non verificata.')
             for width in (390, 1280):
                 page = engine.new_page(viewport={'width': width, 'height': 800})
@@ -932,14 +999,13 @@ def check_android_mark(path):
     baseline, with 0.283em of ink from the title's last letter (Rocco's mockup, 2026-11-03, measured
     at 60px) plus 7.5px, and at 70% opacity (card Mele, 2026-11-30). Over HTTP, at the phone's and the desktop's title size, with Roboto loaded; a page
     without the mark passes."""
-    from playwright.sync_api import sync_playwright
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/{Path(path).name}'
     measured = False
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: misura della testa di Android non verificata.')
             for width in (390, 1280):
                 page = engine.new_page(viewport={'width': width, 'height': 800})
@@ -1018,11 +1084,11 @@ def check_back_button(path):
     """Back closes Altro's panel and stays on the page, and leaving asks first (the user's request,
     2026-10-16: on Android the Back of the phone left the document). On a phone, with real touches,
     because the guard entries are added only during a gesture; then once with a mouse."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     before = 'data:text/html,<title>prima</title>'
     url = Path(path).resolve().as_uri()
     state = "() => history.state && history.state.df"
-    with sync_playwright() as pw:
+    with shared_playwright() as pw:
         engine = launch_chromium(pw, 'Chromium non disponibile: tasto Indietro non verificato.')
         context = engine.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
         page = context.new_page()
@@ -1200,12 +1266,11 @@ def check_scroll_writes(path):
     """Scrolling writes only what changes, since 6.29 (H11): on a desktop the offset of the cards
     is fixed, so ten frames of scroll write neither the variable on the root nor the labels of
     the floating buttons."""
-    from playwright.sync_api import sync_playwright
     folder = Path(path).resolve().parent
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: scorrimento non verificato.')
             page = engine.new_page(viewport={'width': 1400, 'height': 800})
             page.goto(f'http://127.0.0.1:{server.server_port}/{Path(path).name}')
@@ -1247,7 +1312,6 @@ def check_emoji_pieces(path):
     range holds a character of the page. Since 6.29 (H22) the keys over Altro show no U+FE0F, which
     falls in eight pieces: until 6.28 the warning key alone made every opening download 1.3 MB.
     The pieces downloaded at opening are exactly those the page's characters ask for."""
-    from playwright.sync_api import sync_playwright
     folder = Path(path).resolve().parent
     ranges = {}
     for block in re.findall(r'@font-face\s*{[^}]*"Noto Color Emoji"[^}]*}', (folder / 'feedback.css').read_text(encoding='utf-8')):
@@ -1260,7 +1324,7 @@ def check_emoji_pieces(path):
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
+        with shared_playwright() as pw:
             engine = launch_chromium(pw, 'Chromium non disponibile: carattere delle emoji non verificato.')
             page = engine.new_page(viewport={'width': 1400, 'height': 800})
             pieces = set()
@@ -1306,7 +1370,7 @@ def check_path_copy(path):
     starts like a path, a tap puts the path in the clipboard, spaces included, and the toast says
     so; a code that is no path gets no button. Built from a synthetic source with the real
     generator and template."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     import subprocess
     import sys
     folder = Path(path).resolve().parent
@@ -1331,7 +1395,7 @@ def check_path_copy(path):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{server.server_port}/{page_copy.name}'
         try:
-            with sync_playwright() as pw:
+            with shared_playwright() as pw:
                 engine = launch_chromium(pw, 'Chromium non disponibile: tasto Copia dei percorsi non verificato.')
                 page = engine.new_context(permissions=['clipboard-read', 'clipboard-write']).new_page()
                 page.on('pageerror', lambda e: errors.append(str(e)))
@@ -1367,7 +1431,7 @@ def check_questions_and_labels(path):
     before the labels, carry no number, take one option at a time (a second tap clears it,
     Rimando is one more option), and their choice and comment survive a reload and reach the
     summary; a label revision is saved and reaches the summary too."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     import subprocess
     import sys
     folder = Path(path).resolve().parent
@@ -1387,7 +1451,7 @@ def check_questions_and_labels(path):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{server.server_port}/{page_copy.name}'
         try:
-            with sync_playwright() as pw:
+            with shared_playwright() as pw:
                 engine = launch_chromium(pw, 'Chromium non disponibile: blocchi dopo le prove non verificati.')
                 page = engine.new_context(permissions=['clipboard-read', 'clipboard-write']).new_page()
                 page.on('pageerror', lambda e: errors.append(str(e)))
@@ -1487,11 +1551,11 @@ def check_without_tests(path):
     correct page. Two steps instead. The real page must start clean and draw no card; then
     the same generator and template build a throwaway copy with one synthetic test, served
     next to the real assets, and the whole exercise runs on it."""
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
     folder = Path(path).resolve().parent
     root = Path(__file__).resolve().parents[1]
     errors = []
-    with sync_playwright() as pw:
+    with shared_playwright() as pw:
         engine = launch_chromium(pw, 'Chromium non disponibile: resa non verificata.')
         page = engine.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -3808,9 +3872,20 @@ def check_draft_migration(browser, url, data, errors, exported, exported_files):
 
 
 def check(path):
+    """Every check of the page, with one Playwright and one Chromium for the whole run (`_Shared`),
+    stopped at the end even when a check fails."""
+    outermost = _Shared.playwright is None
+    try:
+        _check(path)
+    finally:
+        if outermost:
+            _stop_shared()
+
+
+def _check(path):
     """Every check of the page, in order: its data, the checks that build or open a page of their
-    own, then one Chromium for the page itself, where each check starts from the state the one
-    before it left (answers, attachments, the export the import and the migration read)."""
+    own, then the page itself, where each check starts from the state the one before it left
+    (answers, attachments, the export the import and the migration read)."""
     data = check_page_data(path)
     _settle_after_resize()
     # First, before any check that opens the page: most of them wait for a test card, and the
@@ -3838,7 +3913,7 @@ def check(path):
     check_account_chip(path)
     check_platform_marks(path)
     check_android_mark(path)
-    from playwright.sync_api import sync_playwright, expect
+    from playwright.sync_api import expect
 
     handler = functools.partial(Quiet, directory=str(Path(path).resolve().parent))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -3846,7 +3921,7 @@ def check(path):
     url = f'http://127.0.0.1:{server.server_port}/{Path(path).name}'
     errors = []
     try:
-        with tempfile.TemporaryDirectory() as temporary, sync_playwright() as pw:
+        with tempfile.TemporaryDirectory() as temporary, shared_playwright() as pw:
             browser = launch_chromium(pw, 'Chromium non disponibile: resa non verificata.')
             context = browser.new_context(permissions=['clipboard-read', 'clipboard-write'])
             page = context.new_page()

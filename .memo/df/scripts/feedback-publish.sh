@@ -17,8 +17,9 @@
 #   scripts/feedback-publish.sh --check    checks only
 #   --full, with either                    runs every check, even the ones already passed
 #
-# A check that already passed on the same files is not run again: the cloud's (access, private
-# archive, two devices) and each page's in Playwright, about two minutes a page. What each one
+# The pages' checks in Playwright run in the background, one process a page, while the cloud's run
+# in the foreground; their output is printed when each ends. A check that already passed on the
+# same files is not run again: the cloud's (access, private archive, two devices) and each page's. What each one
 # reads is listed below (`cloud_files`, `page_files`), and its key is the hash of those files as
 # committed (`git ls-files -s`, the tree being clean) with the versions of Node and Playwright; the
 # key of a check that passed is kept in this clone's git folder (`feedback-checks/`), never
@@ -99,6 +100,12 @@ page_files() {
   for other in $OUTPUTS; do [ "$other" = "$page" ] || echo ":(exclude)$other"; done
 }
 
+# What this script starts in the background is stopped when it ends, however it ends.
+WORK=$(mktemp -d)
+background=()
+cleanup() { [ ${#background[@]} = 0 ] || kill "${background[@]}" 2>/dev/null || true; rm -rf "$WORK"; }
+trap cleanup EXIT
+
 # What goes online is the commit on GitHub: a clean tree, aligned with origin/main.
 step "Allineamento con GitHub"
 git fetch -q origin main
@@ -116,6 +123,22 @@ python3 ../roccobot.github.io/.memo/scripts/dfsync.py tree "$PWD" || fail "Il co
 step "Strumenti bloccati dal lockfile"
 npm ci --silent --prefix cloud/feedback
 
+step "Pagine generate dalle fonti"
+checks=()
+while read -r name page sources <&3; do
+  python3 "$SCRIPTS/feedback-build.py" --profile "$name" --check
+  # shellcheck disable=SC2086
+  page_key=$(key $(page_files "$page" $sources))
+  if passed "page-$name" "$page_key"; then
+    echo "$page: controlli già superati su questi file, saltati (--full per rifarli)."
+  else
+    "$PY" "$SCRIPTS/feedback-check.py" "$page" > "$WORK/page-$name.log" 2>&1 &
+    background+=($!)
+    checks+=("$! $name $page $page_key")
+    echo "$page: controlli in Playwright avviati in parallelo."
+  fi
+done 3<<< "$PAGES"
+
 cloud_key=$(key $(cloud_files))
 if passed cloud "$cloud_key"; then
   step "Prove del cloud già superate su questi file: saltate (--full per rifarle)"
@@ -132,12 +155,14 @@ step "Due dispositivi sul Worker locale con Supabase e PostgreSQL"
 for port in 8787 8790; do
   ! lsof -nP -iTCP:$port -sTCP:LISTEN >/dev/null || fail "La porta $port è già occupata: chiudi il programma che la usa."
 done
-logs=$(mktemp -d)
+logs="$WORK/cloud"
+mkdir -p "$logs"
 node cloud/feedback/supabase-test-server.mjs 8790 > "$logs/postgres.log" 2>&1 &
 postgres_pid=$!
+background+=($postgres_pid)
 "$WRANGLER" dev --config cloud/feedback/wrangler.toml --local --port 8787 --var OWNER_ID:0 --var SUPABASE_URL:http://127.0.0.1:8790 --var SUPABASE_SECRET_KEY:development-supabase-test-key --var GITHUB_CLIENT_ID:local-test-id --var GITHUB_CLIENT_SECRET:local-test-secret --var SESSION_SECRET:development-test-secret > "$logs/worker.log" 2>&1 &
 worker_pid=$!
-trap 'kill "$worker_pid" "$postgres_pid" 2>/dev/null || true; rm -rf "$logs"' EXIT
+background+=($worker_pid)
 ready=false
 for _ in $(seq 1 60); do
   if curl --fail --silent "http://127.0.0.1:8790/storage/v1/bucket/$BUCKET" -H 'apikey: development-supabase-test-key' > /dev/null &&
@@ -151,18 +176,19 @@ kill "$worker_pid" "$postgres_pid" 2>/dev/null || true
 remember cloud "$cloud_key"
 fi
 
-step "Pagine generate dalle fonti e controllate"
-while read -r name page sources <&3; do
-  python3 "$SCRIPTS/feedback-build.py" --profile "$name" --check
-  # shellcheck disable=SC2086
-  page_key=$(key $(page_files "$page" $sources))
-  if passed "page-$name" "$page_key"; then
-    echo "$page: controlli già superati su questi file, saltati (--full per rifarli)."
-  else
-    "$PY" "$SCRIPTS/feedback-check.py" "$page"
+failed=()
+for check in ${checks[@]+"${checks[@]}"}; do
+  read -r pid name page page_key <<< "$check"
+  step "Controlli di $page in Playwright"
+  if wait "$pid"; then
+    cat "$WORK/page-$name.log"
     remember "page-$name" "$page_key"
+  else
+    cat "$WORK/page-$name.log" >&2
+    failed+=("$page")
   fi
-done 3<<< "$PAGES"
+done
+[ ${#failed[@]} = 0 ] || fail "Controlli non superati: ${failed[*]}."
 
 if $only_check; then
   echo; echo "✅ Controlli superati. Niente pubblicato (--check)."
