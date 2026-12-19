@@ -15,6 +15,16 @@
 # Use, from the root of the repo, after the push of the commit to publish:
 #   scripts/feedback-publish.sh            checks, then publishes every DF of the product
 #   scripts/feedback-publish.sh --check    checks only
+#   --full, with either                    runs every check, even the ones already passed
+#
+# A check that already passed on the same files is not run again: the cloud's (access, private
+# archive, two devices) and each page's in Playwright, about two minutes a page. What each one
+# reads is listed below (`cloud_files`, `page_files`), and its key is the hash of those files as
+# committed (`git ls-files -s`, the tree being clean) with the versions of Node and Playwright; the
+# key of a check that passed is kept in this clone's git folder (`feedback-checks/`), never
+# committed. Any change to one of those files, the check's own code included, runs it again. The
+# Workers are always deployed and checked online: that costs seconds, and keeps what is online
+# equal to the commit whatever else deployed in between.
 #
 # Needs: Node with npm, Python 3 with Playwright (FEEDBACK_PYTHON, by default
 # ~/.venvs/df-playwright/bin/python) and Chromium in the Playwright cache, Wrangler signed in
@@ -26,11 +36,14 @@ SCRIPTS=$(basename "$(cd "$(dirname "$0")" && pwd)")
 cd "$(dirname "$0")/.."
 
 only_check=false
-case "${1:-}" in
-  '') ;;
-  --check) only_check=true ;;
-  *) echo "Uso: $SCRIPTS/feedback-publish.sh [--check]" >&2; exit 2 ;;
-esac
+full=false
+for argument in "$@"; do
+  case "$argument" in
+    --check) only_check=true ;;
+    --full) full=true ;;
+    *) echo "Uso: $SCRIPTS/feedback-publish.sh [--check] [--full]" >&2; exit 2 ;;
+  esac
+done
 
 PY="${FEEDBACK_PYTHON:-$HOME/.venvs/df-playwright/bin/python}"
 WRANGLER=cloud/feedback/node_modules/.bin/wrangler
@@ -53,13 +66,38 @@ PRODUCT=$(sed -n 1p <<< "$profile")
 BUCKET=$(sed -n 2p <<< "$profile")
 DOCUMENTS=$(sed -n '3,$p' <<< "$profile")
 [[ "$PRODUCT" =~ ^[A-Za-z]+$ && "$BUCKET" =~ ^[a-z0-9-]+$ && -n "$DOCUMENTS" ]] || fail "Il profilo di cloud/feedback/feedback-name.mjs non è valido."
+# One line per page: its profile, its page, then the sources it is built from (its text, the
+# registry of approved texts, the app's strings and version), which its key includes.
 PAGES=$(python3 -c "
 import sys
 sys.path.insert(0, '$SCRIPTS')
 from feedback_profiles import PROFILES
 for name, profile in PROFILES.items():
-    print(name, profile['output'])
+    sources = [profile['source'], profile['approved'], profile['strings'][1], profile['version'][1]]
+    print(name, profile['output'], *sources)
 ") || fail "Non riesco a leggere $SCRIPTS/feedback_profiles.py."
+OUTPUTS=$(awk '{print $2}' <<< "$PAGES")
+
+# The checks already passed (see the head of this file).
+STAMPS="$(git rev-parse --git-dir)/feedback-checks"
+mkdir -p "$STAMPS"
+# The tools, and the hub's browser.py, which the checks load from outside this repo.
+TOOLS="node $(node --version); playwright $("$PY" -c 'import importlib.metadata as m; print(m.version("playwright"))'); browser.py $(shasum -a 256 < ../roccobot.github.io/.memo/scripts/browser.py | cut -c1-16)"
+key() { { git ls-files -s -- "$@"; echo "$TOOLS"; } | shasum -a 256 | cut -c1-16; }
+passed() { ! $full && [ "$(cat "$STAMPS/$1" 2>/dev/null)" = "$2" ]; }
+remember() { echo "$2" > "$STAMPS/$1"; }
+# The DF's own scripts, the checks among them; not the product's other scripts.
+DF_SCRIPTS="$SCRIPTS/feedback* $SCRIPTS/hub.py"
+# The cloud's checks read the Worker, the shared page scripts and the pages it serves.
+cloud_files() { echo cloud/feedback publish $DF_SCRIPTS; }
+# A page's check reads the page and the files it loads, its sources and the check's code; not the
+# other documents' pages.
+page_files() {
+  local page=$1; shift
+  echo publish $DF_SCRIPTS "$@"
+  local other
+  for other in $OUTPUTS; do [ "$other" = "$page" ] || echo ":(exclude)$other"; done
+}
 
 # What goes online is the commit on GitHub: a clean tree, aligned with origin/main.
 step "Allineamento con GitHub"
@@ -78,6 +116,10 @@ python3 ../roccobot.github.io/.memo/scripts/dfsync.py tree "$PWD" || fail "Il co
 step "Strumenti bloccati dal lockfile"
 npm ci --silent --prefix cloud/feedback
 
+cloud_key=$(key $(cloud_files))
+if passed cloud "$cloud_key"; then
+  step "Prove del cloud già superate su questi file: saltate (--full per rifarle)"
+else
 step "Accesso e archivio privato"
 node cloud/feedback/worker-test.mjs
 node cloud/feedback/supabase-sql-test.mjs
@@ -106,11 +148,20 @@ $ready || { tail -20 "$logs/worker.log" >&2; fail "Il Worker locale non è parti
 "$PY" "$SCRIPTS/feedback-cloud-check.py"
 FEEDBACK_RELEASE_SESSION=development-test-secret "$PY" "$SCRIPTS/feedback-release-check.py" http://127.0.0.1:8787/feedback
 kill "$worker_pid" "$postgres_pid" 2>/dev/null || true
+remember cloud "$cloud_key"
+fi
 
 step "Pagine generate dalle fonti e controllate"
-while read -r name page <&3; do
+while read -r name page sources <&3; do
   python3 "$SCRIPTS/feedback-build.py" --profile "$name" --check
-  "$PY" "$SCRIPTS/feedback-check.py" "$page"
+  # shellcheck disable=SC2086
+  page_key=$(key $(page_files "$page" $sources))
+  if passed "page-$name" "$page_key"; then
+    echo "$page: controlli già superati su questi file, saltati (--full per rifarli)."
+  else
+    "$PY" "$SCRIPTS/feedback-check.py" "$page"
+    remember "page-$name" "$page_key"
+  fi
 done 3<<< "$PAGES"
 
 if $only_check; then
