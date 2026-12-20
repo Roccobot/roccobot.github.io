@@ -34,6 +34,7 @@ pertinenti.
 | Difform | `Roccobot/Difform` | app per macOS che confronta file di testo e cartelle |
 | CraftLook | `Roccobot/CraftLook` | app per macOS che mostra nel Finder le anteprime dei file ArtCraft |
 | Haul | `Roccobot/Haul` | app per macOS che dà un'interfaccia nativa a gallery-dl |
+| Nami | `Roccobot/Nami` | visualizzatore di immagini e video per macOS, fork di FlowVision |
 | Roccobot.me | `Roccobot/rocco.bot` | il nuovo sito-portfolio |
 | Profilo GitHub | `Roccobot/Roccobot` | il `README.md` che GitHub mostra sul profilo |
 | Strumenti condivisi | `Roccobot/tools`, privato | brief, Worker `rules-proxy`, skill di casa, archivio |
