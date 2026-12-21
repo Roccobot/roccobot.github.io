@@ -95,6 +95,18 @@ class DfsyncTests(unittest.TestCase):
         self.quiet(dfsync.push, list(self.REPOS))
         self.assertEqual((self.base / 'AIV' / 'tools' / 'feedback-build.py').read_text(), 'build 1\n')
 
+    def test_executable_bit_is_compared_and_copied(self):
+        script = self.source / 'scripts' / 'feedback-publish.sh'
+        script.write_text('#!/bin/bash\n')
+        script.chmod(0o755)
+        self.quiet(dfsync.push, list(self.REPOS))
+        copy = self.base / 'Difform' / 'scripts' / 'feedback-publish.sh'
+        self.assertTrue(dfsync.executable(copy))
+        copy.chmod(0o644)
+        self.assertEqual(dfsync.drift(self.base / 'Difform', self.source), ['scripts/feedback-publish.sh'])
+        self.quiet(dfsync.push, ['Difform'])
+        self.assertTrue(dfsync.executable(copy))
+
     def test_pull_takes_a_change_made_in_one_repo(self):
         (self.base / 'Difform' / 'publish' / 'feedback.css').write_text('css 2\n')
         self.assertEqual(self.quiet(dfsync.pull, 'Difform'), 0)

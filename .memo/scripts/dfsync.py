@@ -28,6 +28,7 @@ with `pull` and spread with `push`; then every repo commits its copies.
 
 Author: Rocco Casadei, a.k.a. Roccobot
 """
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -85,14 +86,21 @@ def in_repo(path, folder):
     return folder + path[len('scripts'):] if path.startswith('scripts/') else path
 
 
+def executable(path):
+    """Whether the owner can run the file."""
+    return bool(path.stat().st_mode & 0o100)
+
+
 def drift(root, source=None):
-    """The shared files whose copy in the clone at ROOT is missing or differs from the source."""
+    """The shared files whose copy in the clone at ROOT is missing or differs from the source,
+    in its bytes or in being executable (a script started as `scripts/feedback-publish.sh`)."""
     source, root = source or SOURCE, Path(root)
     folder = scripts_folder(root)
     out = []
     for path in shared_files(source):
         copy = root / in_repo(path, folder)
-        if not copy.is_file() or copy.read_bytes() != (source / path).read_bytes():
+        if (not copy.is_file() or copy.read_bytes() != (source / path).read_bytes()
+                or executable(copy) != executable(source / path)):
             out.append(path)
     return out
 
@@ -140,6 +148,7 @@ def push(repos, hub=None, source=None):
             target = root / in_repo(path, folder)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((source / path).read_bytes())
+            shutil.copymode(source / path, target)
         print(f'{repo}: ' + (f'{len(files)} file copiati: ' + ', '.join(
             in_repo(f, folder) for f in files) if files else 'già allineato'))
     return 0
@@ -166,6 +175,7 @@ def pull(repo, hub=None, source=None):
         mine = hub.parent / repo / in_repo(path, mine_folder)
         if mine.is_file():
             (source / path).write_bytes(mine.read_bytes())
+            shutil.copymode(mine, source / path)
     print(f'{repo}: ' + (f'{len(files)} file presi nella fonte: ' + ', '.join(files)
                          if files else 'niente di diverso dalla fonte'))
     if files:
