@@ -1144,6 +1144,12 @@ body[data-feedback] main {
 .formatted-field > .format-actions .format-toolbar button[aria-pressed="true"] svg {
   fill: currentColor;
 }
+/* The rule above is more specific than the general focus of a pressed button, so a pressed key
+   reached with Tab looked the same as at rest (Bold, with the caret on bold text): it takes the
+   same 14% of its text's colour here too. */
+.formatted-field > .format-actions .format-toolbar button[aria-pressed="true"]:focus-visible {
+  background: color-mix(in srgb, var(--accent-on) 14%, var(--accent));
+}
 .rich-editor {
   box-sizing: border-box;
   width: 100%;
