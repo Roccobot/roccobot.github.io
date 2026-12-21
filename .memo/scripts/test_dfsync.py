@@ -54,6 +54,17 @@ class DfsyncTests(unittest.TestCase):
         self.assertEqual(dfsync.shared_files(self.source),
                          ['publish/feedback.css', 'scripts/feedback-build.py'])
 
+    def test_workflows_are_shared_and_keep_their_path(self):
+        workflows = self.source / '.github' / 'workflows'
+        workflows.mkdir(parents=True)
+        (workflows / 'feedback-cloud.yml').write_text('name: Feedback cloud\n')
+        self.assertIn('.github/workflows/feedback-cloud.yml', dfsync.shared_files(self.source))
+        self.assertEqual(self.quiet(dfsync.check, ['AIV']), 1)
+        self.quiet(dfsync.push, ['AIV'])
+        self.assertEqual((self.base / 'AIV' / '.github' / 'workflows' / 'feedback-cloud.yml').read_text(),
+                         'name: Feedback cloud\n')
+        self.assertEqual(self.quiet(dfsync.check, ['AIV']), 0)
+
     def test_scripts_folder_of_aiv(self):
         self.assertEqual(dfsync.scripts_folder(self.base / 'AIV'), 'tools')
         self.assertEqual(dfsync.in_repo('scripts/feedback-build.py', 'tools'), 'tools/feedback-build.py')

@@ -1,0 +1,89 @@
+name: Leggi feedback inviato
+run-name: Feedback richiesto ${{ inputs.request_id }}
+# Reads one submitted round of a feedback document (DF) and hands it over encrypted, for
+# feedback-read.mjs on the owner's machine. The file is the same in every product with a DF: its
+# source is .memo/df/ of the hub, copied by dfsync.py, and what belongs to the product is read from
+# the repo (cloud/feedback/feedback-name.mjs).
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Identificativo della richiesta esplicita
+        required: true
+      public_key:
+        description: Chiave pubblica temporanea in base64
+        required: true
+      requested_at:
+        description: Data UTC della richiesta esplicita
+        required: true
+      version:
+        description: Versione del giro, vuota per l'ultimo inviato
+        required: false
+      verify_only:
+        description: Prova con dati sintetici, senza leggere il feedback
+        type: boolean
+        default: false
+      # Which DF: a name of FEEDBACKS in cloud/feedback/feedback-name.mjs, which refuses any other;
+      # empty, the product's first document.
+      document:
+        description: Il documento, vuoto per il primo del prodotto
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci --prefix cloud/feedback
+      - run: node cloud/feedback/feedback-transfer-test.mjs
+  read:
+    needs: check
+    # The archive is private: only the owner of the repository can start the reading.
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      # feedback-export.mjs needs no package of the lockfile, and writes the envelope in a scratch
+      # folder named after the product.
+      - name: Prepara soltanto il giro inviato e cifra il trasferimento
+        id: export
+        env:
+          FEEDBACK_RECIPIENT_KEY: ${{ inputs.public_key }}
+          FEEDBACK_REQUEST_ID: ${{ inputs.request_id }}
+          FEEDBACK_REQUESTED_AT: ${{ inputs.requested_at }}
+          FEEDBACK_VERSION: ${{ inputs.version }}
+          FEEDBACK_VERIFY_ONLY: ${{ inputs.verify_only }}
+          FEEDBACK_NAME: ${{ inputs.document }}
+          FEEDBACK_SUPABASE_SECRET_KEY: ${{ secrets.FEEDBACK_SUPABASE_SECRET_KEY }}
+        run: |
+          node cloud/feedback/feedback-export.mjs
+          product=$(node --input-type=module -e "console.log((await import('./cloud/feedback/feedback-name.mjs')).PRODUCT_KEY)")
+          echo "envelope=/tmp/$product-feedback-export/feedback-envelope.json" >> "$GITHUB_OUTPUT"
+      # The space the DF takes in Supabase, against the free plan's limits, at every real reading.
+      - name: Misura lo spazio del DF
+        if: ${{ !inputs.verify_only }}
+        env:
+          FEEDBACK_NAME: ${{ inputs.document }}
+          FEEDBACK_SUPABASE_SECRET_KEY: ${{ secrets.FEEDBACK_SUPABASE_SECRET_KEY }}
+        run: node cloud/feedback/supabase-usage.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: feedback-envelope
+          path: ${{ steps.export.outputs.envelope }}
+          if-no-files-found: error
+          retention-days: 1

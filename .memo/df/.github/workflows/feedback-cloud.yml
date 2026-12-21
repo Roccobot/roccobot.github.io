@@ -1,0 +1,198 @@
+name: Feedback cloud
+# The feedback documents (DF) of this product: their checks and, started by hand on the default
+# branch, their deploy. The file is the same in every product with a DF: its source is .memo/df/
+# of the hub, copied by dfsync.py, and what belongs to the product is read from the repo: the
+# product and its documents from cloud/feedback/feedback-name.mjs, the pages from
+# feedback_profiles.py, the folder of the scripts from where that file lives (`tools/` in AIV).
+# The DFs are published from the Mac with feedback-publish.sh, which runs the checks of the
+# `check` job and deploys with the Mac's Wrangler, without Actions minutes. This run stays for what
+# needs the GitHub and Supabase keys: the preflights, the temporary candidate of release-check.mjs,
+# a secret to add or change.
+on:
+  workflow_dispatch:
+  # In a public repository Actions minutes are free, so the checks also run on the pull requests
+  # that touch the DF; in a private one the `check` job is skipped, and costs no minutes.
+  pull_request:
+    paths: ['cloud/feedback/**', 'publish/**', 'docs/Feedback.md', 'docs/Labels-approved.json', '*/hub.py', '*/feedback*', '*/js-tests/feedback*', '.github/workflows/feedback-cloud.yml']
+permissions:
+  contents: read
+# A deploy is never cancelled: a newer run waits for the one in progress.
+concurrency:
+  group: feedback-cloud-deploy
+  cancel-in-progress: false
+env:
+  # Playwright for the checks of the pages is pinned in the two pip install steps, the same in every DF.
+  WRANGLER_SEND_METRICS: 'false'
+jobs:
+  check:
+    # A broken DF stops here, and the page online stays at the previous version.
+    if: ${{ github.event_name != 'pull_request' || !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      documents: ${{ steps.profile.outputs.documents }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # browser.py lives in the hub: the checks of the DFs find it in .roccobot-hub
+      # (scripts/hub.py). A change to it in the hub does not start this run.
+      - name: Prendi gli script comuni dell'hub
+        uses: actions/checkout@v7
+        with:
+          repository: Roccobot/roccobot.github.io
+          path: .roccobot-hub
+          sparse-checkout: .memo/scripts
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloud/feedback/package-lock.json
+      - name: Prepara gli strumenti bloccati dal lockfile
+        run: npm ci --prefix cloud/feedback
+      # DF_SCRIPTS: the folder of the scripts. DF_BUCKET: the bucket of the first document, which
+      # the local Worker serves. DF_PAGES: one line per page, its profile and its file. The
+      # documents, for the deploy: one entry each, with its Wrangler environment and the prefix of
+      # its GitHub app's variable and secret (FEEDBACK for the first, FEEDBACK_ANDROID for the
+      # `android` environment).
+      - name: Leggi il profilo del prodotto
+        id: profile
+        run: |
+          set -euo pipefail
+          scripts=$(dirname "$(ls -d */feedback_profiles.py | head -1)")
+          echo "DF_SCRIPTS=$scripts" >> "$GITHUB_ENV"
+          node --input-type=module -e "
+          const m = await import('./cloud/feedback/feedback-name.mjs');
+          const documents = Object.entries(m.FEEDBACKS).map(([name, doc]) => ({name, project: doc.project, env: doc.env || '',
+            prefix: doc.env ? 'FEEDBACK_' + doc.env.toUpperCase().replace(/-/g, '_') : 'FEEDBACK'}));
+          console.log('DF_BUCKET=' + m.feedbackOf().bucket);
+          console.log('documents=' + JSON.stringify(documents));
+          " > /tmp/df-profile
+          grep '^DF_BUCKET=' /tmp/df-profile >> "$GITHUB_ENV"
+          grep '^documents=' /tmp/df-profile >> "$GITHUB_OUTPUT"
+          {
+            echo 'DF_PAGES<<EOF'
+            python3 -c "
+          import sys
+          sys.path.insert(0, '$scripts')
+          from feedback_profiles import PROFILES
+          for name, profile in PROFILES.items():
+              print(name, profile['output'])
+          "
+            echo EOF
+          } >> "$GITHUB_ENV"
+      - name: Verifica accesso e archivio privato
+        run: |
+          node cloud/feedback/worker-test.mjs
+          node cloud/feedback/supabase-sql-test.mjs
+          node cloud/feedback/supabase-test.mjs
+          node cloud/feedback/feedback-transfer-test.mjs
+          node cloud/feedback/submitted-api-test.mjs
+          node "$DF_SCRIPTS/feedback-read-test.mjs"
+      - name: Prepara il browser di prova
+        run: |
+          python3 -m venv /tmp/df-cloud-tests
+          /tmp/df-cloud-tests/bin/pip install playwright==1.66.0
+          /tmp/df-cloud-tests/bin/python -m playwright install --with-deps chromium
+      - name: Verifica due dispositivi sul Worker locale con Supabase e PostgreSQL
+        run: |
+          node cloud/feedback/supabase-test-server.mjs 8790 > /tmp/df-feedback-postgres.log 2>&1 &
+          postgres_pid=$!
+          cloud/feedback/node_modules/.bin/wrangler dev --config cloud/feedback/wrangler.toml --local --port 8787 --var OWNER_ID:0 --var SUPABASE_URL:http://127.0.0.1:8790 --var SUPABASE_SECRET_KEY:development-supabase-test-key --var GITHUB_CLIENT_ID:local-test-id --var GITHUB_CLIENT_SECRET:local-test-secret --var SESSION_SECRET:development-test-secret > /tmp/df-feedback-local.log 2>&1 &
+          feedback_pid=$!
+          trap 'kill "$feedback_pid" "$postgres_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "http://127.0.0.1:8790/storage/v1/bucket/$DF_BUCKET" -H 'apikey: development-supabase-test-key' > /dev/null && curl --fail --silent http://127.0.0.1:8787/feedback-cloud-config.js > /dev/null; then break; fi
+            sleep 1
+          done
+          /tmp/df-cloud-tests/bin/python "$DF_SCRIPTS/feedback-cloud-check.py"
+          FEEDBACK_RELEASE_SESSION=development-test-secret /tmp/df-cloud-tests/bin/python "$DF_SCRIPTS/feedback-release-check.py" http://127.0.0.1:8787/feedback
+      # The checks of the pages are part of the gate of their deploy. The generator checks every
+      # page against its sources too: a page not rebuilt, or an Italian text without its label,
+      # stops the deploy.
+      - name: Verifica che le pagine siano quelle delle fonti
+        run: |
+          set -euo pipefail
+          while read -r name page; do
+            python3 "$DF_SCRIPTS/feedback-build.py" --profile "$name" --check
+          done <<< "$DF_PAGES"
+      - name: Verifica le pagine dei DF
+        run: |
+          set -euo pipefail
+          while read -r name page; do
+            echo "::group::$page"
+            /tmp/df-cloud-tests/bin/python "$DF_SCRIPTS/feedback-check.py" "$page"
+            echo "::endgroup::"
+          done <<< "$DF_PAGES"
+  # ⚠️ Only the default branch goes to production, and only by hand: 'Run workflow' lets anyone
+  # pick a branch, and the job hands that branch the real secrets. One job per document, in the
+  # order of feedback-name.mjs; a failed one stops the ones after it.
+  deploy:
+    needs: check
+    # A failed check does not deploy.
+    if: ${{ !cancelled() && needs.check.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.documents) }}
+    name: Pubblica ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloud/feedback/package-lock.json
+      - name: Prendi gli script comuni dell'hub
+        uses: actions/checkout@v7
+        with:
+          repository: Roccobot/roccobot.github.io
+          path: .roccobot-hub
+          sparse-checkout: .memo/scripts
+          persist-credentials: false
+      - run: npm ci --prefix cloud/feedback
+      # The full Chromium, as in the check job: browser.py looks for that one, not the headless shell.
+      - name: Prepara Chromium per la verifica del candidato
+        run: |
+          python3 -m venv /tmp/df-release-tests
+          /tmp/df-release-tests/bin/pip install playwright==1.66.0
+          /tmp/df-release-tests/bin/python -m playwright install --with-deps chromium
+      # Every document has its own GitHub app, since an OAuth app has one return address; the
+      # Cloudflare token and the Supabase key are the product's. A document after the first whose
+      # app is not configured is only reported, and the run stays green.
+      - name: Verifica il candidato e pubblica il servizio privato
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          FEEDBACK_GITHUB_CLIENT_ID: ${{ vars[format('{0}_GITHUB_CLIENT_ID', matrix.prefix)] }}
+          FEEDBACK_GITHUB_CLIENT_SECRET: ${{ secrets[format('{0}_GITHUB_CLIENT_SECRET', matrix.prefix)] }}
+          FEEDBACK_SUPABASE_SECRET_KEY: ${{ secrets.FEEDBACK_SUPABASE_SECRET_KEY }}
+          FEEDBACK_NAME: ${{ matrix.name }}
+          DF_ENV: ${{ matrix.env }}
+          DF_PREFIX: ${{ matrix.prefix }}
+          DF_PROJECT: ${{ matrix.project }}
+        run: |
+          set -euo pipefail
+          if [ -n "$DF_ENV" ] && { [ -z "$FEEDBACK_GITHUB_CLIENT_ID" ] || [ -z "$FEEDBACK_GITHUB_CLIENT_SECRET" ]; }; then
+            echo "DF di $DF_PROJECT non pubblicato: mancano ${DF_PREFIX}_GITHUB_CLIENT_ID e ${DF_PREFIX}_GITHUB_CLIENT_SECRET (cloud/feedback/README.md)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for field in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FEEDBACK_GITHUB_CLIENT_ID FEEDBACK_GITHUB_CLIENT_SECRET FEEDBACK_SUPABASE_SECRET_KEY; do
+            if [ -z "${!field}" ]; then echo "::error title=Configurazione incompleta::Configura il campo riservato o la variabile ${field/FEEDBACK_GITHUB/${DF_PREFIX}_GITHUB} nelle impostazioni del repository."; exit 1; fi
+          done
+          environment=()
+          [ -z "$DF_ENV" ] || environment=(--env "$DF_ENV")
+          node cloud/feedback/github-preflight.mjs
+          node cloud/feedback/supabase-preflight.mjs
+          node cloud/feedback/supabase-usage.mjs
+          node cloud/feedback/release-check.mjs /tmp/df-release-tests/bin/python ${environment[@]+"${environment[@]}"}
+          cloud/feedback/node_modules/.bin/wrangler deploy --config cloud/feedback/wrangler.toml ${environment[@]+"${environment[@]}"}
+          cloud/feedback/node_modules/.bin/wrangler secret list --config cloud/feedback/wrangler.toml ${environment[@]+"${environment[@]}"} --format json > /tmp/df-feedback-secret-names.json
+          node cloud/feedback/deploy-secrets.mjs /tmp/df-feedback-secret-names.json | cloud/feedback/node_modules/.bin/wrangler secret bulk --config cloud/feedback/wrangler.toml ${environment[@]+"${environment[@]}"}
+          feedback_url=$(node cloud/feedback/deploy-check.mjs)
+          echo "DF di $DF_PROJECT pubblicato: $feedback_url" >> "$GITHUB_STEP_SUMMARY"

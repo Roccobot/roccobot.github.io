@@ -8,6 +8,13 @@
   rende comune a tutti i DF. I percorsi sono quelli del repo di un prodotto, con `scripts/` come
   cartella degli script: in un repo è quella che contiene `feedback_profiles.py` (in AIV `tools/`),
   e lo script lo traduce.
+- **Anche i due flussi di GitHub Actions dei DF sono comuni** (`.github/workflows/`):
+  `feedback-cloud.yml` (prove, pagine e pubblicazione a mano) e `feedback-read.yml` (lettura di un
+  giro e misura dello spazio in Supabase). Ricavano dal repo quello che è del prodotto: i documenti
+  da `feedback-name.mjs` (una pubblicazione per documento, coi segreti `FEEDBACK_*` del primo e
+  `FEEDBACK_<AMBIENTE>_*` degli altri), le pagine da `feedback_profiles.py`, la cartella degli
+  script da dove vive quel file. Nei repo pubblici le prove partono anche sulle PR, in quelli
+  privati no, perché lì costano minuti.
 - **I repo non sono elencati: si trovano.** Ogni clone accanto all'hub con
   `cloud/feedback/feedback-name.mjs` ha un DF, e `check` e `push` lo vedono da sé. Un secondo clone
   dello stesso repo di GitHub (una cartella che non si chiama come il repo, come `Difform-release`)
