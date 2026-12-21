@@ -12,3 +12,4 @@
 - [Ma che parola è](https://roccobot.github.io/cheparolae/): a page of Italian words in a column.
 - [Aomidori](https://roccobot.github.io/Aomidori/): download page of Aomidori, a minimal EPUB and comic (CBZ, CBR) reader for macOS.
 - [Difform](https://roccobot.github.io/Difform/): download page of Difform, a native macOS app that compares text files and folders.
+- [Nami](https://roccobot.github.io/Nami/): download page of Nami, an image and video browser for macOS, a fork of FlowVision.

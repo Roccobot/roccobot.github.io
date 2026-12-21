@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nami: a fast image and video browser for macOS</title>
+<meta name="description" content="Nami is a free, open-source image and video browser for macOS, with justified, waterfall and grid layouts, a full-window viewer and Finder-style file management. A fork of FlowVision, under GPL-3.0.">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="images/icon.png">
+<meta name="theme-color" content="#fafbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1622" media="(prefers-color-scheme: dark)">
+<!-- The link preview: images/preview.jpg, 1200 x 630, under 300 KB. Whoever changes the icon, the
+     title or the screenshot draws it again and raises the v= number, so the services read the new
+     picture instead of the one in their cache. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nami">
+<meta property="og:title" content="Nami">
+<meta property="og:description" content="Browse the images and videos on your Mac. Free and open source.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:url" content="https://roccobot.github.io/Nami/">
+<meta property="og:image" content="https://roccobot.github.io/Nami/images/preview.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nami's icon and name above a window of the app with a grid of photos.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://roccobot.github.io/Nami/images/preview.jpg?v=1">
+<link rel="canonical" href="https://roccobot.github.io/Nami/">
+<link rel="stylesheet" href="style.css">
+<!-- The icons are drawn here, one symbol each, and used with <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-arrows" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6M10 6L4 12l6 6"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M5 4v14a2 2 0 0 0 2 2h3M5 9h5M5 14h5"/><rect x="12" y="6" width="8" height="6" rx="1.5"/><rect x="12" y="15" width="8" height="6" rx="1.5"/></symbol>
+</svg>
+</head>
+<body data-lang="en">
+<header class="site-header">
+  <a class="brand" href="#top"><img src="images/icon.png" alt="" width="30" height="30">Nami</a>
+  <nav class="main-nav" aria-label="Sections">
+    <a href="#features"><span class="en">Features</span><span class="it">Funzioni</span></a>
+    <a href="#screenshots"><span class="en">Screenshots</span><span class="it">Schermate</span></a>
+    <a href="#open-source">Open source</a>
+  </nav>
+  <div class="header-actions">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">English</button>
+      <button type="button" data-set="it" aria-pressed="false">Italiano</button>
+    </div>
+    <a class="button button-primary button-small" href="#download"><svg class="icon"><use href="#i-down"/></svg><span class="en">Download</span><span class="it">Scarica</span></a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-content">
+      <img class="hero-icon" src="images/icon.png" alt="" width="112" height="112">
+      <p class="eyebrow"><i></i><span class="en">Open-source media browser for macOS</span><span class="it">Visualizzatore di immagini e video open source per&nbsp;macOS</span></p>
+      <h1>Nami</h1>
+      <p class="hero-subtitle"><span class="en">Browse the images and videos on your Mac, and organize your files with the controls you already&nbsp;know.</span><span class="it">Sfoglia le immagini e i video del Mac e riordina i file con i comandi che conosci&nbsp;già.</span></p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="https://github.com/Roccobot/Nami/releases/download/v1.0.0/Nami-1.0.0.zip"><svg class="icon"><use href="#i-down"/></svg><span class="en">Download for macOS</span><span class="it">Scarica per macOS</span></a>
+        <a class="button button-secondary" href="https://github.com/Roccobot/Nami"><svg class="icon"><use href="#i-code"/></svg><span class="en">View source</span><span class="it">Codice sorgente</span></a>
+      </div>
+      <div class="release-line"><span><span class="en">Version 1.0.0</span><span class="it">Versione 1.0.0</span></span><span><span class="en">December 21, 2026</span><span class="it">21 dicembre 2026</span></span></div>
+      <p class="hero-footnote"><svg class="icon"><use href="#i-check"/></svg><span class="en">Free, open source, for the files on your&nbsp;Mac.</span><span class="it">Gratuita, open source, per i file sul&nbsp;Mac.</span></p>
+    </div>
+    <div class="hero-window">
+      <img class="light en" src="images/hero-light-en.webp" alt="Nami showing a folder of photos of Japan in the justified layout, light theme." width="2120" height="1312" fetchpriority="high">
+      <img class="dark en" src="images/hero-dark-en.webp" alt="Nami showing a folder of photos of Japan in the justified layout, dark theme." width="2120" height="1312">
+      <img class="light it" src="images/hero-light-it.webp" alt="Nami con una cartella di foto del Giappone nella disposizione giustificata, tema chiaro." width="2120" height="1312">
+      <img class="dark it" src="images/hero-dark-it.webp" alt="Nami con una cartella di foto del Giappone nella disposizione giustificata, tema scuro." width="2120" height="1312">
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip" aria-label="Requirements">
+  <span><svg class="icon"><use href="#i-mac"/></svg><span class="en">macOS 12 or later</span><span class="it">macOS 12 o successivo</span></span>
+  <span><svg class="icon"><use href="#i-chip"/></svg><span class="en">Apple Silicon and Intel</span><span class="it">Apple Silicon e Intel</span></span>
+  <span><svg class="icon"><use href="#i-shield"/></svg><span class="en">No tracking or data collection</span><span class="it">Nessun tracciamento né raccolta di dati</span></span>
+</section>
+
+<section id="features" class="section">
+  <div class="section-heading split">
+    <div>
+      <p class="eyebrow"><i></i><span class="en">Why Nami</span><span class="it">Perché Nami</span></p>
+      <h2><span class="en">Quick to browse, easy to&nbsp;organize.</span><span class="it">Veloce da sfogliare, semplice da&nbsp;riordinare.</span></h2>
+    </div>
+    <p><span class="en">Thumbnails load quickly, and moving or renaming a file doesn't send you back to the&nbsp;Finder.</span><span class="it">Le miniature si caricano in fretta, e per spostare o rinominare un file non serve tornare al&nbsp;Finder.</span></p>
+  </div>
+  <div class="value-grid">
+    <article class="card">
+      <span class="badge"><svg class="icon"><use href="#i-bolt"/></svg></span>
+      <h3><span class="en">Large folders, no waiting</span><span class="it">Cartelle grandi, senza attese</span></h3>
+      <p><span class="en">File loading and thumbnails are optimized for folders with many images, so browsing stays&nbsp;responsive.</span><span class="it">Il caricamento dei file e delle miniature è ottimizzato per le cartelle con molte immagini, e lo scorrimento resta&nbsp;fluido.</span></p>
+    </article>
+    <article class="card">
+      <span class="badge"><svg class="icon"><use href="#i-folder"/></svg></span>
+      <h3><span class="en">Files handled like in the Finder</span><span class="it">File gestiti come nel Finder</span></h3>
+      <p><span class="en">Move, copy and rename files, and add tags and ratings while you&nbsp;browse.</span><span class="it">Sposta, copia e rinomina i file, e aggiungi tag e valutazioni mentre&nbsp;sfogli.</span></p>
+    </article>
+    <article class="card card-tint">
+      <span class="badge"><svg class="icon"><use href="#i-lock"/></svg></span>
+      <h3><span class="en">Your files stay on your Mac</span><span class="it">I file restano sul Mac</span></h3>
+      <p><span class="en">Nami collects no data and uploads nothing: it only reads the files on your&nbsp;disk.</span><span class="it">Nami non raccoglie dati e non carica niente online: legge solo i file del&nbsp;disco.</span></p>
+    </article>
+  </div>
+</section>
+
+<section id="screenshots" class="product-section">
+  <div class="section-heading">
+    <p class="eyebrow"><i></i><span class="en">Screenshots</span><span class="it">Schermate</span></p>
+    <h2><span class="en">Browse, inspect and organize in one&nbsp;app.</span><span class="it">Sfoglia, esamina e riordina in un'app&nbsp;sola.</span></h2>
+    <p><span class="en">Layouts for every orientation, a full-window viewer and the details of each photo at&nbsp;hand.</span><span class="it">Disposizioni adatte a ogni orientamento, un visualizzatore a tutta finestra e i dati di ogni foto a portata di&nbsp;mano.</span></p>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="story-media">
+        <img class="en" src="images/justified-en.webp" alt="Photos of temples, food and streets of Japan in the justified layout." width="1600" height="990" loading="lazy">
+        <img class="it" src="images/justified-it.webp" alt="Foto di templi, cibo e strade del Giappone nella disposizione giustificata." width="1600" height="990" loading="lazy">
+      </div>
+      <div class="story-copy">
+        <span class="story-index" aria-hidden="true">01 / 03</span>
+        <p class="eyebrow"><span class="en">Adaptive layouts</span><span class="it">Disposizioni adattive</span></p>
+        <h3><span class="en">Every shape in one tidy&nbsp;view.</span><span class="it">Ogni formato in una vista&nbsp;ordinata.</span></h3>
+        <p><span class="en">The justified, waterfall and grid layouts place portrait, landscape and square photos side by side, so you find what you're looking for at a&nbsp;glance.</span><span class="it">Le disposizioni giustificata, a cascata e a griglia affiancano foto verticali, orizzontali e quadrate, e trovi quello che cerchi a colpo&nbsp;d'occhio.</span></p>
+      </div>
+    </article>
+    <article class="story reverse">
+      <div class="story-media">
+        <img src="images/viewer-en.webp" alt="A photo of the Sensō-ji temple at night, open in the viewer." width="1600" height="990" loading="lazy">
+      </div>
+      <div class="story-copy">
+        <span class="story-index" aria-hidden="true">02 / 03</span>
+        <p class="eyebrow"><span class="en">Viewer</span><span class="it">Visualizzatore</span></p>
+        <h3><span class="en">One photo, the whole&nbsp;window.</span><span class="it">Una foto, tutta la&nbsp;finestra.</span></h3>
+        <p><span class="en">Open an image to see it at full size, zoom in on the details and move to the next one with the arrow&nbsp;keys.</span><span class="it">Apri un'immagine per vederla a grandezza piena, ingrandisci i dettagli e passa alla successiva coi tasti&nbsp;freccia.</span></p>
+      </div>
+    </article>
+    <article class="story">
+      <div class="story-media">
+        <img class="en" src="images/viewer-info-en.webp" alt="A photo of a pagoda in the viewer, with the info panel open." width="1600" height="990" loading="lazy">
+        <img class="it" src="images/viewer-info-it.webp" alt="La foto di una pagoda nel visualizzatore, col pannello informazioni aperto." width="1600" height="990" loading="lazy">
+      </div>
+      <div class="story-copy">
+        <span class="story-index" aria-hidden="true">03 / 03</span>
+        <p class="eyebrow"><span class="en">Info panel</span><span class="it">Pannello informazioni</span></p>
+        <h3><span class="en">Every detail of the&nbsp;shot.</span><span class="it">Tutti i dati dello&nbsp;scatto.</span></h3>
+        <p><span class="en">The info panel shows size, resolution, dates, lens, author and color profile, read from the file's&nbsp;metadata.</span><span class="it">Il pannello informazioni mostra dimensioni, risoluzione, date, obiettivo, autore e profilo colore, letti dai metadati del&nbsp;file.</span></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <p class="eyebrow"><i></i><span class="en">More features</span><span class="it">Altre funzioni</span></p>
+  <div class="capability-grid">
+    <article class="capability">
+      <span class="badge"><svg class="icon"><use href="#i-arrows"/></svg></span>
+      <h3><span class="en">Quick folder navigation</span><span class="it">Navigazione rapida</span></h3>
+      <p><span class="en">Right-click gestures and the side buttons of the mouse take you from one folder to&nbsp;another.</span><span class="it">I gesti col tasto destro e i tasti laterali del mouse ti portano da una cartella&nbsp;all'altra.</span></p>
+    </article>
+    <article class="capability">
+      <span class="badge"><svg class="icon"><use href="#i-zoom"/></svg></span>
+      <h3><span class="en">High-quality scaling</span><span class="it">Ridimensionamento di qualità</span></h3>
+      <p><span class="en">Zooming in and out keeps the details sharp and reduces artifacts such as&nbsp;moiré.</span><span class="it">Ingrandimenti e riduzioni tengono nitidi i dettagli e riducono i difetti come il&nbsp;moiré.</span></p>
+    </article>
+    <article class="capability">
+      <span class="badge"><svg class="icon"><use href="#i-sun"/></svg></span>
+      <h3><span class="en">HDR support</span><span class="it">Supporto HDR</span></h3>
+      <p><span class="en">On displays that support it, HDR images show their full color and&nbsp;detail.</span><span class="it">Sugli schermi compatibili le immagini HDR mostrano tutti i colori e i&nbsp;dettagli.</span></p>
+    </article>
+    <article class="capability">
+      <span class="badge"><svg class="icon"><use href="#i-tree"/></svg></span>
+      <h3><span class="en">Subfolders included</span><span class="it">Sottocartelle comprese</span></h3>
+      <p><span class="en">Browse the images of a folder and of all its subfolders in one&nbsp;view.</span><span class="it">Sfoglia in una vista sola le immagini di una cartella e di tutte le sue&nbsp;sottocartelle.</span></p>
+    </article>
+  </div>
+</section>
+
+<section id="open-source" class="open-source-section">
+  <div>
+    <p class="eyebrow"><i></i><span class="en">Privacy and source</span><span class="it">Privacy e codice</span></p>
+    <h2><span class="en">Open source, from&nbsp;FlowVision.</span><span class="it">Open source, da&nbsp;FlowVision.</span></h2>
+    <p><span class="en">Nami is a fork of <a href="https://github.com/netdcy/FlowVision">FlowVision</a> by netdcy, released under the GPL-3.0 license. It reads the files on your Mac and sends nothing&nbsp;anywhere.</span><span class="it">Nami è un fork di <a href="https://github.com/netdcy/FlowVision">FlowVision</a> di netdcy, con licenza GPL-3.0. Legge i file del Mac e non invia niente a&nbsp;nessuno.</span></p>
+    <a class="button button-light" href="https://github.com/Roccobot/Nami"><svg class="icon"><use href="#i-code"/></svg><span class="en">View source</span><span class="it">Codice sorgente</span></a>
+  </div>
+  <ul class="privacy-list">
+    <li><b>01</b><span><span class="en">No network requests from the app</span><span class="it">Nessuna richiesta di rete dall'app</span></span><svg class="icon"><use href="#i-check"/></svg></li>
+    <li><b>02</b><span><span class="en">No automatic update checks</span><span class="it">Nessun controllo automatico degli aggiornamenti</span></span><svg class="icon"><use href="#i-check"/></svg></li>
+    <li><b>03</b><span><span class="en">Source code on GitHub</span><span class="it">Codice sorgente su GitHub</span></span><svg class="icon"><use href="#i-check"/></svg></li>
+    <li><b>04</b><span><span class="en">Can be built from source</span><span class="it">Si può compilare dal codice sorgente</span></span><svg class="icon"><use href="#i-check"/></svg></li>
+  </ul>
+</section>
+
+<section id="download" class="download-section">
+  <img src="images/icon.png" alt="" width="76" height="76" loading="lazy">
+  <div>
+    <p class="eyebrow">Download</p>
+    <h2><span class="en">Start using Nami on your&nbsp;Mac.</span><span class="it">Inizia a usare Nami sul&nbsp;Mac.</span></h2>
+    <p><span class="en">Free, signed with a Developer ID and notarized by&nbsp;Apple.</span><span class="it">Gratuita, firmata con un Developer ID e notarizzata da&nbsp;Apple.</span></p>
+  </div>
+  <a class="button button-primary" href="https://github.com/Roccobot/Nami/releases/download/v1.0.0/Nami-1.0.0.zip"><svg class="icon"><use href="#i-down"/></svg><span class="en">Download the latest version</span><span class="it">Scarica l'ultima versione</span></a>
+  <div class="download-meta">
+    <div><strong><span class="en">Version</span><span class="it">Versione</span></strong><span><span class="en">1.0.0 · December 21, 2026</span><span class="it">1.0.0 · 21 dicembre 2026</span></span></div>
+    <div><strong><span class="en">Requirements</span><span class="it">Requisiti</span></strong><span><span class="en">macOS 12 or later</span><span class="it">macOS 12 o successivo</span></span><span><span class="en">Apple Silicon and Intel processors</span><span class="it">Processori Apple Silicon e Intel</span></span></div>
+    <div><strong><span class="en">Release notes</span><span class="it">Note di rilascio</span></strong><a href="https://github.com/Roccobot/Nami/releases/tag/v1.0.0"><span class="en">What's in this version, on GitHub</span><span class="it">Le novità di questa versione, su GitHub</span></a></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <p><span class="en">© 2026 Rocco Casadei. Nami is a fork of <a href="https://github.com/netdcy/FlowVision">FlowVision</a> by netdcy, under the <a href="https://github.com/Roccobot/Nami/blob/main/LICENSE">GPL-3.0&nbsp;license</a>.</span><span class="it">© 2026 Rocco Casadei. Nami è un fork di <a href="https://github.com/netdcy/FlowVision">FlowVision</a> di netdcy, con licenza <a href="https://github.com/Roccobot/Nami/blob/main/LICENSE">GPL-3.0</a>.</span></p>
+  <nav aria-label="Links">
+    <a href="https://github.com/Roccobot/Nami">GitHub</a>
+    <a href="https://github.com/Roccobot/Nami/releases"><span class="en">Releases</span><span class="it">Versioni</span></a>
+  </nav>
+</footer>
+
+<script>
+  // The browser's language at every load: Italian when it asks for it, English otherwise. The
+  // buttons and the L key change it for the open page only: nothing is stored.
+  function apply(l) {
+    document.body.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
+  }
+  apply((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en");
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => apply(b.dataset.set)));
+  // L turns the language over and T the theme, for the open page only, as on RoccoHub. Not with a
+  // modifier, so the browser's own shortcuts stay.
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const key = e.key.toLowerCase();
+    if (key === "l") apply(document.body.dataset.lang === "it" ? "en" : "it");
+    if (key === "t") {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+    }
+  });
+</script>
+</body>
+</html>
