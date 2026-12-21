@@ -81,8 +81,39 @@ def strings_android(folder):
     return texts
 
 
-READERS = {'plist': plist_version, 'gradle': gradle_version,
-           'localizable': strings_localizable, 'android': strings_android}
+def pbxproj_version(path):
+    """A Mac app's version written only in its Xcode project, MARKETING_VERSION in project.pbxproj
+    (Nami: its Info.plist says $(MARKETING_VERSION)). Every configuration must agree."""
+    found = set(re.findall(r'^\s*MARKETING_VERSION\s*=\s*"?(' + VERSION_PATTERN + r')"?;', (ROOT / path).read_text(encoding='utf-8'), re.M))
+    if len(found) != 1:
+        raise SystemExit(f'MARKETING_VERSION in {path}: ' + (', '.join(sorted(found)) or 'non trovato'))
+    return found.pop()
+
+
+def strings_xcstrings(folder):
+    """A Mac app's Italian interface texts from its string catalogs, every .xcstrings under the
+    folder (Nami). The key is the catalog's key, prefixed by the table and a slash for every table
+    but Localizable (a storyboard's `Main/nLO-cW-deo.title`); a plural is its quantities, as on
+    Android. A text with no Italian translation is left out."""
+    texts = {}
+    for file in sorted((ROOT / folder).rglob('*.xcstrings')):
+        table = file.stem
+        for key, entry in json.loads(file.read_text(encoding='utf-8'))['strings'].items():
+            it = entry.get('localizations', {}).get('it')
+            if not it:
+                continue
+            name = key if table == 'Localizable' else f'{table}/{key}'
+            if 'stringUnit' in it:
+                texts[name] = it['stringUnit']['value']
+            elif 'variations' in it:
+                texts[name] = ' | '.join(f'{quantity}: {form["stringUnit"]["value"]}'
+                                         for kind in it['variations'].values()
+                                         for quantity, form in kind.items() if 'stringUnit' in form)
+    return texts
+
+
+READERS = {'plist': plist_version, 'gradle': gradle_version, 'pbxproj': pbxproj_version,
+           'localizable': strings_localizable, 'android': strings_android, 'xcstrings': strings_xcstrings}
 PROFILE_NAME = sys.argv[sys.argv.index('--profile') + 1] if '--profile' in sys.argv else next(iter(PROFILES))
 if PROFILE_NAME not in PROFILES:
     raise SystemExit(f'Profilo sconosciuto: {PROFILE_NAME} ({", ".join(PROFILES)})')

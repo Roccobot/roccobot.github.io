@@ -1595,6 +1595,8 @@ def app_version():
     text = (Path(__file__).resolve().parents[1] / name).read_text(encoding='utf-8')
     if kind == 'plist':
         return re.search(r'<key>CFBundleShortVersionString</key>\s*<string>([^<]+)</string>', text)[1]
+    if kind == 'pbxproj':
+        return re.search(r'MARKETING_VERSION\s*=\s*"?([^";]+)"?;', text)[1]
     return re.search(r'versionName\s*=\s*"([^"]+)"', text)[1]
 
 
