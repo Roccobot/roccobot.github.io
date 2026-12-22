@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sparkle appcast of Nami, served at https://roccobot.github.io/Nami/appcast.xml (SUFeedURL in
+  FlowVision/Info.plist of Roccobot/Nami). Items are written by Nami's scripts/release.sh
+  (build/Release/appcast-item.xml) and go at the top of the channel, newest first, after the GitHub
+  release they point at is published. Each carries its zip's EdDSA signature.
+  Author: Rocco Casadei, a.k.a. Roccobot
+-->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>Nami</title>
+        <link>https://roccobot.github.io/Nami/appcast.xml</link>
+        <description>Updates of Nami</description>
+        <language>en</language>
+        <item>
+            <title>Nami 1.2.1</title>
+            <pubDate>Tue, 22 Dec 2026 03:42:11 GMT</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://roccobot.github.io/Nami/notes/1.2.1-en.html</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink xml:lang="it">https://roccobot.github.io/Nami/notes/1.2.1-it.html</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/Roccobot/Nami/releases/download/v1.2.1/Nami-1.2.1.zip" sparkle:edSignature="mSl/1C3q0WE2LdJrqlmraFzi8ZivtLEg2pfJJ+jUsQYQOOLR+qHVN/nT4O/oGtBAU75CxRJNV+oc5wkI9dd2Dg==" length="18036917" type="application/octet-stream"/>
+        </item>
+    </channel>
+</rss>
