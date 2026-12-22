@@ -74,9 +74,12 @@ negli script degli altri repo.
   La pagina si modifica qui; l'appcast e le note li scrive il rilascio di Difform (regole di
   Difform, § '🌐 Il sito' e § '🔔 Gli aggiornamenti della versione completa (Sparkle)').
 - **`Nami/`**: la pagina di download di Nami in inglese e italiano (`index.html`, `style.css`), con
-  le catture in `images/` per tema e lingua e l'anteprima dei link `images/preview.jpg`. Il repo
-  dell'app non ha Pages, e la pagina vive qui per scelta del titolare. Si modifica qui; a ogni
-  release cambiano il link di download, la versione e la data (regole di Nami).
+  le catture in `images/` per tema e lingua e l'anteprima dei link `images/preview.jpg`, e
+  `appcast.xml`, che l'app legge con Sparkle (`SUFeedURL`), con le note di versione in `notes/`. Il
+  repo dell'app non ha Pages, e la pagina vive qui per scelta del titolare. Si modifica qui; a ogni
+  release cambiano il link di download, la versione e la data, e l'appcast e le note li scrivono
+  gli script del rilascio di Nami, dopo la release di GitHub (regole di Nami, § '🔔 Gli
+  aggiornamenti (Sparkle)').
 - ⚠️ Un repo di progetto con Pages configurato vince sulla cartella omonima dell'hub, anche a sito
   spento: chi sposta qui un progetto toglie del tutto Pages dal suo repo (repo privato, o Pages
   cancellato dall'API) e poi ripubblica l'hub, rilanciando `pages build and deployment`.
