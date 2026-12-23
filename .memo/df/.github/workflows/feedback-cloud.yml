@@ -83,13 +83,7 @@ jobs:
             echo EOF
           } >> "$GITHUB_ENV"
       - name: Verifica accesso e archivio privato
-        run: |
-          node cloud/feedback/worker-test.mjs
-          node cloud/feedback/supabase-sql-test.mjs
-          node cloud/feedback/supabase-test.mjs
-          node cloud/feedback/feedback-transfer-test.mjs
-          node cloud/feedback/submitted-api-test.mjs
-          node "$DF_SCRIPTS/feedback-read-test.mjs"
+        run: node cloud/feedback/test.mjs
       - name: Prepara il browser di prova
         run: |
           python3 -m venv /tmp/df-cloud-tests

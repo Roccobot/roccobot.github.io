@@ -20,6 +20,14 @@
   dello stesso repo di GitHub (una cartella che non si chiama come il repo, come `Difform-release`)
   resta fuori da `check` e `push`; lo controllano `dfsync.py tree <cartella>`, che
   `feedback-publish.sh` lancia sul clone da cui pubblica, e il controllo prima del commit.
+- **Sono comuni anche due hook di git** (`.githooks/pre-commit`, che controlla le pagine generate, e
+  `commit-msg`): il loro messaggio, quando l'hub manca, vale nei repo pubblici e in quelli privati.
+  `pre-push` resta di ogni repo, perché quello di Aomidori lancia prove sue.
+- **E due guide**: `docs/Feedback-maintenance.md`, l'indice del manuale, e
+  `cloud/feedback/Cloud-guide.md`, il servizio cloud. Nel `README.md` di `cloud/feedback/` di ogni
+  repo restano nomi, indirizzi e preparazione del prodotto.
+- **Le prove del servizio le elenca solo `cloud/feedback/test.mjs`**, che le trova per nome
+  (`*-test.mjs`): lo richiamano `npm test`, `feedback-publish.sh` e `feedback-cloud.yml`.
 - **Una modifica si fa qui e si sparge**: `python3 .memo/scripts/dfsync.py push` dalla radice
   dell'hub copia nei cloni accanto; poi si committa l'hub e ogni repo. Se la modifica è nata in
   un repo, `dfsync.py pull <repo>` la porta qui, e si ferma se lo stesso file è cambiato in un altro

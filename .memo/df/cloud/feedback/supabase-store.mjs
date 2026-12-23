@@ -1,5 +1,6 @@
 // Server-only adapter. The browser never receives Supabase credentials or endpoints.
 import {feedbackOf} from './feedback-name.mjs';
+import {versionPattern} from './versions.mjs';
 const LIST_PAGE = 1000;
 export class SupabaseStore {
   constructor(env) {
@@ -62,6 +63,15 @@ export class SupabaseStore {
     if (!/^[a-f0-9-]{36}$/.test(revision)) throw Error('Versione cloud non valida.');
     return {httpEtag:'"'+revision+'"',etag:revision};
   }
+  /** The round of the stored draft, without the draft; null when there is none. */
+  async round(key) {
+    if (key !== this.prefix+'current.json') throw Error('Percorso dell\'archivio non valido.');
+    const response = await this.request('/rest/v1/'+this.sql+'_drafts?owner_id=eq.'+this.owner+'&select=version:draft->>version&limit=1');
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length > 1) throw Error('Documento cloud non valido.');
+    const version = rows[0]?.version;
+    return typeof version === 'string' && versionPattern.test(version) ? version : null;
+  }
   async head(key) {
     if (key === this.prefix+'current.json') return this.revision();
     const response = await this.request('/storage/v1/object/info/'+this.bucket+'/'+this.path(key),{},['missing']);
@@ -98,6 +108,8 @@ export class SupabaseStore {
   }
   async sizes(keys) {
     const wanted = new Set(keys), found = new Map();
+    // Most saves have no attachments: they ask the storage nothing.
+    if (!wanted.size) return found;
     try {
       for await (const {key,size} of this.attachments()) {
         if (wanted.has(key)) found.set(key,size);

@@ -5,6 +5,7 @@ Run: python3 .memo/scripts/test_dfsync.py
 """
 import contextlib
 import io
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -64,6 +65,37 @@ class DfsyncTests(unittest.TestCase):
         self.assertEqual((self.base / 'AIV' / '.github' / 'workflows' / 'feedback-cloud.yml').read_text(),
                          'name: Feedback cloud\n')
         self.assertEqual(self.quiet(dfsync.check, ['AIV']), 0)
+
+    def test_git_hooks_are_shared_executable_and_checked_at_commit(self):
+        hook = self.source / '.githooks' / 'pre-commit'
+        hook.parent.mkdir()
+        hook.write_text('#!/bin/sh\n')
+        hook.chmod(0o755)
+        root = self.base / 'AIV'
+        self.assertEqual(self.quiet(dfsync.check, ['AIV']), 1)
+        self.quiet(dfsync.push, ['AIV'])
+        copy = root / '.githooks' / 'pre-commit'
+        self.assertTrue(dfsync.executable(copy))
+        self.assertEqual(self.quiet(dfsync.check, ['AIV']), 0)
+        run = lambda *a: subprocess.run(['git', '-C', str(root), *a], capture_output=True, check=True)
+        run('init', '-q')
+        run('add', '.')
+        self.assertEqual(self.quiet(dfsync.staged, root), 0)
+        copy.write_text('#!/bin/sh\nexit 0\n')
+        run('add', '.githooks/pre-commit')
+        self.assertEqual(self.quiet(dfsync.staged, root), 1)
+
+    def test_real_hooks_tell_the_truth_without_the_hub(self):
+        root = self.base / 'Solo'
+        root.mkdir()
+        subprocess.run(['git', '-C', str(root), 'init', '-q'], check=True)
+        for name in ('pre-commit', 'commit-msg'):
+            hook = Path(__file__).resolve().parents[1] / 'df' / '.githooks' / name
+            self.assertTrue(dfsync.executable(hook))
+            alone = Path(shutil.copy(hook, self.base / name))
+            done = subprocess.run([str(alone)], cwd=root, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0)
+            self.assertIn('in quelli privati sulle pull request, a mano e ogni lunedì', done.stderr)
 
     def test_scripts_folder_of_aiv(self):
         self.assertEqual(dfsync.scripts_folder(self.base / 'AIV'), 'tools')

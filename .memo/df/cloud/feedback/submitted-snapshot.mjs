@@ -1,12 +1,14 @@
 import {SupabaseStore} from './supabase-store.mjs';
 import {ATTACHMENT_TYPES} from './attachment-types.mjs';
-import {versionPattern} from './versions.mjs';
+import {versionPattern,semverOnly} from './versions.mjs';
 
 // The order of two rounds, like `roundOrder` of feedback-data.js: SemVer rounds follow every SlimVer
-// one and compare number by number, SlimVer ones compare as decimal numbers.
+// one and compare number by number, SlimVer ones compare as decimal numbers. A product that never
+// used SlimVer (`semverOnly`) reads two numbers as SemVer with the patch left out.
 export function compareRounds(a,b) {
   const key=round=>{
     const parts=round.split('.').map(Number);
+    if (semverOnly) return [1,...parts,0].slice(0,4);
     return parts.length===3 ? [1,...parts] : [0,Number(round),0,0];
   };
   const x=key(a), y=key(b), i=x.findIndex((value,index)=>value!==y[index]);
@@ -26,7 +28,8 @@ export async function submittedSnapshot(env,version='',notAfter='') {
   /*
    * ⚠️ The version is not a filter of the first query: for a round nobody has sent, the database
    * would read every draft ever saved and stop at its 8 second limit, a 503 in place of the 404.
-   * The rounds only go forward, so one after the latest sent has not been sent.
+   * The rounds go forward, so one after the latest sent has not been sent. The exception is a round
+   * sent and then taken back: once the round before is sent again, the later one is not read any more.
    */
   const latest=Array.isArray(rows) ? rows[0]?.draft?.version : null;
   if (version && typeof latest==='string' && latest!==version) {

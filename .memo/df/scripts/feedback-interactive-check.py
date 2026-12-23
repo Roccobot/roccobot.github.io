@@ -321,9 +321,9 @@ def check_attachment_kinds(path):
         card.locator('input.images').set_input_files([dict(name='lunga.mp4', mimeType='video/mp4', buffer=mp4 + b'\0' * (8 * 1024 * 1024))])
         expect(message).to_have_text('Il file lunga.mp4 supera 8 MB: ogni allegato può arrivare a 8 MB, e tutti insieme a 20 MB.')
         card.locator('input.images').set_input_files([dict(name='finta.mp4', mimeType='video/mp4', buffer=b'non sono un video')])
-        expect(message).to_have_text('Il file MP4 non è riconosciuto.')
+        expect(message).to_have_text('Il file finta.mp4 non è un MP4 valido.')
         card.locator('input.images').set_input_files([dict(name='finto.pdf', mimeType='application/pdf', buffer=b'non sono un PDF')])
-        expect(message).to_have_text('Il file PDF non è riconosciuto.')
+        expect(message).to_have_text('Il file finto.pdf non è un PDF valido.')
         assert card.locator('.file-kind').count() == len(files)
         page.close()
         engine.close()
@@ -1408,6 +1408,7 @@ def check_path_copy(path):
                 assert button.evaluate('(b) => b.previousElementSibling.tagName') == 'CODE', 'Il tasto va subito dopo il percorso.'
                 button.click()
                 expect(page.locator('.toast')).to_contain_text('Percorso copiato')
+                expect(page.locator('#action-message')).to_contain_text('Percorso copiato')
                 copied = page.evaluate('navigator.clipboard.readText()')
                 assert copied == local, copied
                 long_code = page.locator('.card.test p code').nth(2)
@@ -1543,6 +1544,491 @@ def check_questions_and_labels(path):
             server.server_close()
     assert not errors, 'Errori nella pagina di sintesi: ' + str(errors)
     print('Domande ed etichette: ordine, opzioni, Rimando, commento, ricarica, riepilogo e copia dei riferimenti verificati.')
+
+
+# A page of labels in the two forms the sources write them in: short texts with a note on each line,
+# and a long text with the text of before and the English one under a line `---`.
+SYNTHETIC_LABELS = SYNTHETIC_BLOCKS.replace("""### e-sintesi · Etichetta di sintesi
+Testo proposto
+""", """### e-righe · Testi brevi
+Cambia tema   (nuovo · en: Change Theme)
+Tema scuro   (prima: Modalità scura · en: Dark Mode)
+
+### e-lungo · Testo lungo
+Se i nomi sono a_1.jpg, a_2.jpg e a_3.jpg, Nami passa al primo libero.
+Esempio: .*modified\\.[^.]+$ trova i file 'modified'.
+
+---
+Prima: I nomi sono a_1.jpg, a_2.jpg.
+
+Seconda parte.
+Inglese: The names are a_1.jpg, a_2.jpg.
+
+### e-semplice · Testo semplice
+Ignora .nomedia
+
+### e-uno · Un testo solo
+Tema scuro   (nuovo · en: Dark Mode)
+""")
+assert 'e-lungo' in SYNTHETIC_LABELS
+
+
+@contextlib.contextmanager
+def staged(path, source_text, missing):
+    """A page built from a synthetic source with the real generator and template, next to the real
+    files of the document, and the shared Chromium: (address, browser)."""
+    import subprocess
+    folder = Path(path).resolve().parent
+    with tempfile.TemporaryDirectory() as temporary:
+        stage = Path(temporary)
+        for entry in folder.iterdir():
+            if entry.name != Path(path).name:
+                (stage / entry.name).symlink_to(entry)
+        source, page_copy = stage / 'Feedback.md', stage / Path(path).name
+        source.write_text(source_text, encoding='utf-8')
+        subprocess.run([sys.executable, str(BUILD),
+                        '--source', str(source), '--output', str(page_copy)], check=True, stdout=subprocess.DEVNULL)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(stage)))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with shared_playwright() as pw:
+                engine = launch_chromium(pw, missing)
+                yield f'http://127.0.0.1:{server.server_port}/{page_copy.name}', engine
+                engine.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+def staged_page(engine, url, errors, **options):
+    """A page of a staged document, ready to be used. A phone has a touch screen."""
+    from playwright.sync_api import expect
+    options.setdefault('viewport', {'width': 1280, 'height': 900})
+    if options['viewport']['width'] <= 720:
+        options.update(is_mobile=True, has_touch=True)
+    page = engine.new_context(locale='it-IT', permissions=['clipboard-read', 'clipboard-write'], **options).new_page()
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(url)
+    expect(page.locator('#save')).to_be_enabled()
+    return page
+
+
+def check_labels(path):
+    """A label's field holds the text to approve and nothing else, letter by letter: `_` and `*` are
+    signs of the app's text, not styles, and the text of before and the English one are under the
+    field, read only and closed. A proposal touched and put back is not a revision; an emptied field
+    says that the text goes, on the page and in the summary. A draft an older page saved, with the
+    notes in the revision and the lines rewritten as Markdown, keeps what was written by hand and
+    shows no edit where nobody made one."""
+    from playwright.sync_api import expect
+    errors = []
+    lungo = "Se i nomi sono a_1.jpg, a_2.jpg e a_3.jpg, Nami passa al primo libero.\nEsempio: .*modified\\.[^.]+$ trova i file 'modified'."
+    with staged(path, SYNTHETIC_LABELS, 'Chromium non disponibile: etichette non verificate.') as (url, engine):
+        page = staged_page(engine, url, errors)
+        card = lambda name: page.locator(f'.label-card[data-id="{name}"]')
+        text = lambda name: card(name).locator('.rich-editor').evaluate('(box) => box.innerText')
+        dirty = lambda: page.evaluate('spec.labels.filter(labelDirty).map((item) => item.id)')
+        saved_as = lambda name: page.evaluate('(id) => draft.labels[id]?.revision ?? ""', name)
+        assert text('e-righe') == 'Cambia tema\nTema scuro', text('e-righe')
+        assert text('e-lungo') == lungo, text('e-lungo')
+        assert card('e-lungo').locator('.rich-editor :is(em, strong, code)').count() == 0
+        expect(page.locator('.label-card .format-toolbar')).to_have_count(0)
+        assert dirty() == [], dirty()
+        # The notes: closed, and whole once opened.
+        expect(page.locator('.label-notes')).to_have_count(3)
+        for name, words in [('e-righe', ['Cambia tema', 'Prima', '(testo nuovo)', 'Inglese', 'Change Theme', 'Tema scuro', 'Prima', 'Modalità scura', 'Inglese', 'Dark Mode']),
+                            ('e-lungo', ['Prima', 'I nomi sono a_1.jpg, a_2.jpg.\n\nSeconda parte.', 'Inglese', 'The names are a_1.jpg, a_2.jpg.']),
+                            ('e-uno', ['Inglese', 'Dark Mode'])]:
+            notes = card(name).locator('.label-notes')
+            assert not notes.evaluate('(box) => box.open'), name
+            notes.locator('summary').click()
+            assert notes.locator('.label-note-text, dt, dd').all_text_contents() == words, notes.locator('.label-note-text, dt, dd').all_text_contents()
+            expect(notes.locator('dd').last).to_be_visible()
+            assert notes.locator('textarea, input, [contenteditable]').count() == 0
+        # Touched and put back, by keys: no revision.
+        for name in ['e-righe', 'e-lungo']:
+            card(name).locator('.rich-editor').click()
+            page.keyboard.press('ControlOrMeta+End')
+            page.keyboard.type('x')
+            assert dirty() == [name], dirty()
+            page.keyboard.press('Backspace')
+            assert dirty() == [] and saved_as(name) == '', (dirty(), saved_as(name))
+        # An edit is saved as it reads, with the signs around it; the keys of the styles do nothing,
+        # and what is pasted goes in as text.
+        field = card('e-lungo').locator('.rich-editor')
+        select(field, 0, 2)
+        page.keyboard.type('Quando')
+        page.keyboard.press('ControlOrMeta+a')
+        page.keyboard.press('ControlOrMeta+b')
+        page.keyboard.press('ControlOrMeta+m')
+        assert saved_as('e-lungo') == 'Quando' + lungo[2:], saved_as('e-lungo')
+        page.keyboard.press('ArrowLeft')
+        field.evaluate("""(box) => { const data = new DataTransfer(); data.setData('text/plain', '`c_3_d`');
+            box.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data})); }""")
+        assert saved_as('e-lungo').startswith('`c_3_d`Quando'), saved_as('e-lungo')
+        # Copied into a comment it stays the text it is, not styles made of its signs.
+        page.keyboard.press('ControlOrMeta+a')
+        page.keyboard.press('ControlOrMeta+c')
+        comment = page.locator('.test .rich-editor').first
+        comment.click()
+        page.keyboard.press('ControlOrMeta+v')
+        assert 'a_1.jpg, a_2.jpg' in comment.inner_text() and comment.locator('em, strong, code').count() == 0, comment.inner_html()
+        # Its own way back, with a question.
+        asked = []
+        page.once('dialog', lambda dialog: (asked.append(dialog.message), dialog.accept()))
+        card('e-lungo').locator('.label-reset').click()
+        assert asked == ['Vuoi tornare alla proposta originale?'] and dirty() == [], (asked, dirty())
+        assert text('e-lungo') == lungo
+        # Emptied: the text goes.
+        empty = card('e-semplice').locator('.rich-editor')
+        empty.click()
+        page.keyboard.press('ControlOrMeta+a')
+        page.keyboard.press('Backspace')
+        shown = lambda: empty.evaluate("(box) => getComputedStyle(box, '::before').content")
+        assert shown() == '"Testo da togliere"', shown()
+        expect(card('e-semplice').locator('.label-modified')).to_be_visible()
+        assert saved_as('e-semplice') == '\x01'
+        # A space left in the field is not a text.
+        page.keyboard.type(' ')
+        assert saved_as('e-semplice') == '\x01', repr(saved_as('e-semplice'))
+        page.keyboard.press('Backspace')
+        summary = page.evaluate('summary()')
+        assert 'e-semplice: (testo da togliere)\nProposta era: Ignora .nomedia' in summary, summary
+        assert 'e-righe: (approvata)' in summary, summary
+        page.locator('#save').click()
+        expect(page.locator('#saved')).to_contain_text('Salvato in questo browser')
+        page.reload()
+        expect(page.locator('#save')).to_be_enabled()
+        assert dirty() == ['e-semplice'] and shown() == '"Testo da togliere"'
+        # The draft of an older page: every string below is what that page saved.
+        old = {
+            'e-righe': 'Cambia aspetto   (nuovo · en: Change Theme)\nTema scuro   (prima: Modalità scura · en: Dark Mode)',
+            'e-lungo': "Se i nomi sono a*1.jpg, a*2.jpg e a*3.jpg, Nami passa al primo libero.\nEsempio: .\\*modified\\\\.\\[^.\\]+$ trova i file 'modified'.\n\n---\n"
+                       "Prima: I nomi sono a*1.jpg, a*2.jpg.\n\nSeconda parte.\nInglese: The names are a*1.jpg, a\\_2.jpg.",
+        }
+        rewritten = page.evaluate("feedbackFormatting.asMarkdown(spec.labels.find((item) => item.id === 'e-lungo').proposal)")
+        assert rewritten == old['e-lungo'], 'La pagina di prima riscriveva la proposta così: ' + rewritten
+        put = """(labels) => { draft.labels = Object.fromEntries(Object.entries(labels).map(([id, revision]) => [id, {revision}]));
+            hydrate(); return JSON.stringify(Object.fromEntries(Object.keys(labels).map((id) => [id, draft.labels[id].revision]))); }"""
+        assert json.loads(page.evaluate(put, old)) == old, 'Aprire una bozza la riscrive.'
+        assert dirty() == ['e-righe'], dirty()
+        assert text('e-righe') == 'Cambia aspetto\nTema scuro' and text('e-lungo') == lungo, (text('e-righe'), text('e-lungo'))
+        # A line edited by hand and a note with an edit in it stay as they were saved.
+        by_hand = {'e-lungo': old['e-lungo'].replace('Se i nomi', 'Se i titoli'),
+                   'e-righe': old['e-righe'].replace('en: Dark Mode', 'en: Dark theme')}
+        page.evaluate(put, by_hand)
+        assert dirty() == ['e-righe', 'e-lungo'], dirty()
+        assert text('e-lungo') == "Se i titoli sono a*1.jpg, a*2.jpg e a*3.jpg, Nami passa al primo libero.\n" + lungo.split('\n')[1], text('e-lungo')
+        assert text('e-righe') == 'Cambia aspetto\nTema scuro   (prima: Modalità scura · en: Dark theme)', text('e-righe')
+    assert not errors, 'Errori nella pagina delle etichette: ' + str(errors)
+    print('Etichette: solo il testo da approvare nel campo, lettera per lettera, note richiudibili, testo da togliere e bozze di prima verificati.')
+
+
+def check_keys_and_questions(path):
+    """The keys of the pill reach the questions, which wait for a choice, and not the labels: next
+    and previous stop on them, and a question without an answer is the first card not filled in once
+    the tests are. Then the card's title in the name of its field and of its choices."""
+    from playwright.sync_api import expect
+    errors = []
+    with staged(path, SYNTHETIC_BLOCKS, 'Chromium non disponibile: domande nella navigazione non verificate.') as (url, engine):
+        for width in [390, 1280]:
+            page = staged_page(engine, url, errors, viewport={'width': width, 'height': 700})
+            press = lambda name: (page.locator(name).tap() if width == 390 else page.locator(name).click())
+            question = page.locator('.question')
+            press('#next-card')
+            aligned(page, page.locator('.test').first)
+            press('#next-card')
+            aligned(page, question)
+            if width == 390:
+                press('#next-card')
+                torna(page, page.evaluate('scrollY'))
+            else:
+                # From the labels, back to the question.
+                torna(page, page.evaluate("document.querySelector('.label-card').getBoundingClientRect().top + scrollY"))
+            press('#previous-card')
+            aligned(page, question)
+            page.locator('.test [data-status="Tutto OK"]').click()
+            torna(page, 0)
+            press('#first-empty')
+            aligned(page, question)
+            question.locator('.choice').first.click()
+            torna(page, 0)
+            if width == 390:
+                expect(page.locator('#first-empty')).to_have_attribute('title', 'Tieni premuto per Altro')
+            else:
+                expect(page.locator('#first-empty')).to_be_hidden()
+            for block, title, choices in [('.test', 'Prova di sintesi', 'Esito della prova'), ('.question', 'Domanda di sintesi', 'Risposta')]:
+                expect(page.locator(block).get_by_role('textbox', name='Commento ' + title, exact=True)).to_have_count(1)
+                expect(page.locator(block).get_by_role('group', name=choices + ' ' + title, exact=True)).to_have_count(1)
+            expect(page.get_by_role('img', name='Riscontri: 1 su 1')).to_have_count(1)
+            expect(page.get_by_role('img', name='Tutto OK: 1')).to_have_count(1)
+    assert not errors, 'Errori nella pagina delle domande: ' + str(errors)
+    print('Navigazione: la pillola passa dalle domande e non dalle etichette, e ogni campo si chiama col titolo della sua scheda, verificato.')
+
+
+def check_pill_contrast(path):
+    """The glyphs of the floating pill at 3:1 or more over what the screen shows under them, in the
+    two themes and at two widths, and in the dark one under the mouse too. Measured on the pixels: the fill
+    lets the page through, so no computed colour says it."""
+    from collections import Counter
+    from playwright.sync_api import expect
+    lowest = {}
+    with shared_playwright() as pw:
+        engine = launch_chromium(pw, 'Chromium non disponibile: contrasto della pillola non verificato.')
+        for theme in ['light', 'dark']:
+            for width, height in [(390, 844), (1440, 900)]:
+                page = engine.new_page(viewport={'width': width, 'height': height}, color_scheme=theme, device_scale_factor=2)
+                page.goto(Path(path).resolve().as_uri())
+                expect(page.locator('#save')).to_be_enabled()
+                button = page.locator('#floating-save')
+                for state in ['a riposo', 'sotto il mouse'][:1 if theme == 'light' else 2]:
+                    if state != 'a riposo':
+                        button.hover()
+                    box = button.bounding_box()
+                    _, pixels = screen_pixels(page, {'x': box['x'] + 12, 'y': box['y'] + 12, 'width': 24, 'height': 24})
+                    ground = Counter(pixels).most_common(1)[0][0]
+                    ratio = max(contrast(ground, pixel) for pixel in set(pixels))
+                    assert ratio >= 3, f'{theme}, {width} px, {state}: icone della pillola a {ratio:.2f}:1 su {ground}.'
+                    lowest[theme] = min(ratio, lowest.get(theme, 99))
+                page.close()
+        engine.close()
+    print('Pillola: icone ad almeno 3:1 sui pixel nei due temi (minimo %s).' % ', '.join(f"{ratio:.2f}:1 nel tema {'chiaro' if theme == 'light' else 'scuro'}" for theme, ratio in lowest.items()))
+
+
+def touch_hold(page, locator, wait=700):
+    """A real long press on a touch screen, through the browser's own input."""
+    box = locator.bounding_box()
+    point = {'x': box['x'] + box['width'] / 2, 'y': box['y'] + box['height'] / 2}
+    session = page.context.new_cdp_session(page)
+    session.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [point]})
+    page.wait_for_timeout(wait)
+    session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    session.detach()
+
+
+def check_notices(path):
+    """What the page answers to a gesture is where the eye is. On a phone with Altro's panel open,
+    which covers the strip, the outcome of its commands comes up in the notice over the panel, and
+    the page under it is out of reach of the Tab key. A file refused is named, and does not stop
+    the others; one brought where no file can go is told so; one deleted can be put back. Invia's
+    reminder takes two lines on every phone. A long press on an icon key says its name and does
+    nothing else."""
+    from playwright.sync_api import expect
+    errors = []
+    pixel = dict(name='foto.png', mimeType='image/png', buffer=PIXEL_PNG)
+    word = dict(name='relazione.docx', mimeType='application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer=b'PK')
+    paste = """(box, text) => { box.focus(); const data = new DataTransfer();
+        data.items.add(new File([new Uint8Array([1])], 'x.png', {type: 'image/png'})); if (text) data.setData('text/plain', text);
+        box.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data})); }"""
+    drop = """(box) => { const data = new DataTransfer(); data.items.add(new File(['ciao'], 'nota.txt', {type: 'text/plain'}));
+        box.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: data})); }"""
+    nowhere = 'Qui non si possono allegare file: usa Altro.'
+    two_tests = SYNTHETIC_BLOCKS.replace('| 0.00-01 | Non provato | | Attendere il collaudo. |', '| 0.00-01 | Non provato | | Attendere il collaudo. |\n| 0.00-02 | Non provato | | Attendere il collaudo. |') \
+        .replace('## Domande', '## 2. Seconda prova\n\nScheda generata dal controllo.\n\n## Domande')
+    with staged(path, two_tests, 'Chromium non disponibile: avvisi non verificati.') as (url, engine):
+        page = staged_page(engine, url, errors, viewport={'width': 390, 'height': 844})
+        notice, line = page.locator('.toast.is-visible'), page.locator('#action-message')
+        # The reminder of Invia, on two lines at each width.
+        page.locator('.test [data-status="Tutto OK"]').first.tap()
+        for width in [320, 360, 390, 412]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            page.evaluate("document.querySelector('#send').click()")
+            expect(notice).to_have_text('Hai dato riscontro a 1 punto su 2.\nCompleta la verifica prima di inviare.')
+            box, height = notice.bounding_box(), notice.evaluate("(el) => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)")
+            assert height < 3.5 and box['x'] >= 0 and box['x'] + box['width'] <= width, (width, box, height)
+        page.set_viewport_size({'width': 390, 'height': 844})
+        # Files brought where none can go: a question, a label.
+        for selector in ['.question .rich-editor', '.label-card .rich-editor']:
+            for script in [paste, drop]:
+                page.evaluate("report('')")
+                page.locator(selector).evaluate(script)
+                expect(notice).to_have_text(nowhere)
+                expect(line).to_have_text(nowhere)
+        page.evaluate("report('')")
+        page.locator('.question .rich-editor').evaluate(paste, 'testo copiato')
+        expect(page.locator('.question .rich-editor')).to_have_text('testo copiato')
+        expect(line).to_have_text('')
+        # A file copied in the Finder comes with its name as text, and is not a picture: a question
+        # says so, a comment attaches it. A text copied with a file is a text.
+        paste_file = """(box, text) => { box.focus(); const data = new DataTransfer();
+            data.items.add(new File(['%PDF-1'], 'guida.pdf', {type: 'application/pdf'})); if (text) data.setData('text/plain', text);
+            box.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data})); }"""
+        for text in ['', 'guida.pdf']:
+            page.evaluate("report('')")
+            page.locator('.question .rich-editor').evaluate(paste_file, text)
+            expect(line).to_have_text(nowhere)
+        page.evaluate("report('')")
+        second = page.locator('.test').nth(1)
+        second.locator('.rich-editor').evaluate(paste_file, 'guida.pdf')
+        expect(second.locator('figcaption')).to_have_text('guida.pdf')
+        expect(second.locator('.rich-editor')).to_have_text('')
+        second.locator('.rich-editor').evaluate(paste_file, 'un testo')
+        expect(second.locator('.rich-editor')).to_have_text('un testo')
+        expect(second.locator('figure')).to_have_count(1)
+        second.get_by_role('button', name='Elimina').tap()
+        second.locator('.rich-editor').fill('')
+        # Two files that can join and one that cannot.
+        card = page.locator('.test').first
+        card.locator('input.images').set_input_files([pixel, word, dict(pixel, name='vista.png')])
+        expect(line).to_contain_text('2 file allegati. Il file relazione.docx ha un formato non ammesso. Usa immagini')
+        expect(card.locator('figure')).to_have_count(2)
+        big = [dict(name=f'video-{n}.mp4', mimeType='video/mp4', buffer=b'\0\0\0\x18ftypmp42' + b'\0' * (7 * 1024 * 1024)) for n in range(3)]
+        card.locator('input.images').set_input_files(big)
+        expect(line).to_have_text('2 file allegati. Il file video-2.mp4 non è stato allegato: restano 5,9 MB dei 20 MB complessivi.')
+        # Many files refused for the same reason: three names and how many others, for ten seconds
+        # at most.
+        card.locator('input.images').set_input_files([dict(word, name=f'foto-{n}.heic', mimeType='image/heic') for n in range(12)] + big[:2])
+        expect(line).to_have_text('Formato non ammesso: foto-0.heic, foto-1.heic, foto-2.heic e altri 9. Usa immagini (PNG, JPG, WebP, GIF, SVG), PDF, ZIP, EPUB, CBZ, CBR, RAR, MD, JSON, MP4 o TXT. '
+                                  'Spazio insufficiente: video-0.mp4 e video-1.mp4. Restano 5,9 MB dei 20 MB complessivi.')
+        page.evaluate("toast('parola '.repeat(200))")
+        assert page.evaluate('toastTime') == 10000, page.evaluate('toastTime')
+        assert page.evaluate("noRoomFor({size: 100}, 0, maxTotal - 50).message") == 'non è stato allegato: lo spazio per gli allegati, 20 MB complessivi, è esaurito.'
+        assert page.evaluate("noRoomFor({size: 100}, 30, 0).message") == 'non è stato allegato: ogni riquadro può contenere 30 allegati.'
+        # Elimina, and back in its place.
+        names = lambda: page.evaluate("draft.entries[document.querySelector('.test').dataset.id].images.map((file) => file.name)")
+        before = names()
+        card.locator('figure').nth(1).get_by_role('button', name='Elimina').tap()
+        expect(notice).to_contain_text('Allegato eliminato: vista.png')
+        assert names() == [name for name in before if name != 'vista.png'], names()
+        expect(card.locator('figure')).to_have_count(3)
+        notice.get_by_role('button', name='Annulla').tap()
+        expect(card.locator('figure')).to_have_count(4)
+        assert names() == before, names()
+        assert page.evaluate("document.querySelector('.toast').textContent") == 'Allegato ripristinato: vista.png'
+        # With the answers replaced meanwhile there is nothing to put it back in.
+        card.locator('figure').nth(1).get_by_role('button', name='Elimina').tap()
+        page.evaluate('draft = validate(draft)')
+        notice.get_by_role('button', name='Annulla').tap()
+        expect(notice).to_have_text('Le risposte sono state sostituite: allega di nuovo vista.png.')
+        # With the keys Elimina takes the focus to Annulla, which waits for it, and the focus comes
+        # back to the attachments: after Annulla, and with Escape or Tab without it.
+        focused = lambda: page.evaluate("[document.activeElement.textContent, document.activeElement.closest('figure')?.querySelector('figcaption')?.textContent || '']")
+        page.evaluate('hydrate()')
+        names_now = names()
+        for key, kept in [('Enter', names_now), ('Escape', names_now[1:]), ('Tab', names_now[2:])]:
+            # A picture put back joins the list once it is decoded.
+            expect(card.locator('figcaption')).to_have_text(names())
+            figure = card.locator('figure').first
+            figure.get_by_role('button', name='Elimina').focus()
+            page.keyboard.press('Enter')
+            assert focused() == ['Annulla', ''], focused()
+            page.evaluate('toastTime = 1; document.activeElement.dispatchEvent(new FocusEvent("focusin", {bubbles: true}))')
+            page.wait_for_timeout(60)
+            expect(notice).to_contain_text('Allegato eliminato')
+            page.keyboard.press(key)
+            assert names() == kept, (key, names())
+            assert page.evaluate("Boolean(document.activeElement.closest('.test'))"), (key, focused())
+        left = names()
+        # The name of an icon key, at a long press; its action, at a tap.
+        tip = page.locator('.key-tip')
+        page.evaluate("document.querySelector('.test').scrollIntoView()")
+        bold = card.locator('[data-format="bold"]')
+        bold.scroll_into_view_if_needed()
+        for key, name in [(bold, 'Grassetto'), (card.locator('.card-ref'), 'Copia il riferimento 0.00-01'),
+                          (card.locator('figure').first.locator('button').nth(1), 'Elimina')]:
+            key.scroll_into_view_if_needed()
+            touch_hold(page, key)
+            assert tip.text_content() == name and 'is-visible' in tip.get_attribute('class'), (name, tip.text_content())
+            box = tip.bounding_box()
+            assert box['x'] >= 0 and box['x'] + box['width'] <= 390, (name, box)
+            expect(tip).not_to_have_class(re.compile('is-visible'))
+        assert names() == left, 'La pressione lunga elimina l\'allegato.'
+        # Salva keeps its own long press: it opens Altro, with no name.
+        touch_hold(page, page.locator('#floating-save'))
+        overlay = page.locator('#altro-overlay')
+        expect(overlay).to_be_visible()
+        assert 'is-visible' not in tip.get_attribute('class')
+        # With the panel open the outcomes come up over it, and are said to a screen reader.
+        overlay.locator('[data-command="copy"]').tap()
+        expect(notice).to_have_text('Riepilogo copiato. Incollalo in chat con gli eventuali allegati.')
+        assert notice.get_attribute('aria-hidden') == 'false'
+        overlay.locator('input.images').set_input_files([dict(name='film.mp4', mimeType='video/mp4', buffer=b'\0' * (9 * 1024 * 1024))])
+        expect(notice).to_contain_text('Il file film.mp4 supera 8 MB')
+        seen = notice.evaluate("(el) => { const r = el.getBoundingClientRect(); el.style.pointerEvents = 'auto'; const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); el.style.pointerEvents = ''; return el.contains(top); }")
+        assert seen, 'L\'avviso è sotto il pannello di Altro.'
+        overlay.locator('[data-command="import"] input').set_input_files([dict(name='appunti.json', mimeType='application/json', buffer=b'ciao')])
+        expect(notice).to_have_text("Importazione non riuscita. Il file non è un'esportazione di questo documento.")
+        overlay.locator('.altro-overlay-body, .image-list').first.evaluate(drop)
+        expect(page.locator('.extra figcaption')).to_have_text('nota.txt')
+        # The Tab key stays in the panel: outside it there is only the browser.
+        for _ in range(40):
+            page.keyboard.press('Tab')
+            inside = page.evaluate("document.activeElement === document.body || Boolean(document.activeElement.closest('#altro-overlay, .toast'))")
+            assert inside, page.evaluate('document.activeElement.outerHTML.slice(0, 120)')
+        overlay.locator('.altro-row-close').tap()
+        expect(overlay).to_be_hidden()
+        assert page.locator('[inert]:not(.toast)').count() == 0, 'La pagina resta fuori dalla portata dei tasti.'
+        page.evaluate("toast('Prova')")
+        assert page.locator('.toast').get_attribute('aria-hidden') == 'true'
+    assert not errors, 'Errori nella pagina degli avvisi: ' + str(errors)
+    print('Avvisi: sopra il pannello di Altro, file rifiutati per nome, Annulla dopo Elimina, promemoria di Invia su due righe e nome dei tasti alla pressione lunga verificati.')
+
+
+def check_import_asks(path):
+    """Importa asks before it puts the answers of a file in the place of those on the page, says
+    what goes and which round the file is of, and asks nothing when nothing would be lost. A file
+    that is not an export is refused in Italian. ⌘⇧S and ⌃⌘⌥S write their signs and save nothing."""
+    from playwright.sync_api import expect
+    errors, asked = [], []
+    with staged(path, SYNTHETIC_BLOCKS, 'Chromium non disponibile: Importa non verificato.') as (url, engine):
+        page = staged_page(engine, url, errors)
+        line = page.locator('#action-message')
+        load = lambda data: page.locator('#import').set_input_files([dict(name='risposte.json', mimeType='application/json', buffer=data if isinstance(data, bytes) else json.dumps(data).encode())])
+        def questions(count):
+            # The file is read before the question, so the question comes a moment after the choice.
+            for _ in range(100):
+                if len(asked) >= count:
+                    break
+                page.wait_for_timeout(50)
+            assert len(asked) == count, asked
+        blank = page.evaluate('blank()')
+        field = page.locator('.test .rich-editor')
+        # Nothing on the page: nothing to ask.
+        page.on('dialog', lambda dialog: (asked.append(dialog.message), dialog.dismiss() if answer['no'] else dialog.accept()))
+        answer = {'no': True}
+        load(dict(blank, notes='Dal file'))
+        expect(line).to_have_text('Risposte importate e ripristinate.')
+        assert asked == [], asked
+        # The same answers again: nothing to lose.
+        page.evaluate("report('')")
+        load(page.evaluate('({...draft, extra: {images: []}})'))
+        expect(line).to_have_text('Risposte importate e ripristinate.')
+        assert asked == [], asked
+        field.fill('Commento della pagina')
+        page.locator('.question .choice').first.click()
+        page.locator('.label-card .rich-editor').fill('Testo mio')
+        page.locator('.test input.images').set_input_files([dict(name='foto.png', mimeType='image/png', buffer=PIXEL_PNG)])
+        expect(page.locator('.test figure')).to_have_count(1)
+        other = dict(blank, version='0.00', updated='2026-12-20T14:34:10.000Z', notes='Giro vecchio')
+        load(other)
+        questions(1)
+        expect(page.locator('.test figure')).to_have_count(1)
+        assert re.fullmatch('Vuoi davvero sostituire le risposte con quelle del file\\? Il file è del giro 0.00, salvato il 20/12/2026 alle [0-9]{2}:34\\.\n\n'
+                            'Così eliminerai da questo browser le risposte a 1 prova e 1 domanda, 1 etichetta corretta, il testo di Altro e 1 allegato\\. '
+                            'Per conservare tutto, annulla ed esporta prima le risposte\\.', asked[0]), asked
+        expect(field).to_have_text('Commento della pagina')
+        answer['no'] = False
+        load(other)
+        questions(2)
+        expect(page.locator('#notes')).to_have_value('Giro vecchio')
+        expect(field).to_have_text('')
+        for wrong in [b'ciao', json.dumps(dict(blank, project='Un altro')).encode()]:
+            page.evaluate("report('')")
+            load(wrong)
+            expect(line).to_have_text("Importazione non riuscita. Il file non è un'esportazione di questo documento.")
+        load(dict(project=blank['project']))
+        expect(line).to_have_text('Importazione non riuscita. Il file è incompleto o danneggiato.')
+        # The two shortcuts with an S that belong to the editor.
+        page.evaluate('window.byHand = 0; const toasted = toast; toast = (...words) => { window.byHand++; return toasted(...words); }; 0')
+        field.click()
+        page.keyboard.press('Meta+Shift+S')
+        page.keyboard.press('Control+Meta+Alt+S')
+        assert field.inner_text().strip() == '⇧⌘S', field.inner_text()
+        assert page.evaluate('window.byHand') == 0, 'Una scorciatoia di simbolo salva.'
+        page.keyboard.press('Meta+S')
+        page.wait_for_function('window.byHand === 1')
+    assert not errors, 'Errori nella pagina di Importa: ' + str(errors)
+    print('Importa: chiede prima di sostituire, dice che cosa va perso e rifiuta in italiano un file estraneo; i simboli con la S non salvano, verificato.')
 
 
 def check_without_tests(path):
@@ -1803,8 +2289,7 @@ def check_navigation_with_answers(navigation, data):
         // (Aomidori's Android DF, Quaderno; AIV's 1.8.4): then the gap is a card's margin under the
         // last test, and the null here was a crash, not a finding.
         const next = nextNode ? nextNode.getBoundingClientRect() : { top: previous.bottom + 24 };
-        const offset = document.querySelector('.dashboard').getBoundingClientRect().height + 12;
-        window.scrollTo(0, window.scrollY + (previous.bottom + next.top)/2 - offset);
+        window.scrollTo(0, window.scrollY + (previous.bottom + next.top)/2 - navigationOffset());
     }''')
     navigation.locator('#previous-card').tap()
     aligned(navigation, navigation.locator('.test').last)
@@ -1825,8 +2310,9 @@ def check_navigation_with_answers(navigation, data):
         navigation.locator('#first-empty').tap()
         aligned(navigation, navigation.locator('.test').nth(2))
         fermo = navigation.evaluate('scrollY')
-    # Fill through normal input handlers; navigation must update without a reload.
-    for field in navigation.locator('.test .rich-editor').all():
+    # Fill through normal input handlers; navigation must update without a reload. The questions
+    # too: one without an answer is a card not filled in.
+    for field in navigation.locator('.test .rich-editor, .question .rich-editor').all():
         field.fill('Risposta di verifica')
     torna(navigation, fermo)
     # Desktop hides ⇥ when nothing is empty; mobile keeps it for long-press Altro.
@@ -1848,8 +2334,9 @@ def check_navigation_with_answers(navigation, data):
     navigation.evaluate('window.scrollTo(0, document.body.scrollHeight)')
     expect(navigation.locator('#next-card')).to_be_disabled()
     navigation.locator('#previous-card').tap()
-    # responseCards end at .extra, so previous from the bottom lands on the last test.
-    aligned(navigation, navigation.locator('.test').last)
+    # The cards of the keys end at .extra: previous from the bottom lands on the last question, or on
+    # the last test when the round asks nothing.
+    aligned(navigation, navigation.locator('.test, .question').last)
     # Desktop: past the last proof the next key leaves, and every press moves the page
     # down. It used to aim at the sticky Altro column and rock the page by 3px (2026-10-05).
     navigation.set_viewport_size({'width':1280,'height':900})
@@ -1857,7 +2344,7 @@ def check_navigation_with_answers(navigation, data):
     # The page refreshes the keys on the next frame after a scroll: wait for it.
     expect(navigation.locator('#next-card')).to_be_visible()
     seen = [navigation.evaluate('scrollY')]
-    for _ in range(len(data['items']) + 3):
+    for _ in range(len(data['items']) + len(data.get('questions', [])) + 3):
         if navigation.locator('#next-card').is_hidden():
             break
         navigation.locator('#next-card').tap()
@@ -1979,6 +2466,8 @@ def check_bold_italic_and_links(formatting, destination, data, temporary):
     formatted_data['entries'][data['items'][0]['id']]['comment']=restored
     # Repacked with deflate, as another program or an agent would: the import still reads it.
     write_export(formatted_export, formatted_data, formatted_files, zipfile.ZIP_DEFLATED)
+    # The page has answers: the import asks before it replaces them.
+    formatting.once('dialog', lambda dialog: dialog.accept())
     formatting.locator('#import').set_input_files(str(formatted_export))
     expect(formatting.locator('#action-message')).to_contain_text('Risposte importate')
     expect(stored).to_have_value(restored)
@@ -2511,6 +3000,12 @@ def check_editor_layout(formatting):
                 continue  # editors in the hidden Altro overlay
             assert box['height'] >= 200
             assert editor.evaluate('(el)=>getComputedStyle(el).resize') == 'vertical'
+            # A label's field takes plain text: under it there is only the key that puts the
+            # proposal back.
+            if editor.evaluate("(el) => Boolean(el.closest('.label-card'))"):
+                keys = editor.evaluate("(el) => [...el.parentElement.querySelectorAll('button')].map((key) => [key.className, key.getBoundingClientRect().top >= el.getBoundingClientRect().bottom - 1])")
+                assert keys == [['label-reset', True]], (width, keys)
+                continue
             # Format controls sit outside the field, bottom-right of its block, every width.
             place = editor.evaluate('''(el) => {
                 const bar = el.parentElement.querySelector('.format-toolbar');
@@ -3271,7 +3766,7 @@ def check_attachments(page, temporary):
     bad_svg = Path(temporary) / 'invalid.svg'
     bad_svg.write_text('<html>not an SVG</html>', encoding='utf-8')
     first.locator('.images').set_input_files(str(bad_svg))
-    expect(page.locator('#action-message')).to_contain_text('SVG non è valido')
+    expect(page.locator('#action-message')).to_have_text(f'Il file {bad_svg.name} non è un SVG valido.')
     expect(first.locator('.image-list img')).to_have_count(3)
     archive = Path(temporary) / 'sources.zip'
     with zipfile.ZipFile(archive, 'w') as zipped:
@@ -3334,7 +3829,7 @@ def check_attachments(page, temporary):
     recorded = page.evaluate(f'draft.extra.images.slice(-{len(shelf)}).map(image => image.type)')
     assert recorded == [entry[4] for entry in shelf], recorded
     notes_card.locator('.images').set_input_files({'name': 'finto.rar', 'mimeType': '', 'buffer': b'not a rar archive'})
-    expect(page.locator('#action-message')).to_contain_text('RAR non è riconosciuto')
+    expect(page.locator('#action-message')).to_have_text('Il file finto.rar non è un RAR valido.')
     expect(notes_card.locator('.zip-download')).to_have_count(2 + len(shelf))
     # Out again, so the counts further down stay the ones they were written for.
     for count in range(1 + len(shelf), 1, -1):
@@ -3343,7 +3838,7 @@ def check_attachments(page, temporary):
     bad_zip = Path(temporary) / 'invalid.zip'
     bad_zip.write_bytes(b'this is not a zip')
     notes_card.locator('.images').set_input_files(str(bad_zip))
-    expect(page.locator('#action-message')).to_contain_text('ZIP non è riconosciuto')
+    expect(page.locator('#action-message')).to_have_text(f'Il file {bad_zip.name} non è un ZIP valido.')
     expect(notes_card.locator('.zip-download')).to_have_count(2)
     # Scaffale (2026-11-08): EPUB, CBZ, CBR, RAR and Markdown are recognised by their extension,
     # whatever type the browser gives them, and shown as a box with the extension, like a ZIP; a
@@ -3363,7 +3858,7 @@ def check_attachments(page, temporary):
     recorded = page.evaluate(f'draft.extra.images.slice(-{len(shelf)}).map(image => image.type)')
     assert recorded == [entry[4] for entry in shelf], recorded
     notes_card.locator('.images').set_input_files({'name': 'finto.rar', 'mimeType': '', 'buffer': b'not a rar archive'})
-    expect(page.locator('#action-message')).to_contain_text('RAR non è riconosciuto')
+    expect(page.locator('#action-message')).to_have_text('Il file finto.rar non è un RAR valido.')
     expect(notes_card.locator('.zip-download')).to_have_count(2 + len(shelf))
     # Out again, so the counts further down stay the ones they were written for.
     for count in range(1 + len(shelf), 1, -1):
@@ -3494,7 +3989,7 @@ def check_import(second, url, data, errors, temporary, export, exported, exporte
     invalid['entries'][data['items'][0]['id']]['status'] = 'Esito inventato'
     write_export(bad, invalid, exported_files)
     second.locator('#import').set_input_files(str(bad))
-    expect(second.locator('#action-message')).to_contain_text('Importazione annullata')
+    expect(second.locator('#action-message')).to_contain_text('Importazione non riuscita')
     missing = Path(temporary) / 'missing.zip'
     write_export(missing, exported, {k: v for k, v in exported_files.items() if k != '01a.png'})
     second.locator('#import').set_input_files(str(missing))
@@ -3505,6 +4000,8 @@ def check_import(second, url, data, errors, temporary, export, exported, exporte
     old_draft = to_legacy(exported, exported_files)
     old_draft['entries']['3.13-01'] = {'status': 'Tutto OK', 'comment': 'Prova chiusa', 'images': []}
     old_json.write_text(json.dumps(old_draft), encoding='utf-8')
+    # The page has answers: the import asks before it puts others in their place.
+    second.once('dialog', lambda dialog: dialog.accept())
     second.locator('#import').set_input_files(str(old_json))
     # The import says how many answers belong to tests no longer on the page.
     expect(second.locator('#action-message')).to_contain_text('1 sono di prove chiuse')
@@ -3664,7 +4161,7 @@ def check_reset_and_dark_theme(second):
     second.once('dialog', cancel_reset)
     second.locator('#reset').click()
     assert confirmations and confirmations[0][0] == 'confirm'
-    assert 'Cancellare tutte le risposte' in confirmations[0][1]
+    assert confirmations[0][1].startswith('Vuoi davvero azzerare la bozza? '), confirmations
     expect(second.locator('.test').first.locator('.item-state')).to_have_count(0)
     expect(second.locator('.test').first.locator('.image-list img')).to_have_count(3)
     second.on('dialog', lambda dialog: dialog.accept())
@@ -3901,6 +4398,11 @@ def _check(path):
     check_scroll_writes(path)
     check_emoji_pieces(path)
     check_questions_and_labels(path)
+    check_labels(path)
+    check_keys_and_questions(path)
+    check_pill_contrast(path)
+    check_notices(path)
+    check_import_asks(path)
     check_path_copy(path)
     check_attachment_buttons(path)
     check_attachment_kinds(path)

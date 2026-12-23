@@ -1,5 +1,6 @@
 // The recovery without the GitHub CLI (feedback-read.mjs --prepare and --open), on a synthetic
-// round: the key stays in the private folder until the round is open, and goes after.
+// round: the key stays in the private folder until the round is open, and goes after. Then the
+// direct reading, with the measure of the space, against a Worker made up here.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,writeFileSync,existsSync,statSync,rmSync} from 'node:fs';
@@ -8,6 +9,7 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {seal} from '../cloud/feedback/feedback-transfer.mjs';
 import {FEEDBACKS} from '../cloud/feedback/feedback-name.mjs';
+import {READ_HEADER,READ_ROUND} from '../cloud/feedback/submitted-api.mjs';
 
 const tool=join(dirname(fileURLToPath(import.meta.url)),'feedback-read.mjs');
 // The product's first document, and its project as the rounds name it (feedback-name.mjs). The
@@ -70,6 +72,36 @@ try {
     execFileSync('node',[tool,'--open',envelope,'--dir',androidDir,'--output',androidOutput],{stdio:'pipe'});
     assert.equal(JSON.parse(readFileSync(androidOutput,'utf8')).project,android.project);
   }
+  // The direct reading: `online` is the Worker the reader finds. The round is written and the command
+  // succeeds whatever the measure of the space does, and a Worker from before it is named as such.
+  const direct=(online,...options)=>{
+    const loaded=join(base,'online.mjs');
+    writeFileSync(loaded,`const round=${JSON.stringify({schema:1,project,version,completed:'2026-10-06T00:00:00Z',cloudRevision:'r',entries:{},extra:{images:[]}})};
+      const online=${JSON.stringify(online)};
+      globalThis.fetch=async (url,{headers})=>{
+        if (new URL(url).searchParams.get('verify')==='1') {
+          if (online.fails && new URL(url).searchParams.get('usage')) throw Error('rete assente');
+          return Response.json({document:'${document}',usage:online.usage});
+        }
+        return headers['${READ_HEADER}']==='${READ_ROUND}' || online.old ? Response.json(round) : Response.json({},{status:428});
+      };`);
+    return execFileSync('node',['--import',loaded,tool,...options],{encoding:'utf8',env:{...process.env,DF_READER_TOKEN:'0'.repeat(64)}});
+  };
+  const space=megabytes=>({database:{database_bytes:megabytes*1024*1024,history_bytes:1024*1024,history_rows:3},buckets:5,files:2,bytes:1024*1024});
+  let reading=0;
+  const read=online=>{
+    const file=join(base,'direct-'+reading++,'giro.json'), text=direct(online,'--output',file);
+    assert.equal(JSON.parse(readFileSync(file,'utf8')).version,version);
+    return text;
+  };
+  assert.match(read({usage:space(10)}),/Database dei DF: 10,0 MB su 500 MB[^]*Allegati dei DF: 2, 1,0 MB su 1 GB \(contenitori sommati: 5\)/);
+  assert.match(read({usage:space(300)}),/⚠️ Il database dei DF è oltre metà/);
+  assert.match(read({usage:null}),/misura non riuscita/);
+  assert.match(read({fails:true}),/misura non riuscita \(rete assente\)/);
+  assert.match(read({old:true}),/il Worker online non lo misura ancora/);
+  // After a publication, the measure alone; checking the access measures nothing.
+  assert.match(direct({usage:space(10)},'--usage'),/^Database dei DF: 10,0 MB/);
+  assert(!direct({usage:space(10)},'--verify-only').includes('Database'));
   console.log('Recupero senza gh: preparazione, apertura, allegati, chiave cancellata e giro di un altro progetto rifiutato'
     +(android?', giro di Android':'')+' verificati.');
 } finally { rmSync(base,{recursive:true,force:true}); }

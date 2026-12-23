@@ -20,11 +20,16 @@
   });
   let etag = null;
   /*
-   * The body of a save whose answer never came (DF-07 of the Vaglio review, 2026-11-13): the save may
-   * have reached the cloud. Until 1.0.0 the page kept the old revision, the next save met a 412,
-   * and a reload did not offer the browser's copy either, so that edit was lost.
+   * The digests of the saves sent and not confirmed (DF-07 of the Vaglio review, 2026-11-13): one of
+   * them may have reached the cloud. All of them, because a later one that fails without a
+   * connection says nothing of the first. The safety copy keeps them too: a reload after a lost
+   * answer finds in the cloud a save of this page, not of another device.
    */
-  let unconfirmed = null;
+  const unconfirmed = new Set();
+  // The digest of the draft the cloud held at the last load.
+  let loaded = null;
+  // Whether the session expired, from any answer that said it: the next good one reads the account.
+  let signedOut = false;
   // How long a request may go without an answer (DF-08 of the same review): then it fails like a lost
   // connection, and the save queue moves on. Until 1.0.0 the state line could say
   // 'Salvataggio in corso...' for ever. An attachment is bigger, so it has longer.
@@ -49,12 +54,15 @@
       throw Error(error.name === 'TimeoutError' ? 'Il cloud non risponde.' : 'Connessione assente o interrotta.');
     }
     if (!response.ok) {
-      let text = 'Servizio cloud non disponibile.';
-      try { text = (await response.json()).error || text; } catch { /* Preserve the fallback. */ }
-      const error = Error(text);
+      let answer = {};
+      try { answer = await response.json() || {}; } catch { /* Preserve the fallback. */ }
+      const error = Error(answer.error || 'Servizio cloud non disponibile.');
       error.status = response.status;
+      // The round of the cloud's draft, when a save is refused because the page's comes before it.
+      error.round = answer.round;
       throw error;
     }
+    if (signedOut && path !== config.account) readAccount();
     return response;
   }
   async function parallel(values, callback) {
@@ -67,7 +75,8 @@
     const response = await request(config.endpoint);
     const loadedEtag = revisionTag(response);
     const draft = await response.json();
-    if (draft.draft === null) { etag = loadedEtag; return null; }
+    if (draft.draft === null) { etag = loadedEtag; loaded = null; return null; }
+    const digest = await digestOf(draft);
     const kept = new Map();
     await parallel(files(draft),async file => {
       if (!/^[a-f0-9]{64}$/.test(file.storageKey)) throw Error('Riferimento allegato non valido.');
@@ -90,6 +99,7 @@
     for (const [key,blob] of kept) verified.set(key,blob);
     const clean = validate(draft);
     etag = loadedEtag;
+    loaded = digest;
     return clean;
   }
   async function upload(file) {
@@ -114,7 +124,8 @@
       file.storageKey = await upload(file);
       delete file.blob;
     });
-    const body = JSON.stringify(wire);
+    const body = JSON.stringify(wire), digest = await digestOf(JSON.parse(body));
+    unconfirmed.add(digest);
     const put = () => request(config.endpoint,{method:'PUT',headers:{
       'Content-Type':'application/json','If-Match':etag,'X-Feedback-Revision':etag
     },body});
@@ -124,48 +135,62 @@
       etag = revisionTag(response);
       result = await response.json();
     } catch (error) {
-      if (error.status === 412 && unconfirmed) {
-        // The revision moved: if it moved because of the save whose answer was lost, the page
-        // goes on from it; any other device's save is still a conflict.
-        const found = await arrived(unconfirmed).catch(() => null);
-        if (!found) throw error;
-        unconfirmed = null;
+      if (error.status === 412) {
+        // The revision moved: if it moved because of a save whose answer was lost, the page goes on
+        // from it; any other device's save is still a conflict.
+        const found = await kept().catch(() => null);
+        if (!unconfirmed.has(found?.digest)) { unconfirmed.delete(digest); throw error; }
         etag = found.tag;
         const response = await put();
         etag = revisionTag(response);
         result = await response.json();
       } else if (!error.status) {
         // No answer: the cloud may hold this very save.
-        const found = await arrived(body).catch(() => null);
-        if (!found) { unconfirmed = body; throw error; }
+        const found = await kept().catch(() => null);
+        if (found?.digest !== digest) throw error;
         etag = found.tag;
         result = {updated:found.updated};
-      } else throw error;
+      } else {
+        // Refused, so it is not in the cloud; a fault of the service may come after the write.
+        if (error.status < 500) unconfirmed.delete(digest);
+        throw error;
+      }
     }
-    unconfirmed = null;
+    unconfirmed.clear();
     const active = new Set(files(snapshot).map(file=>file.blob));
     for (const data of uploads.keys()) if (!active.has(data)) uploads.delete(data);
     return result;
   }
   /*
-   * Whether the cloud holds the save sent as [body]: the Worker stores it as it came, with its
-   * own `updated`, so the two are the same once that field is set alike. The database keeps the
-   * draft as JSON of its own, which does not keep the order of the keys: the two are compared
-   * with the keys sorted. Returns its revision, or null when the cloud holds something else.
+   * The digest of a draft as it travels. The Worker stores a save as it came, with its own
+   * `updated`, which stays out; the database keeps JSON of its own, which does not keep the order of
+   * the keys, so they are sorted. A save and the draft the cloud holds are the same when their
+   * digests are.
    */
   const canonical = value => Array.isArray(value) ? value.map(canonical)
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key,canonical(value[key])]))
     : value;
-  async function arrived(body) {
+  async function digestOf({updated,...draft}) {
+    const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(draft))));
+    return Array.from(new Uint8Array(bytes),byte => byte.toString(16).padStart(2,'0')).join('');
+  }
+  // What the cloud holds now: its revision, its time and its digest, or null when it is empty.
+  async function kept() {
     const response = await request(config.endpoint);
     const stored = await response.json();
-    if (stored.draft === null) return null;
-    const sent = JSON.parse(body);
-    sent.updated = stored.updated;
-    return JSON.stringify(canonical(sent)) === JSON.stringify(canonical(stored)) ? {tag:revisionTag(response),updated:stored.updated} : null;
+    return stored.draft === null ? null : {tag:revisionTag(response),updated:stored.updated,digest:await digestOf(stored)};
   }
   async function hasUpdates() {
     return revisionTag(await request(config.endpoint,{method:'HEAD'})) !== etag;
+  }
+  // The round of the page the Worker serves now, or null when it cannot be read: a page left open
+  // for days learns from it that it is an old one.
+  async function publishedRound() {
+    try {
+      const html = await (await request(location.pathname)).text();
+      const data = new DOMParser().parseFromString(html,'text/html').querySelector('#feedback-data');
+      return JSON.parse(data.textContent).version;
+    } catch { return null; }
   }
   const notice = document.createElement('section');
   notice.className = 'cloud-account';
@@ -221,19 +246,28 @@
     // The chip's width changed: the title and the label are chosen again.
     window.fitTitleRow?.();
   };
-  request(config.account).then(response => response.json()).then(account => {
-    syncAccount(account.authenticated === true,account.username);
-  }).catch(() => { /* The document load reports cloud errors separately. */ });
+  // Whether the session is valid; an error counts as no, and the document load reports it on its own.
+  const readAccount = () => request(config.account).then(response => response.json()).then(account => {
+    const signedIn = account.authenticated === true;
+    syncAccount(signedIn,account.username);
+    if (signedIn) signedOut = false;
+    return signedIn;
+  }).catch(() => false);
+  readAccount();
   login.addEventListener('click',event => {
-    if (window.feedbackHasUnsaved?.() && !confirm('Le modifiche non sono salvate. Esporta le risposte prima di accedere di nuovo. Continuare?')) event.preventDefault();
+    if (window.feedbackHasUnsaved?.() && !confirm('Le modifiche non sono salvate. Vuoi accedere di nuovo senza esportarle?')) event.preventDefault();
   });
   window.feedbackRemote = {
-    load,save,hasUpdates,snapshot,limits,
+    load,save,hasUpdates,publishedRound,readAccount,snapshot,limits,
     // The cloud revision the page holds: a save starts from it (the safety copy keeps it).
     revision: () => etag,
+    unconfirmed: () => [...unconfirmed],
+    loaded: () => loaded,
+    signedOut: () => signedOut,
     account: syncAccount,
     failed: error => {
       if (error.status === 401) {
+        signedOut = true;
         syncAccount(false);
       }
     }

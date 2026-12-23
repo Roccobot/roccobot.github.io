@@ -68,28 +68,76 @@ function labelA11yIcon() {
 function report(text, error = false) {
   message.textContent = text;
   message.classList.toggle("error", error);
+  // Altro's panel covers the strip: while it is open the notice, which is over it, says it too.
+  if (text && altroOpen()) toast(text, error);
 }
+const altroOpen = () => Boolean(altroOverlay && !altroOverlay.hidden);
 // A notice that rises at the bottom of the page and fades after a few seconds, for the
 // outcomes the user waits for after a tap (Invia, since 2026-10-04: there was no visible
-// answer). The same words go to report(), which screen readers hear.
-let toastTimer = null;
-function toast(text, error = false) {
+// answer). The same words go to report(), which screen readers hear; the notice speaks to them
+// itself only where the strip cannot, with Altro's panel open, and when it holds a button.
+// [action] is that button, {label, run, back}: what undoes the thing the notice tells, and what
+// gives the focus back to where the thing was. A gesture made with the keys takes the focus to the
+// button, which is at the end of the page and out of reach of the Tab key in the time it stays.
+let toastTimer = null, toastTime = 0, toastBack = null;
+function toast(text, error = false, action = null, keys = false) {
   let box = document.querySelector(".toast");
   if (!box) {
     box = el("div", undefined, "toast");
-    box.setAttribute("aria-hidden", "true");
+    box.setAttribute("role", "status");
+    // The notice waits while the pointer or the focus is on it, and only then can it be reached:
+    // without a button it lets every touch through.
+    for (const name of ["pointerenter", "focusin"]) box.addEventListener(name, () => clearTimeout(toastTimer));
+    for (const name of ["pointerleave", "focusout"]) box.addEventListener(name, () => fadeToast(box));
+    // Escape closes the notice, and Tab leaves it, for the place the focus came from.
+    box.addEventListener("keydown", (event) => {
+      if (!["Escape", "Tab"].includes(event.key) || !toastBack) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const back = toastBack;
+      if (event.key === "Escape") hideToast(box);
+      back();
+    });
     document.body.append(box);
   }
+  box.setAttribute("aria-hidden", String(!action && !altroOpen()));
+  box.inert = false;
   box.textContent = text;
+  if (action) {
+    const button = el("button", action.label, "toast-action");
+    button.type = "button";
+    button.addEventListener("click", (event) => {
+      hideToast(box);
+      action.run();
+      if (event.detail === 0) action.back();
+    });
+    box.append(button);
+  }
+  toastBack = action?.back || null;
+  box.classList.toggle("has-action", Boolean(action));
   box.classList.toggle("is-error", error);
   // Restart the entrance when a second notice replaces the first.
   box.classList.remove("is-visible");
   void box.offsetWidth;
   box.classList.add("is-visible");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove("is-visible"), TOAST_MS);
+  // A long message, as the list of the files refused, stays for the time it takes to read it, and
+  // never longer than ten seconds: it covers a part of the page.
+  toastTime = Math.min(10000, Math.max(action ? 7000 : TOAST_MS, text.length * 60));
+  fadeToast(box);
+  if (action && keys) box.querySelector(".toast-action").focus();
 }
 const TOAST_MS = 4000;
+function fadeToast(box) {
+  clearTimeout(toastTimer);
+  if (!box.classList.contains("is-visible") || box.contains(document.activeElement)) return;
+  toastTimer = setTimeout(() => hideToast(box), toastTime);
+}
+// Out of sight it is out of reach too, with the button it may hold.
+function hideToast(box) {
+  clearTimeout(toastTimer);
+  box.classList.remove("is-visible");
+  box.inert = true;
+}
 function countIcon(kind) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -109,6 +157,8 @@ function countChip(kind, label, value) {
   const chip = el("span", undefined, "count-chip count-chip-" + kind);
   chip.append(countIcon(kind), el("span", String(value)));
   chip.title = label + ": " + value;
+  // A name counts only on something with a role: on a bare span a screen reader may skip it.
+  chip.setAttribute("role", "img");
   chip.setAttribute("aria-label", label + ": " + value);
   return chip;
 }
@@ -148,6 +198,7 @@ function refreshCounts() {
     countsShown = shown;
     const ratio = el("span", `${done}/${spec.items.length}`, "count-ratio");
     ratio.id = "count-answered";
+    ratio.setAttribute("role", "img");
     ratio.setAttribute("aria-label", `Riscontri: ${done} su ${spec.items.length}`);
     document.querySelector("#counts").replaceChildren(
       ratio,
@@ -320,17 +371,46 @@ function attachmentFigure(card, list, img) {
   const rename = attachmentButton("Rinomina", ["M12 20h9", "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"]);
   rename.addEventListener("click", () => renameAttachment(card, attachmentEntry(card).images.indexOf(img), figure));
   const remove = attachmentButton("Elimina", ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6", "M10 11v6M14 11v6"]);
-  remove.addEventListener("click", () => {
+  remove.addEventListener("click", (event) => {
     const images = attachmentEntry(card).images, index = images.indexOf(img);
     if (index < 0) return;
     images.splice(index, 1);
     drawAttachments(card);
     changed();
+    toast("Allegato eliminato: " + img.name, false, {
+      label: "Annulla",
+      run: () => putBack(card, images, index, img),
+      back: () => focusAttachment(card, list, index),
+    }, event.detail === 0);
   });
   const actions = el("div", "", "attachment-actions");
   actions.append(rename, remove);
   figure.append(actions);
   return view;
+}
+// The focus on the attachment at [index] of a list, or on the last one, or on the + when none is left.
+function focusAttachment(card, list, index) {
+  const figures = list.querySelectorAll("figure"), figure = figures[Math.min(index, figures.length - 1)];
+  const inOverlay = Boolean(list.closest("#altro-overlay"));
+  (figure?.querySelector(".attachment-actions button:last-child") ||
+    imageInputs(card).find((input) => Boolean(input.closest("#altro-overlay")) === inOverlay))?.focus();
+}
+// Annulla after Elimina: the attachment goes back to its place, if the answers are still the ones
+// it was taken from and there is still room for it.
+function putBack(card, images, index, img) {
+  if (attachmentEntry(card).images !== images) {
+    toast("Le risposte sono state sostituite: allega di nuovo " + img.name + ".", true);
+    return;
+  }
+  const refused = noRoomFor(img, images.length, usedAttachmentBytes());
+  if (refused) {
+    toast("Il file " + img.name + " " + refused.message, true);
+    return;
+  }
+  images.splice(index, 0, img);
+  drawAttachments(card);
+  changed();
+  toast("Allegato ripristinato: " + img.name);
 }
 /* Renames an attachment after it was loaded (the user's request, 2026-10-05). Only the name
    changes: the original bytes, and on the cloud their storageKey, stay as they are.
@@ -379,6 +459,9 @@ function renameAttachment(card, index, figure) {
 function changed() {
   revision++;
   draft.completed = null;
+  // What the last command said may no longer be true: the state line says how things stand.
+  whenSaved = null;
+  report("");
   refreshCounts();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 350);
@@ -433,16 +516,34 @@ document.addEventListener("click", async (event) => {
   try {
     await copyText(button.dataset.path);
     toast("Percorso copiato: " + button.dataset.path);
+    report("Percorso copiato: " + button.dataset.path);
   } catch {
     report("Il browser non ha permesso la copia negli appunti: seleziona il percorso e copialo a mano.", true);
   }
 });
+/* The text of before and the English one, under the field, closed until asked for: they help to
+   judge a proposal and are not part of it. A card of short texts lists them line by line, each
+   under its Italian text. */
+function labelNotes(notes) {
+  const box = el("details", undefined, "label-notes"), revised = notes.some((note) => note.was);
+  box.append(el("summary", revised ? "Testo di prima e testo inglese" : "Testo inglese"));
+  for (const note of notes) {
+    const list = el("dl");
+    // One text alone is already in the field above.
+    if (note.text && notes.length > 1) box.append(el("div", note.text, "label-note-text"));
+    if (revised) list.append(el("dt", "Prima"), el("dd", note.was || "(testo nuovo)"));
+    list.append(el("dt", "Inglese"), el("dd", note.en));
+    box.append(list);
+  }
+  return box;
+}
 for (const item of spec.labels || []) {
   const card = el("article", undefined, "card label-card");
   card.dataset.id = item.id;
   const title = el("h3", item.title);
   const dot = el("span", undefined, "label-modified");
   dot.hidden = true;
+  dot.setAttribute("role", "img");
   dot.setAttribute("aria-label", "modificato");
   title.append(dot);
   // The id is text, like the eyebrow of a test, since 6.29 (H16 of the 6.25 review): until 6.28
@@ -453,13 +554,16 @@ for (const item of spec.labels || []) {
   const field = el("textarea");
   field.className = "label-revision";
   field.rows = 3;
-  field.value = item.proposal;
+  field.value = labelParts(item).text;
+  // What an emptied field means.
+  field.placeholder = "Testo da togliere";
   field.addEventListener("input", () => {
     writeLabel(item, field.value);
     changed();
   });
   label.append(field);
   card.append(label);
+  if (labelParts(item).notes.length) card.append(labelNotes(labelParts(item).notes));
   document.querySelector("#label-list").append(card);
 }
 /* The copy mark at the top right of every card (the user's request, 2026-10-09, with his mockup
@@ -505,13 +609,21 @@ function refButton(id) {
 }
 for (const card of document.querySelectorAll(".card.test, .card.question, .label-card"))
   card.append(refButton(card.dataset.id));
+// The fields and the choices of the cards all have the same words, 'Commento' and 'Esito della
+// prova': their name for a screen reader is those words and the card's title.
+for (const card of document.querySelectorAll(".card.test, .card.question")) {
+  const title = card.querySelector("h3"), legend = card.querySelector("legend");
+  title.id = card.dataset.id + "-title";
+  legend.id = card.dataset.id + "-choices";
+  legend.closest("fieldset").setAttribute("aria-labelledby", legend.id + " " + title.id);
+}
 window.feedbackRestoreLabel = (area) => {
   const card = area.closest(".label-card");
   const item = card && labelById(card.dataset.id);
   if (!item) return;
-  if (!window.confirm("Vuoi tornare alla mia proposta originale?")) return;
-  writeLabel(item, item.proposal);
-  area.value = item.proposal;
+  if (!window.confirm("Vuoi tornare alla proposta originale?")) return;
+  area.value = labelParts(item).text;
+  writeLabel(item, area.value);
   window.feedbackFormatting?.refresh();
   changed();
 };
@@ -520,6 +632,85 @@ function imageInputs(card) {
   if (!card.classList.contains("extra")) return [card.querySelector(".images")].filter(Boolean);
   return Array.from(document.querySelectorAll("#altro-attach .images, #altro-overlay-attach .images"));
 }
+/* Why a file does not join: an error whose message ends the sentence that begins with its name,
+   [many] the words that open the list of the files refused for the same reason, and [then] what
+   follows the list. */
+const refusal = (message, many, then = "") => Object.assign(Error(message), { many, then });
+// The refusal of a file for a card that holds [count] attachments, in a draft of [used] bytes, or
+// nothing. The room left is rounded down: more than there is would invite a file that cannot join.
+function noRoomFor(file, count, used) {
+  if (count >= 30)
+    return refusal("non è stato allegato: ogni riquadro può contenere 30 allegati.", "Non allegati", "Ogni riquadro può contenere 30 allegati.");
+  if (used + file.size <= maxTotal) return null;
+  const left = Math.floor((maxTotal - used) / 1024 / 1024 * 10) / 10;
+  const room = left ? "restano " + left.toLocaleString("it-IT") + " MB dei 20 MB complessivi."
+    : "lo spazio per gli allegati, 20 MB complessivi, è esaurito.";
+  return refusal("non è stato allegato: " + room, "Spazio insufficiente", room[0].toUpperCase() + room.slice(1));
+}
+const ALLOWED_FORMATS = "Usa immagini (PNG, JPG, WebP, GIF, SVG), PDF, ZIP, EPUB, CBZ, CBR, RAR, MD, JSON, MP4 o TXT.";
+// The sentences for the files refused: one file has its own, more files with the same reason share
+// one that names three of them, or a folder of pictures would cover half a phone.
+function refusedWords(refused) {
+  const reasons = new Map();
+  for (const file of refused) reasons.set(file.error.many, [...(reasons.get(file.error.many) || []), file]);
+  return [...reasons].flatMap(([many, files]) => {
+    const { message, then } = files.at(-1).error;
+    if (files.length === 1) return ["Il file " + files[0].name + " " + message, ...(many === WRONG_FORMAT ? [then] : [])];
+    const names = files.slice(0, 3).map((file) => file.name), others = files.length - names.length;
+    const list = others ? names.join(", ") + " e " + (others === 1 ? "un altro" : "altri " + others) : inWords(names);
+    return [many + ": " + list + ".", ...(then ? [then] : [])];
+  });
+}
+const WRONG_FORMAT = "Formato non ammesso";
+const inWords = (list) => list.length > 1 ? list.slice(0, -1).join(", ") + " e " + list.at(-1) : list.join("");
+// A file as the draft keeps it, or a refusal.
+async function readAttachment(file) {
+  // A file past the limit is told its own (since Bobina, 2026-11-13: a video clip is the
+  // attachment most likely to go past it).
+  if (file.size > maxFile)
+    throw refusal("supera 8 MB: ogni allegato può arrivare a 8 MB, e tutti insieme a 20 MB.", "Più grandi di 8 MB",
+      "Ogni allegato può arrivare a 8 MB, e tutti insieme a 20 MB.");
+  let type = file.type;
+  if (!type || type === "application/octet-stream") {
+    if (/\.svg$/i.test(file.name)) type = "image/svg+xml";
+  }
+  if (type === "application/x-zip-compressed") type = "application/zip";
+  // Browsers name these formats in many ways, or not at all: the extension decides.
+  const extension = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1];
+  const kind = Object.keys(fileKinds).find(mime => fileKinds[mime].ext === String(extension).toLowerCase());
+  if (kind) type = kind;
+  if (!allowedMime.includes(type)) throw refusal("ha un formato non ammesso.", WRONG_FORMAT, ALLOWED_FORMATS);
+  if (file.size < 1) throw refusal("è vuoto.", "File vuoti");
+  if (type === "image/svg+xml") {
+    const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml");
+    if (svg.querySelector("parsererror") || svg.documentElement.localName !== "svg" ||
+        svg.documentElement.namespaceURI !== "http://www.w3.org/2000/svg")
+      throw refusal("non è un SVG valido.", "File non validi");
+  }
+  if (fileKinds[type] && fileKinds[type].signatures.length) {
+    const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const zip = signature.length >= 4 && signature[0] === 80 && signature[1] === 75 &&
+      [[3, 4], [5, 6], [7, 8]].some(([a, b]) => signature[2] === a && signature[3] === b);
+    // RAR 4 and RAR 5 both open with "Rar!", 0x1A and 0x07.
+    const rar = signature.length >= 6 && [82, 97, 114, 33, 26, 7].every((byte, i) => signature[i] === byte);
+    // An MP4 names its first box in bytes 4 to 7: "ftyp".
+    const mp4 = signature.length === 8 && [102, 116, 121, 112].every((byte, i) => signature[i + 4] === byte);
+    const pdf = signature.length >= 5 && [37, 80, 68, 70, 45].every((byte, i) => signature[i] === byte);
+    const seen = { zip, rar, mp4, pdf };
+    if (!fileKinds[type].signatures.some(name => seen[name]))
+      throw refusal("non è un " + fileKinds[type].ext.toUpperCase() + " valido.", "File non validi");
+  }
+  // A copy of the bytes: a picked File can stop being readable if it changes on disk.
+  let bytes;
+  try {
+    bytes = await file.arrayBuffer();
+  } catch {
+    throw unreadable();
+  }
+  return {name: file.name, type, size: file.size, blob: new Blob([bytes], {type})};
+}
+const unreadable = () => refusal("non è leggibile.", "File non leggibili");
+// The files that can join do, in their order; the message names the others and says why.
 async function attachFiles(card, files) {
   const inputs = imageInputs(card);
   const input = inputs[0];
@@ -527,67 +718,26 @@ async function attachFiles(card, files) {
   const initialDraft = draft, initialEntry = attachmentEntry(card);
   inputs.forEach(item => { item.disabled = true; });
   try {
-    // A file past the limit is named first, before the total (since Bobina, 2026-11-13: a video
-    // clip is the attachment most likely to go past it, and a 25 MB clip was told only about the
-    // 20 MB of the whole draft).
-    const big = files.find(file => file.size > maxFile);
-    if (big) throw Error("Il file " + big.name + " supera 8 MB: ogni allegato può arrivare a 8 MB, e tutti insieme a 20 MB.");
-    const usedBefore = usedAttachmentBytes();
-    if (usedBefore + files.reduce((sum, file) => sum + file.size, 0) > maxTotal ||
-        initialEntry.images.length + files.length > 30)
-      throw Error("Massimo 30 allegati per riquadro e 20 MB complessivi.");
-    const additions = await Promise.all(files.map(async (file) => {
-      let type = file.type;
-      if (!type || type === "application/octet-stream") {
-        if (/\.svg$/i.test(file.name)) type = "image/svg+xml";
-
-      }
-      if (type === "application/x-zip-compressed") type = "application/zip";
-      // Browsers name these formats in many ways, or not at all: the extension decides.
-      const extension = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1];
-      const kind = Object.keys(fileKinds).find(mime => fileKinds[mime].ext === String(extension).toLowerCase());
-      if (kind) type = kind;
-      if (!allowedMime.includes(type))
-        throw Error("Usa immagini (PNG, JPG, WebP, GIF, SVG), PDF, ZIP, EPUB, CBZ, CBR, RAR, MD, JSON, MP4 o TXT.");
-      if (file.size < 1) throw Error("Il file " + file.name + " è vuoto.");
-      if (type === "image/svg+xml") {
-        const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml");
-        if (svg.querySelector("parsererror") || svg.documentElement.localName !== "svg" ||
-            svg.documentElement.namespaceURI !== "http://www.w3.org/2000/svg")
-          throw Error("Il file SVG non è valido.");
-      }
-      if (fileKinds[type] && fileKinds[type].signatures.length) {
-        const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-        const zip = signature.length >= 4 && signature[0] === 80 && signature[1] === 75 &&
-          [[3, 4], [5, 6], [7, 8]].some(([a, b]) => signature[2] === a && signature[3] === b);
-        // RAR 4 and RAR 5 both open with "Rar!", 0x1A and 0x07.
-        const rar = signature.length >= 6 && [82, 97, 114, 33, 26, 7].every((byte, i) => signature[i] === byte);
-        // An MP4 names its first box in bytes 4 to 7: "ftyp".
-        const mp4 = signature.length === 8 && [102, 116, 121, 112].every((byte, i) => signature[i + 4] === byte);
-        const pdf = signature.length >= 5 && [37, 80, 68, 70, 45].every((byte, i) => signature[i] === byte);
-        const seen = { zip, rar, mp4, pdf };
-        if (!fileKinds[type].signatures.some(name => seen[name]))
-          throw Error("Il file " + fileKinds[type].ext.toUpperCase() + " non è riconosciuto.");
-      }
-      // A copy of the bytes: a picked File can stop being readable if it changes on disk.
-      let bytes;
-      try {
-        bytes = await file.arrayBuffer();
-      } catch {
-        throw Error("Impossibile leggere il file.");
-      }
-      return {name: file.name, type, size: file.size, blob: new Blob([bytes], {type})};
-    }));
+    const read = await Promise.all(files.map(file => readAttachment(file).catch(error => ({ name: file.name, error: error.many ? error : unreadable() }))));
     if (draft !== initialDraft || attachmentEntry(card) !== initialEntry)
       throw Error("Le risposte sono state sostituite: allega nuovamente i file.");
-    const used = usedAttachmentBytes();
-    if (used + additions.reduce((sum, image) => sum + image.size, 0) > maxTotal ||
-        initialEntry.images.length + additions.length > 30)
-      throw Error("Massimo 30 allegati per riquadro e 20 MB complessivi.");
-    initialEntry.images.push(...additions);
-    drawAttachments(card);
-    changed();
-    report("Allegati aggiunti interi.");
+    const refused = [];
+    let added = 0;
+    for (const file of read) {
+      const error = file.error || noRoomFor(file, initialEntry.images.length, usedAttachmentBytes());
+      if (error) {
+        refused.push({ name: file.name, error });
+        continue;
+      }
+      initialEntry.images.push(file);
+      added++;
+    }
+    if (added) {
+      drawAttachments(card);
+      changed();
+    }
+    if (!refused.length) report("Allegati aggiunti interi.");
+    else report([...(added ? [added === 1 ? "Un file allegato." : added + " file allegati."] : []), ...refusedWords(refused)].join(" "), true);
   } catch (error) {
     report(error.message, true);
   } finally {
@@ -661,14 +811,34 @@ function attachmentCardForPaste(target) {
     return document.querySelector(".extra");
   return null;
 }
+// A question and a label take no files: said where the gesture is made, or the file seems lost.
+function noFilesHere() {
+  const words = "Qui non si possono allegare file: usa Altro.";
+  toast(words, true);
+  report(words, true);
+}
 window.feedbackPasteImage = (event, target) => {
   const card = attachmentCardForPaste(target);
   const data = event.clipboardData;
+  const files = Array.from(data?.files || []);
   const hasImage = data && (Array.from(data.items || []).some(item =>
     item.kind === "file" && /^image\//i.test(item.type)) ||
-    Array.from(data.files || []).some(file => /^image\//i.test(file.type)));
-  if (!card || !hasImage) return false;
+    files.some(file => /^image\//i.test(file.type)));
+  if (!hasImage && !files.length) return false;
+  // A copy from another app can hold a text and its picture: a field without attachments takes the
+  // text, as every field does with a file that is not a picture. The names of the files, which a
+  // Mac puts beside them, are not a text.
+  const text = data.getData("text/plain").split(/[\r\n]+/).filter(Boolean);
+  if ((!card || !hasImage) && text.some(line => !files.some(file => file.name === line.trim()))) return false;
   event.preventDefault();
+  if (!card) {
+    noFilesHere();
+    return true;
+  }
+  if (!hasImage) {
+    attachFiles(card, files);
+    return true;
+  }
   clipboardImage(event, card)
     .then(file => attachFiles(card, [file]))
     .catch(error => report(error.message, true));
@@ -680,9 +850,15 @@ document.addEventListener("paste", event => {
   if (target.matches?.("textarea:not([readonly])"))
     window.feedbackPasteImage(event, target);
 });
-// Keep file drops outside a response from replacing the document in this tab.
+// Keep file drops outside a response from replacing the document in this tab, and say that they go
+// nowhere. In Altro's panel they join Altro, as the words of its + say.
 for (const name of ["dragover", "drop"]) document.addEventListener(name, (event) => {
-  if (Array.from(event.dataTransfer.types).includes("Files")) event.preventDefault();
+  if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+  event.preventDefault();
+  if (name !== "drop") return;
+  const card = attachmentCardForPaste(event.target);
+  if (!card) noFilesHere();
+  else if (!card.contains(event.target)) attachFiles(card, Array.from(event.dataTransfer.files));
 });
 for (const card of document.querySelectorAll(".test")) {
   for (const b of card.querySelectorAll(".outcome"))
@@ -907,9 +1083,15 @@ function setAltroOverlayOpen(open) {
   if (!altroOverlay) return;
   altroOverlay.hidden = !open;
   document.body.classList.toggle("altro-overlay-open", open);
+  // The page under the panel is out of reach of the Tab key too. The notice at the bottom stays
+  // out of this: it is over the panel, and speaks for it.
+  for (const part of document.querySelectorAll("body > .intro, .dashboard, main, .floating-controls")) part.inert = open;
   altroPanel.style.marginTop = "";
   altroPanel.style.removeProperty("--altro-keyboard");
   fitAltroOverlay();
+  // The strip of the page says what the notice said over the panel, unless it holds a button.
+  const notice = document.querySelector(".toast.is-visible:not(.has-action)");
+  if (!open && notice) hideToast(notice);
   if (open) {
     syncAltroFields();
     const editor =
@@ -991,12 +1173,28 @@ async function send() {
 }
 async function sendOnce() {
   draft.completed = new Date().toISOString();
+  sendAsked = true;
   revision++;
-  if (!await save()) {
+  if (await saveThen(sent)) return;
+  if (!otherRound) {
     report("Invio non confermato: le ultime modifiche non sono ancora disponibili all'agente. Riprova quando il salvataggio cloud funziona.", true);
-    toast("Invio non riuscito: riprova quando il salvataggio funziona.", true);
-    return;
   }
+  toast("Invio non riuscito: riprova quando il salvataggio funziona.", true);
+}
+// Saves for a command, and says it is done only once the save has arrived: now, or later with the
+// save the page makes when the network is back.
+async function saveThen(done) {
+  const asked = revision;
+  whenSaved = null;
+  if (await save()) {
+    done();
+    return true;
+  }
+  // An edit made meanwhile has taken the command's place in the next save.
+  if (asked === revision) whenSaved = done;
+  return false;
+}
+function sent() {
   report(
     remote
       ? "Giro reso leggibile all'agente. Puoi modificarlo e inviarlo di nuovo; l'agente lo leggerà solo dopo il tuo via in chat."
@@ -1013,8 +1211,11 @@ async function sendOnce() {
 // state line changes too, but while one writes it is out of sight. Ctrl/Cmd+S, the Salva command
 // and the floating key all come here; the saves the page makes by itself stay silent.
 async function saveByHand() {
-  if (await save()) toast(remote ? "Salvato nel cloud." : "Salvato in questo browser.");
-  else toast("Salvataggio non riuscito: esporta le risposte prima di chiudere.", true);
+  // A command that was waiting for this save says its own words.
+  const waiting = Boolean(whenSaved);
+  if (await save()) {
+    if (!waiting) toast(remote ? "Salvato nel cloud." : "Salvato in questo browser.");
+  } else toast("Salvataggio non riuscito: esporta le risposte prima di chiudere.", true);
 }
 // The export is a ZIP: feedback.json with the answers, and the attachments next to it with
 // short names, the test's position on two digits plus a letter (01a.png, 01b.jpg, 02a.webp),
@@ -1056,9 +1257,38 @@ async function exportZip(source = draft, version = spec.version) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     report("Esportato lo ZIP, con risposte e allegati.");
+    return true;
   } catch (error) {
     report("Esportazione non riuscita: " + error.message, true);
+    return false;
   }
+}
+/* What an import would take away from the page, as the question before it lists it: the answers, the
+   labels with an edit, Altro and the attachments. Nothing when the page holds no answer. */
+function heldAnswers() {
+  const count = (n, one, many) => n ? [n + " " + (n === 1 ? one : many)] : [];
+  const entries = Object.values(draft.entries);
+  const files = [draft.extra, ...entries].reduce((sum, value) => sum + value.images.length, 0);
+  const answers = [
+    ...count(entries.filter((value) => value.status || value.comment.trim() || value.images.length).length, "prova", "prove"),
+    ...count(spec.questions.filter(({ id }) => draft.decisions[id]?.choice || draft.decisions[id]?.comment.trim()).length, "domanda", "domande"),
+  ];
+  return inWords([
+    ...(answers.length ? ["le risposte a " + inWords(answers)] : []),
+    ...count(spec.labels.filter(labelDirty).length, "etichetta corretta", "etichette corrette"),
+    ...(draft.notes.trim() ? ["il testo di Altro"] : []),
+    ...count(files, "allegato", "allegati"),
+  ]);
+}
+function confirmImport(incoming) {
+  const held = heldAnswers();
+  if (!held || JSON.stringify(answersOf(draft, true)) === JSON.stringify(answersOf(incoming, true))) return true;
+  const saved = incoming.updated && new Date(incoming.updated);
+  const when = saved ? ", salvato il " + saved.toLocaleDateString("it-IT") + " alle " +
+    saved.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "";
+  return window.confirm("Vuoi davvero sostituire le risposte con quelle del file? Il file è del giro " + incoming.version + when +
+    ".\n\nCosì eliminerai da " + (remote ? "tutti i dispositivi" : "questo browser") + " " + held +
+    ". Per conservare tutto, annulla ed esporta prima le risposte.");
 }
 // Import takes the ZIP of the export, or a JSON exported before 2026-10-03 with base64 inside.
 async function importFile(input) {
@@ -1067,12 +1297,15 @@ async function importFile(input) {
   try {
     if (file.size > 35 * 1024 * 1024) throw Error("Il file supera 35 MB.");
     const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    const foreign = "Il file non è un'esportazione di questo documento.";
+    // The browser's own words for a text that is not JSON are in English.
+    const parse = (text) => { try { return JSON.parse(text); } catch { throw Error(foreign); } };
     let raw;
     if (head[0] === 0x50 && head[1] === 0x4b) {
       const files = await feedbackZip.read(file);
       const json = files.get("feedback.json");
-      if (!json) throw Error("Nello ZIP manca feedback.json.");
-      raw = JSON.parse(new TextDecoder().decode(json));
+      if (!json) throw Error(foreign);
+      raw = parse(new TextDecoder().decode(json));
       const attach = (images) => Array.isArray(images) ? images.map((img) => {
         if (!img || typeof img.file !== "string") return img;
         const bytes = files.get(img.file);
@@ -1082,23 +1315,27 @@ async function importFile(input) {
       }) : images;
       for (const value of Object.values(raw?.entries || {})) if (value) value.images = attach(value.images);
       if (raw?.extra) raw.extra.images = attach(raw.extra.images);
-    } else raw = JSON.parse(await file.text());
-    draft = validate(raw);
+    } else raw = parse(await file.text());
+    if (raw?.project !== spec.project) throw Error(foreign);
+    const incoming = validate(raw);
+    if (!confirmImport(incoming)) return;
+    draft = incoming;
     // An import is a save, and a save alone never sends the round (6.29, H17): a JSON exported
     // right after 'Invia' would otherwise put a send in the history that nobody made.
     draft.completed = null;
     revision++;
     hydrate();
-    await save();
     // An answer shows only inside its test's card: say how many have no card on this page,
     // or an import of a closed round looks like it did nothing.
     const listed = new Set(spec.items.map((item) => item.id));
     const answers = Object.keys(draft.entries), closed = answers.filter((id) => !listed.has(id)).length;
-    report(!closed ? "Risposte importate e ripristinate."
+    const done = () => report(!closed ? "Risposte importate e ripristinate."
       : closed === answers.length ? `Risposte importate (${answers.length}), tutte di prove chiuse: la pagina non le mostra.`
       : `Risposte importate (${answers.length}); ${closed} sono di prove chiuse e la pagina non le mostra.`);
+    if (!await saveThen(done))
+      report("Risposte importate solo in questa pagina: non sono ancora salvate " + (remote ? "nel cloud." : "in questo browser."), true);
   } catch (error) {
-    report("Importazione annullata: " + error.message, true);
+    report("Importazione non riuscita. " + error.message, true);
   } finally {
     input.value = "";
   }
@@ -1106,15 +1343,16 @@ async function importFile(input) {
 async function reset() {
   if (
     !confirm(
-      remote ? "Azzera la bozza cloud, rimuovendo risposte e allegati da tutti i dispositivi? Esporta le risposte per conservarli." : "Cancellare tutte le risposte e tutti gli allegati salvati in questo browser? Esporta le risposte per conservarle.",
+      "Vuoi davvero azzerare la bozza? Le risposte e gli allegati saranno eliminati da " +
+        (remote ? "tutti i dispositivi" : "questo browser") + ". Per conservarli, annulla ed esporta prima le risposte.",
     )
   )
     return;
   draft = blank();
   revision++;
   hydrate();
-  await save();
-  report(remote ? "Bozza cloud azzerata." : "Risposte del browser azzerate.");
+  if (!await saveThen(() => report(remote ? "Bozza cloud azzerata." : "Risposte del browser azzerate.")))
+    report("Risposte azzerate solo in questa pagina: " + (remote ? "nel cloud" : "in questo browser") + " ci sono ancora quelle di prima.", true);
 }
 const commands = { reset, copy, export: exportZip, save: saveByHand, send };
 for (const row of [pageCommands, overlayCommands]) {
@@ -1135,7 +1373,8 @@ function typing(target) {
 }
 document.addEventListener("keydown", (event) => {
   const modified = event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+  // With ⇧ or ⌥ the S is one of the editor's own keys: ⌘⇧S writes ⇧, ⌃⌘⌥S writes ⌘S.
+  if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s") {
     event.preventDefault();
     saveByHand();
   } else if (event.key === "Escape" && altroOverlay && !altroOverlay.hidden) {

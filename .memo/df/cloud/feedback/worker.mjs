@@ -1,4 +1,6 @@
 import {readSubmitted} from './submitted-api.mjs';
+import {compareRounds} from './submitted-snapshot.mjs';
+import {documentData} from './document-ready.mjs';
 // Private single-owner feedback storage; GitHub OAuth requests only the public profile.
 import {SupabaseStore} from './supabase-store.mjs';
 import {ATTACHMENT_TYPES} from './attachment-types.mjs';
@@ -37,7 +39,8 @@ async function authorized(request, env) {
 /*
  * The session renews itself while it is used, since 2026-10-06 (the owner's draft was lost the
  * day a seven-day session expired in the middle of a round). A request at least a day after the
- * last renewal gets a fresh week; past the cap from the GitHub login the owner signs in again.
+ * last renewal gets a fresh week, that never goes past the cap from the GitHub login: there the
+ * owner signs in again.
  */
 const SESSION_DAYS = 7, RENEW_AFTER = 86400, SESSION_CAP = 60*86400;
 async function renewal(request, env) {
@@ -45,8 +48,10 @@ async function renewal(request, env) {
     const session = await sessionData(request,env);
     if (!session) return null;
     const now = Date.now()/1000, since = session.since ?? now;
-    if (session.exp - now > SESSION_DAYS*86400 - RENEW_AFTER || now - since > SESSION_CAP) return null;
-    return cookie(SESSION,await sign(env,{...session,since,exp:now+SESSION_DAYS*86400}),SESSION_DAYS*86400);
+    const exp = Math.min(now+SESSION_DAYS*86400,since+SESSION_CAP);
+    // In the last week before the cap there is nothing to add.
+    if (session.exp - now > SESSION_DAYS*86400 - RENEW_AFTER || exp <= session.exp) return null;
+    return cookie(SESSION,await sign(env,{...session,since,exp}),Math.floor(exp-now));
   } catch { return null; }
 }
 const root = env => `feedback/v1/${env.OWNER_ID}/`;
@@ -83,6 +88,17 @@ function validDraft(draft, project) {
   const files = draftFiles(draft);
   return files.every(file => file && storageKey(file.storageKey) && typeof file.name === 'string' && file.name.length <= 1000 && ATTACHMENT_TYPES.includes(file.type) && Number.isInteger(file.size) && file.size > 0 && file.size <= MAX_FILE && !('data' in file)) && files.reduce((sum,file) => sum+file.size,0) <= MAX_TOTAL;
 }
+/*
+ * The round of the page this Worker serves. A draft goes back to an earlier round only from there:
+ * that is a document published by mistake and taken back, while any other page of an earlier round
+ * is an old one left open.
+ */
+async function publishedRound(url, env) {
+  try {
+    const page = await env.ASSETS.fetch(new Request(new URL('/'+feedbackOf(env).page,url)));
+    return JSON.parse(documentData(await page.text())).version;
+  } catch { return null; }
+}
 async function handle(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (path === '/api/submitted') return readSubmitted(request,env);
@@ -100,10 +116,15 @@ async function handle(request, env) {
     const asset = await env.ASSETS.fetch(path === '/feedback' ? new Request(new URL('/'+page+url.search,url),request) : request);
     // Since 6.29 (H23 of the 6.25 review): a `?v=` is the start of the file's own hash, so that
     // address never changes content. Until 6.28 every opening asked for some twenty files again.
-    if (!url.searchParams.has('v') || !asset.ok) return asset;
-    const immutable = new Response(asset.body,asset);
-    immutable.headers.set('Cache-Control','public, max-age=31536000, immutable');
-    return immutable;
+    // ⚠️ Only when the hash is the content's: while a deployment spreads, a location can still answer
+    // the new address with the old file, and the browser would keep it for a year.
+    const version = url.searchParams.get('v');
+    if (version === null || request.method !== 'GET' || asset.status !== 200) return asset;
+    const bytes = await asset.arrayBuffer();
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte => byte.toString(16).padStart(2,'0')).join('');
+    const checked = new Response(bytes,asset);
+    checked.headers.set('Cache-Control',/^[0-9a-f]{10,64}$/.test(version) && hash.startsWith(version) ? 'public, max-age=31536000, immutable' : 'no-store');
+    return checked;
   }
   if (!ready) return json({error:'Servizio cloud non configurato.'},503);
   const store = env.FEEDBACK || new SupabaseStore(env);
@@ -161,6 +182,20 @@ async function handle(request, env) {
       // The app also sends its revision in a header that intermediaries can pass through unchanged.
       const match = request.headers.get('If-Match') || request.headers.get('X-Feedback-Revision');
       if (!match) return json({error:'Versione del documento obbligatoria.'},428);
+      // A page of an earlier round left open would empty the later round's answers on every device.
+      // The page loads the later draft and saves over its very revision, so the revision alone
+      // cannot stop it. A page of a round published by mistake and taken back does the same to the
+      // round before, which is in force again. Read before the conditional write: a draft that
+      // changes in between fails there.
+      const kept = await store.round(root(env)+'current.json');
+      if (kept && kept !== draft.version) {
+        const served = await publishedRound(url,env), behind = compareRounds(draft.version,kept) < 0;
+        const takenBack = Boolean(served) && compareRounds(served,draft.version) < 0;
+        if (served !== draft.version && (behind || takenBack)) {
+          const round = served || kept;
+          return json({error:(takenBack ? 'È tornato in vigore il giro ' : 'È uscito il giro ')+round+': ricarica la pagina.',round},409);
+        }
+      }
       // Compression may weaken an HTTP ETag without changing the database revision.
       const revisionTag = match.replace(/^W\//,'');
       draft.updated = new Date().toISOString();

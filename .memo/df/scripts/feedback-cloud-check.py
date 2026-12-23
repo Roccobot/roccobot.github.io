@@ -1,6 +1,6 @@
 """Exercise the real Worker and its local Supabase/PostgreSQL service with isolated browser sessions.
 
-Start Wrangler with the development-only secret documented in cloud/feedback/README.md.
+Start Wrangler with the development-only secret documented in cloud/feedback/Cloud-guide.md.
 This check is restricted to localhost and never uses a production login or storage.
 """
 import base64
@@ -109,6 +109,173 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     def save(page):
         page.locator('#floating-save').click()
         expect(page.locator('#saved')).to_contain_text('Salvato nel cloud')
+    # --- An old page left open, and a round left without sending it ---
+    # An old page is the page of today served as the round 0.9.0; the round it reads again from its
+    # own address, to know whether it is an old one, is today's. The round 0.9.0 has to be the first
+    # one in the cloud, so these cases come before the others, on an empty store. The page of a round
+    # taken back is served in the same way, as the round 99.0.0.
+    OLD,BACK='0.9.0','99.0.0'
+    DATA=re.compile(r'(<script id="feedback-data" type="application/json">\{"project": *"[^"]*", *"version": *")[^"]+')
+    def as_round(ctx,version):
+        def served(route):
+            if route.request.resource_type != 'document':
+                return route.continue_()
+            response=route.fetch()
+            body,count=DATA.subn(lambda found:found[1]+version,response.text())
+            assert count==1, 'Versione del giro non trovata nella pagina.'
+            route.fulfill(response=response,body=body)
+        ctx.route(lambda url:urlparse(url).path=='/feedback',served)
+    answering={}
+    def cloud(target):
+        return target.evaluate('fetch("/api/feedback").then(response=>response.json())')
+    def dialogs(target,accept=True):
+        """The words of every confirmation from now on, each answered with [accept]."""
+        asked=[]
+        if target in answering:
+            target.remove_listener('dialog',answering[target])
+        def answer(dialog):
+            asked.append((dialog.type,dialog.message))
+            dialog.accept() if accept else dialog.dismiss()
+        answering[target]=answer
+        target.on('dialog',answer)
+        return asked
+    def exported(download):
+        target=Path(temporary)/'giro.zip'
+        download.save_as(str(target))
+        with zipfile.ZipFile(target) as container:
+            return json.loads(container.read('feedback.json'))
+    def sync(target):
+        target.evaluate('window.dispatchEvent(new Event("focus"))')
+    def locked(target,round_,edits=False,back=False):
+        """The page says it is not in force: fields locked, Esporta and Copia usable, a way out."""
+        text=('È tornato in vigore il giro ' if back else 'È uscito il giro ')+round_+': ricarica la pagina.'
+        if edits:
+            text+=' Le ultime modifiche non sono nel cloud: al ricaricamento potrai esportarle.'
+        expect(target.locator('#saved')).to_have_text(text)
+        expect(target.locator('#saved')).to_have_class(re.compile('error'))
+        expect(target.locator('#round-reload')).to_be_visible()
+        for command in ['#save','#send','#reset','#floating-save','#notes']:
+            expect(target.locator(command)).to_be_disabled()
+        expect(altro_editor(target)).to_have_attribute('contenteditable','false')
+        expect(target.locator('#export')).to_be_enabled()
+        expect(target.locator('#copy')).to_be_enabled()
+    old_context,unfixed_context,typing_context=context(),context(),context()
+    for ctx in (old_context,unfixed_context,typing_context):
+        as_round(ctx,OLD)
+    old=page(old_context)
+    assert old.evaluate('spec.version')==OLD
+    assert cloud(old)=={'draft':None}, 'Archivio di prova non vuoto: riavvialo prima di questa prova.'
+    altro_editor(old).fill('Risposte del giro vecchio')
+    save(old)
+    unfixed,typing=page(unfixed_context),page(typing_context)
+    for target in (unfixed,typing):
+        expect(altro_editor(target)).to_have_text('Risposte del giro vecchio')
+        expect(target.locator('#saved')).to_have_text('Risposte ripristinate dal cloud. Modifiche non ancora inviate.')
+    # The new round finds answers never sent: it offers them as a file, once, and the cloud keeps
+    # them until the first edit.
+    new_context=context()
+    new=new_context.new_page()
+    new.on('pageerror',lambda error:errors.append(str(error)))
+    asked=dialogs(new)
+    with new.expect_download() as left:
+        new.goto(origin+'/feedback')
+    today=new.evaluate('spec.version')
+    assert asked==[('confirm','Il giro 0.9.0 contiene risposte non inviate. Vuoi esportarle in un file prima di passare al giro '+today+'?')], asked
+    left=exported(left.value)
+    assert (left['version'],left['notes'])==(OLD,'Risposte del giro vecchio'), left
+    expect(new.locator('#save')).to_be_enabled()
+    expect(altro_editor(new)).to_have_text('')
+    assert cloud(new)['notes']=='Risposte del giro vecchio'
+    asked.clear()
+    new.reload()
+    expect(new.locator('#save')).to_be_enabled()
+    assert asked==[], asked
+    # Answers that change after the offer are offered again. The page already open does not ask while
+    # the other device writes: it says that they are there, and asks once, at the first edit.
+    for words in ['Risposte del giro vecchio, continuate','Risposte del giro vecchio, finite']:
+        altro_editor(old).fill(words)
+        save(old)
+        sync(new)
+        new.wait_for_function('words=>leftRound?.notes===words',arg=words)
+        expect(new.locator('#saved')).to_have_text('Risposte aggiornate dal cloud. Il giro 0.9.0 contiene risposte non inviate.')
+    assert asked==[], asked
+    expect(altro_editor(new)).to_have_text('')
+    with new.expect_download() as left:
+        altro_editor(new).fill('Risposte del giro nuovo')
+    assert exported(left.value)['notes']=='Risposte del giro vecchio, finite'
+    save(new)
+    assert len(asked)==1 and 'Il giro 0.9.0 contiene risposte non inviate.' in asked[0][1], asked
+    assert (cloud(new)['version'],cloud(new)['notes'])==(today,'Risposte del giro nuovo')
+    asked.clear()
+    # The old page comes back in front: it leaves the new round alone, also after a key.
+    sync(old)
+    locked(old,today)
+    old.keyboard.press('Control+s')
+    expect(old.locator('.toast.is-visible')).to_contain_text('Salvataggio non riuscito')
+    old.evaluate('changed()')
+    old.wait_for_timeout(600)
+    assert cloud(old)['notes']=='Risposte del giro nuovo', cloud(old)
+    # A page without that care, as the ones already open are: it empties the draft it loads and saves
+    # over its revision. The Worker refuses, and the page keeps the edit and says it is not saved.
+    unfixed.evaluate('roundInForce=async()=>"";lockForOtherRound=()=>{};')
+    sync(unfixed)
+    expect(altro_editor(unfixed)).to_have_text('')
+    altro_editor(unfixed).fill('Tocco sulla scheda vecchia')
+    unfixed.locator('#floating-save').click()
+    expect(unfixed.locator('#saved')).to_have_text('Non salvato: esporta le risposte prima di chiudere. È uscito il giro '+today+': ricarica la pagina.')
+    expect(altro_editor(unfixed)).to_have_text('Tocco sulla scheda vecchia')
+    assert cloud(unfixed)['notes']=='Risposte del giro nuovo', cloud(unfixed)
+    # An edit made on the old page before it knew: refused, kept in the browser, and offered as a
+    # file after the reload, which the browser does not warn about.
+    altro_editor(typing).fill('Scritto prima di saperlo')
+    typing.locator('#floating-save').click()
+    locked(typing,today,edits=True)
+    asked=dialogs(typing)
+    typing_context.unroute_all()
+    with typing.expect_download() as left:
+        typing.locator('#round-reload').click()
+    assert exported(left.value)['notes']=='Scritto prima di saperlo'
+    assert [kind for kind,_ in asked]==['confirm'] and 'giro 0.9.0' in asked[0][1], asked
+    expect(altro_editor(typing)).to_have_text('Risposte del giro nuovo')
+    expect(typing.locator('#round-reload')).to_have_count(0)
+    # Opened late, the old page is locked from the start, and shows nothing of the new round.
+    late=old_context.new_page()
+    late.goto(origin+'/feedback')
+    locked(late,today)
+    expect(altro_editor(late)).to_have_text('')
+    # A document published by mistake and taken back: the cloud holds a later round, but the page
+    # is the one the Worker serves now. It offers the answers as a file and goes on. The Worker's half,
+    # a later draft replaced by the page in force, is in worker-test.mjs: here only its answer changes.
+    def later_draft(route):
+        if route.request.method!='GET':
+            return route.continue_()
+        response=route.fetch()
+        route.fulfill(response=response,json={**response.json(),'version':BACK,'installed':'','notes':'Giro pubblicato per errore'})
+    new.route('**/api/feedback',later_draft)
+    asked=dialogs(new,accept=False)
+    new.reload()
+    expect(new.locator('#save')).to_be_enabled()
+    assert 'Il giro 99.0.0 contiene risposte non inviate.' in asked[0][1], asked
+    new.unroute('**/api/feedback')
+    altro_editor(new).fill('Dal giro tornato indietro')
+    save(new)
+    assert (cloud(new)['version'],cloud(new)['notes'])==(today,'Dal giro tornato indietro')
+    # The page of the round taken back, still open, is locked too, and the Worker refuses its save.
+    back_context=context()
+    as_round(back_context,BACK)
+    taken_back=back_context.new_page()
+    taken_back.goto(origin+'/feedback')
+    locked(taken_back,today,back=True)
+    refused=taken_back.evaluate('''async version => {
+      const response = await fetch("/api/feedback"), tag = response.headers.get("ETag");
+      const draft = {...await response.json(), version, installed: "", notes: "Dal giro ritirato"};
+      const saved = await fetch("/api/feedback", {method: "PUT", headers: {"If-Match": tag, "X-Feedback-Revision": tag}, body: JSON.stringify(draft)});
+      return [saved.status, await saved.json()];
+    }''',BACK)
+    assert refused==[409,{'error':'È tornato in vigore il giro '+today+': ricarica la pagina.','round':today}], refused
+    assert cloud(new)['notes']=='Dal giro tornato indietro'
+    for ctx in (old_context,unfixed_context,typing_context,new_context,back_context):
+        ctx.close()
     first_context=context(lose_if_match=True)
     first=page(first_context)
     # A new test run starts with the current draft, then explicitly resets its test namespace.
@@ -171,7 +338,33 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     first.locator('#floating-save').click()
     expect(first.locator('#saved')).to_contain_text('versione salvata nel cloud è cambiata')
     expect(comment_editor(first)).to_have_text('Modifica contemporanea')
+    # Closed and opened again, the page says that this browser holds answers the cloud does not have,
+    # and offers them as a file; it does not put them over the other device's.
+    asked=dialogs(first)
+    with first.expect_download() as conflicted:
+        first.reload()
+    conflicted=exported(conflicted.value)
+    answers=[conflicted['notes'],*(value['comment'] for value in conflicted['entries'].values())]
+    assert 'Modifica contemporanea' in answers, answers
+    assert [kind for kind,_ in asked]==['beforeunload','confirm'] and 'dove nel frattempo ne sono state salvate altre' in asked[1][1], asked
+    expect(comment_editor(first)).to_have_text('Ultima versione del secondo browser')
+    asked.clear()
+    first.reload()
+    expect(first.locator('#save')).to_be_enabled()
+    assert asked==[], asked
+    # A copy that says what the cloud says did arrive, and only its confirmation was lost.
+    save(first)
+    first.evaluate('''async () => {
+      const copy = await readBackup();
+      await writeBackup({draft: copy.draft, at: "2026-01-01T00:00:00.000Z", from: "x"});
+    }''')
+    first.reload()
+    expect(first.locator('#save')).to_be_enabled()
+    assert asked==[], asked
+    assert first.evaluate('readBackup().then(copy=>copy.arrived)')
     first_context.close()
+    sync(second)
+    expect(second.locator('#saved')).to_contain_text('Risposte aggiornate dal cloud.')
     # Files go to storage once; metadata saves do not re-upload them.
     put_files=[]
     second.on('request',lambda request:put_files.append(request.url) if request.method=='PUT' and '/api/files/' in request.url else None)
@@ -183,9 +376,21 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     attach_host.locator('.images').set_input_files([{'name':'disegno originale.svg','mimeType':'image/svg+xml','buffer':svg},{'name':'fonti originali.zip','mimeType':'application/zip','buffer':archive.getvalue()}])
     save(second)
     assert len(put_files)==2, put_files
+    # Deleted, saved without it and then put back with Annulla: the cloud has it again, the same file
+    # in the same place.
+    def stored_files():
+        return second.evaluate('fetch("/api/feedback").then(response=>response.json()).then(draft=>[...Object.values(draft.entries),draft.extra].flatMap(entry=>entry.images).map(file=>[file.name,file.storageKey]))')
+    both=stored_files()
+    attach_host.locator('.image-list figure').first.get_by_role('button',name='Elimina').click()
+    second.wait_for_function('() => revision===persistedRevision')
+    assert stored_files()==both[1:], stored_files()
+    second.locator('.toast.is-visible').get_by_role('button',name='Annulla').click()
+    second.wait_for_function('() => revision===persistedRevision')
+    assert stored_files()==both, stored_files()
+    put_files.clear()
     altro_editor(second).fill('**Testo letterale**')
     save(second)
-    assert len(put_files)==2, put_files
+    assert put_files==[], put_files
     wire=second.evaluate('fetch("/api/feedback").then(response=>response.json())')
     if using_proof:
         first_id=second.evaluate('() => document.querySelector(".test").dataset.id')
@@ -210,11 +415,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     pending.value.save_as(str(output))
     with zipfile.ZipFile(output) as container:
         assert container.testzip() is None
-        exported=json.loads(container.read('feedback.json'))
-        assert exported['device']=='Dispositivo di prova, versione 27'
+        whole=json.loads(container.read('feedback.json'))
+        assert whole['device']=='Dispositivo di prova, versione 27'
         if tablet:
-            assert exported['tablet']=='Tablet di prova, Android 15'
-        attached=exported['entries'][first_id]['images'] if using_proof else exported['extra']['images']
+            assert whole['tablet']=='Tablet di prova, Android 15'
+        attached=whole['entries'][first_id]['images'] if using_proof else whole['extra']['images']
         assert [file['name'] for file in attached]==['disegno originale.svg','fonti originali.zip']
         assert container.read(attached[0]['file'])==svg
         assert container.read(attached[1]['file'])==archive.getvalue()
@@ -329,6 +534,47 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     altro_editor(third).fill('Tornata la rete')
     save(third)
     assert notes(third)=='Tornata la rete', notes(third)
+    # Another edit saved without the network, after the one that arrived: the cloud still holds a save
+    # of this page. It goes on from it, and after a reload it offers to put the last edit back.
+    def lost_and_edited(first_words,then):
+        lost['put']=False
+        third.route('**/api/feedback',lost_then_offline)
+        for words in (first_words,then):
+            altro_editor(third).fill(words)
+            third.locator('#floating-save').click()
+            expect(third.locator('#saved')).to_contain_text('Non salvato')
+        third.unroute('**/api/feedback')
+        assert notes(third)==first_words, notes(third)
+    lost_and_edited('Arrivata uno','Rimasta uno')
+    third.evaluate('window.dispatchEvent(new Event("online"))')
+    expect(third.locator('#saved')).to_contain_text('Salvato nel cloud')
+    assert notes(third)=='Rimasta uno', notes(third)
+    lost_and_edited('Arrivata due','Rimasta due')
+    asked=dialogs(third)
+    third.reload()
+    expect(third.locator('#saved')).to_contain_text('Salvato nel cloud')
+    assert [kind for kind,_ in asked]==['beforeunload','confirm'] and asked[1][1].endswith('Vuoi ripristinarle?'), asked
+    assert notes(third)=='Rimasta due', notes(third)
+    # A copy of another tab that never arrived is not written over: it is set aside, and offered as a
+    # file at the next opening, once.
+    third.evaluate('''async () => {
+      const store = await backupStore("readwrite");
+      store.put({draft: {...structuredClone(draft), notes: "Scritto in un'altra scheda"}, at: "2026-01-02T00:00:00.000Z", from: "x"}, "cloud");
+    }''')
+    altro_editor(third).fill('Scritto in questa scheda')
+    save(third)
+    asked=dialogs(third)
+    with third.expect_download() as pending:
+        third.reload()
+    assert exported(pending.value)['notes']=="Scritto in un'altra scheda"
+    assert len(asked)==1 and 'ne sono state salvate altre' in asked[0][1], asked
+    expect(altro_editor(third)).to_have_text('Scritto in questa scheda')
+    third.wait_for_function('() => readKept().then(copies => !copies.length)')
+    asked.clear()
+    third.reload()
+    expect(third.locator('#save')).to_be_enabled()
+    assert asked==[], asked
+    third.remove_listener('dialog',answering.pop(third))
     # DF-08: a save that never gets an answer fails after the time limit, and frees the queue.
     # A limit of 1 ms stands for a server that never answers.
     third.evaluate('window.feedbackRemote.limits.document=1')
@@ -399,6 +645,114 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     third.reload()
     expect(third.locator('#saved')).to_contain_text('ripristinate dal cloud')
     assert asked==[], asked
+    # --- What the page says of saves and sends ---
+    offline=lambda route:route.abort()
+    def back_online(target):
+        target.unroute('**/api/feedback')
+        target.evaluate('window.dispatchEvent(new Event("online"))')
+    # Azzera tutto and Importa are done when their save arrives: until then they are on this page
+    # only, and the cloud keeps the answers of before.
+    altro_editor(third).fill('Risposte da tenere')
+    save(third)
+    with third.expect_download() as pending:
+        third.locator('#export').click()
+    kept=Path(temporary)/'kept.zip'
+    pending.value.save_as(str(kept))
+    third.route('**/api/feedback',offline)
+    third.once('dialog',lambda dialog:dialog.accept())
+    third.locator('#reset').click()
+    expect(third.locator('#action-message')).to_have_text('Risposte azzerate solo in questa pagina: nel cloud ci sono ancora quelle di prima.')
+    third.locator('#import').set_input_files(str(kept))
+    expect(third.locator('#action-message')).to_have_text('Risposte importate solo in questa pagina: non sono ancora salvate nel cloud.')
+    back_online(third)
+    expect(third.locator('#action-message')).to_contain_text('Risposte importate e ripristinate.')
+    assert notes(third)=='Risposte da tenere', notes(third)
+    # A send that fails and leaves with the network's return is told as sent, on the state line too.
+    third.route('**/api/feedback',offline)
+    third.locator('#send').click()
+    expect(third.locator('#action-message')).to_contain_text('Invio non confermato')
+    back_online(third)
+    expect(third.locator('#action-message')).to_contain_text('Giro reso leggibile')
+    expect(third.locator('#saved')).to_have_text(re.compile(r'^Salvato nel cloud\. Giro inviato alle \d\d:\d\d\.$'))
+    assert cloud(third)['completed']
+    third.reload()
+    expect(third.locator('#saved')).to_have_text(re.compile(r'^Risposte ripristinate dal cloud\. Giro inviato alle \d\d:\d\d\.$'))
+    # An edit after a send is not in what was sent, and the page says so instead.
+    third.locator('#send').click()
+    expect(third.locator('#action-message')).to_contain_text('Giro reso leggibile')
+    altro_editor(third).fill('Corretto dopo l\'invio')
+    expect(third.locator('#action-message')).to_have_text('')
+    expect(third.locator('#saved')).to_have_text(re.compile(r'^Salvato nel cloud: .+\. Modifiche non ancora inviate\.$'))
+    assert cloud(third)['completed'] is None
+    # An edit made after a send that failed takes its place: the round is not told as sent.
+    third.route('**/api/feedback',offline)
+    third.locator('#send').click()
+    expect(third.locator('#action-message')).to_contain_text('Invio non confermato')
+    altro_editor(third).fill('Cambiato prima della rete')
+    expect(third.locator('#saved')).to_contain_text('Non salvato')
+    back_online(third)
+    expect(third.locator('#saved')).to_contain_text('Modifiche non ancora inviate')
+    expect(third.locator('#action-message')).to_have_text('')
+    assert cloud(third)['completed'] is None
+    # The state line after a check of the cloud that failed: the line of before comes back with the
+    # network, and an expired session is told as one.
+    before=third.locator('#saved').inner_text()
+    third.route('**/api/feedback',offline)
+    sync(third)
+    expect(third.locator('#saved')).to_have_text('Sincronizzazione non riuscita. Connessione assente o interrotta.')
+    third.unroute('**/api/feedback')
+    sync(third)
+    expect(third.locator('#saved')).to_have_text(before)
+    expect(third.locator('#saved')).not_to_have_class(re.compile('error'))
+    cookies=third_context.cookies()
+    third_context.clear_cookies()
+    sync(third)
+    expect(third.locator('#saved')).to_have_text('Sessione scaduta: accedi con GitHub.')
+    expect(third.locator('.cloud-account')).to_contain_text('Accedi')
+    third_context.add_cookies(cookies)
+    sync(third)
+    expect(third.locator('#saved')).to_have_text(before)
+    expect(third.locator('.cloud-account')).to_contain_text('Esci')
+    # An edit stopped by the expired session leaves by itself once the session is back.
+    third_context.clear_cookies()
+    altro_editor(third).fill('Scritto a sessione scaduta')
+    third.locator('#floating-save').click()
+    expect(third.locator('#saved')).to_contain_text('Non salvato')
+    expect(third.locator('.cloud-account')).to_contain_text('Accedi')
+    sync(third)
+    third.wait_for_timeout(300)
+    expect(third.locator('#saved')).to_contain_text('Non salvato')
+    third_context.add_cookies(cookies)
+    sync(third)
+    expect(third.locator('#saved')).to_contain_text('Salvato nel cloud')
+    expect(third.locator('.cloud-account')).to_contain_text('Esci')
+    assert notes(third)=='Scritto a sessione scaduta', notes(third)
+    # A text longer than the Worker saves: the page names its field and asks the Worker nothing. The
+    # file exported meanwhile, and the browser's copy, still open.
+    puts.clear()
+    field='il testo di Altro'
+    if using_proof:
+        field='il commento della prova '+first_id
+        third.evaluate('id=>{entry(id).comment="a".repeat(100001);changed();hydrate();}',first_id)
+    else:
+        third.evaluate('draft.notes="a".repeat(100001);changed();hydrate();')
+    too_long='Non salvato: '+field+' supera i 100.000 caratteri. Accorcialo e allega il testo intero come file .txt.'
+    expect(third.locator('#saved')).to_have_text(too_long)
+    assert puts==[], puts
+    with third.expect_download() as pending:
+        third.locator('#export').click()
+    pending.value.save_as(str(kept))
+    asked=dialogs(third)
+    third.reload()
+    expect(third.locator('#saved')).to_have_text(too_long)
+    assert [kind for kind,_ in asked]==['beforeunload','confirm'], asked
+    third.locator('#import').set_input_files(str(kept))
+    expect(third.locator('#action-message')).to_contain_text('Risposte importate solo in questa pagina')
+    if using_proof:
+        third.evaluate('id=>{entry(id).comment="a".repeat(100000);changed();hydrate();}',first_id)
+    else:
+        third.evaluate('draft.notes="a".repeat(100000);changed();hydrate();')
+    expect(third.locator('#saved')).to_contain_text('Salvato nel cloud')
     third_context.close()
     second_context.close()
     anonymous_context=browser.new_context()
@@ -422,4 +776,4 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     anonymous_context.close()
     assert not errors,errors
     browser.close()
-print('Cloud locale: due dispositivi isolati, sincronizzazione, Supabase locale e PostgreSQL reale, conflitto senza sovrascrittura, SVG/ZIP originali, caricamento unico, JSON, copia di sicurezza nel browser ripresa dopo un ricaricamento, risposta del salvataggio persa e ritrovata nel cloud, salvataggio senza risposta chiuso dal tempo massimo, un solo invio per due tocchi, accesso riservato ed errore di rete verificati.')
+print('Cloud locale: due dispositivi isolati, sincronizzazione, Supabase locale e PostgreSQL reale, conflitto senza sovrascrittura, SVG/ZIP originali, caricamento unico, JSON, copia di sicurezza nel browser ripresa dopo un ricaricamento, copia rimasta nel browser dopo un conflitto offerta come file, pagina di un giro precedente fermata prima di toccare il giro nuovo, giro lasciato senza invio offerto una volta sola, giro pubblicato per errore e ritirato, riga di stato dopo invii, modifiche, errori e sessione scaduta, testo troppo lungo nominato, risposta del salvataggio persa e ritrovata nel cloud, salvataggio senza risposta chiuso dal tempo massimo, un solo invio per due tocchi, accesso riservato ed errore di rete verificati.')
