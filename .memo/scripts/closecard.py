@@ -29,17 +29,20 @@ import shared  # noqa: E402
 WORKER, BOARD, ROCCO = shared.WORKER, shared.BOARD, shared.ROCCO
 DONE_LIST = "Fatte"
 SHORT_LINK = re.compile(r"^[A-Za-z0-9]{8}$")
+# The mark in front of the code name on a card born from an audit: '[Audit 2026.12.23] Molo: ...'.
+MARK = re.compile(r"^\[[^\]]*\]\s*")
 
 
 def find_card(cards, key):
-    """Return the one open card matching a shortLink or a code name ('Codice' or 'Codice: ...')."""
+    """Return the one open card matching a shortLink or a code name ('Codice' or 'Codice: ...'),
+    with or without the mark of an audit in front of it."""
     if SHORT_LINK.match(key):
         hits = [c for c in cards if c.get("shortLink") == key]
         if hits:
             return hits[0]
     name = key.rstrip(":")
     hits = [c for c in cards if not c.get("closed")
-            and (c["name"] == name or c["name"].startswith(name + ":"))]
+            and (MARK.sub("", c["name"]) + ":").startswith(name + ":")]
     if len(hits) != 1:
         raise LookupError(f"{len(hits)} card aperte per '{key}': usa lo shortLink")
     return hits[0]
