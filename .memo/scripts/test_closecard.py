@@ -15,6 +15,10 @@ CARDS = [
     {"id": "b" * 24, "name": "Argine vecchia", "shortLink": "zzzzzzzz", "closed": True, "idMembers": []},
     {"id": "c" * 24, "name": "Bianco: la SERP di Qwant", "shortLink": "TdzEjSmP", "closed": False,
      "idMembers": []},
+    {"id": "d" * 24, "name": "[Audit 2026.12.23] Molo: correzioni", "shortLink": "rnslWZY9",
+     "closed": False, "idMembers": []},
+    {"id": "e" * 24, "name": "[Audit 2026.12.23] Molo-Android: correzioni", "shortLink": "rnslWZY8",
+     "closed": False, "idMembers": []},
 ]
 
 
@@ -36,6 +40,10 @@ class CloseCardTests(unittest.TestCase):
         self.assertEqual(closecard.find_card(CARDS, "Argine")["shortLink"], "73aADPJJ")
         self.assertEqual(closecard.find_card(CARDS, "Bianco:")["shortLink"], "TdzEjSmP")
         self.assertEqual(closecard.find_card(CARDS, "TdzEjSmP")["name"], "Bianco: la SERP di Qwant")
+
+    def test_find_a_card_born_from_an_audit(self):
+        self.assertEqual(closecard.find_card(CARDS, "Molo")["shortLink"], "rnslWZY9")
+        self.assertEqual(closecard.find_card(CARDS, "Molo-Android")["shortLink"], "rnslWZY8")
 
     def test_unknown_code_name_is_refused(self):
         with self.assertRaises(LookupError):
