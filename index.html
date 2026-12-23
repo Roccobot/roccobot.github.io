@@ -85,17 +85,19 @@ a{color:inherit}
 /* opening and closing: the giant nickname is drawn by the stage */
 .name{position:fixed;font-weight:700;font-stretch:108%;letter-spacing:-.025em;line-height:1;font-size:clamp(26px,3.5vw,64px)}
 .lead{left:0;right:0;bottom:clamp(28px,6vh,64px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
-/* scroll cue: a ring like the O's of the name, with an arrow that keeps falling through it */
-.cue{flex:none;display:flex;align-items:center;gap:16px;font-size:clamp(17px,1.4vw,24px);font-weight:700;color:inherit;text-decoration:none}
-.cue i{display:block;width:clamp(56px,5vw,76px);aspect-ratio:1;border:clamp(6px,.55vw,9px) solid;border-radius:50%;overflow:hidden;transition:background .3s,color .3s}
-.cue svg{display:block;width:100%;height:100%;animation:fall 2.4s 1.6s infinite}
-.cue:hover i,.cue:focus-visible i{background:color-mix(in srgb,currentColor 16%,transparent)}
-.moved .cue{opacity:0!important;transform:translateY(22px)!important;pointer-events:none!important;transition:opacity .3s,transform .4s!important}
-@keyframes fall{0%,50%{transform:none;animation-timing-function:cubic-bezier(.7,0,.84,0)}68%{transform:translateY(100%);animation-timing-function:step-end}68.01%{transform:translateY(-100%);animation-timing-function:var(--out)}100%{transform:none}}
-@media (max-width:700px){.cue span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* scroll cue: a word as small as the menu, and an arrow that nudges down now and then */
+.cue{position:absolute;right:max(clamp(20px,4.5vw,72px),env(safe-area-inset-right,0px));bottom:calc(-1*clamp(28px,6vh,64px) + 14px);display:flex;align-items:center;gap:8px;padding-block:4px;font-size:15px;line-height:1.2;font-weight:600;color:inherit;text-decoration:none!important}
+.cue svg{display:block;width:13px;height:16px;animation:nudge 3.2s 2.4s infinite}
+.moved .cue{opacity:0!important;transform:translateY(12px)!important;pointer-events:none!important;transition:opacity .3s,transform .4s!important}
+@keyframes nudge{0%,60%,100%{transform:none;animation-timing-function:cubic-bezier(.7,0,.84,0)}74%{transform:translateY(5px);animation-timing-function:var(--out)}}
 .lead p{margin:0;font-size:clamp(21px,2vw,34px);line-height:1.25;font-weight:500;max-width:22em;text-wrap:balance}
 .talk{display:flex;justify-content:flex-start;gap:clamp(24px,2.6vw,44px);align-items:center}
 .talk ul{margin-top:.6em!important}
+/* the opening says what I do first, then how to reach me */
+.nb{white-space:nowrap}
+.open .big{font-size:clamp(23px,2.6vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.12;margin-bottom:.45em}
+.open p{font-size:clamp(18px,1.55vw,26px);max-width:none;text-wrap:pretty}
+.open .big{max-width:19em;text-wrap:balance}
 /* the portrait: a disc like the O's of the name, and the head rises into it */
 .face{flex:none;width:clamp(120px,25vh,250px);height:auto;transform:scale(0);transition:transform .35s cubic-bezier(.7,0,.84,0)}
 .face .head{transform:translateY(105%);transition:transform .35s}
@@ -172,6 +174,10 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
   .talk p{font-size:18px}
   .talk ul{font-size:19px;gap:2px 24px;margin-top:.45em!important}
   .face{width:9.8vh}
+  .open{bottom:40px}
+  .open .big{font-size:min(5.4vw,21px);max-width:none}
+  .open p{font-size:16px}
+  .cue{bottom:-32px}
 }
 /* a phone held sideways */
 @media (min-aspect-ratio:9/10) and (max-height:480px){
@@ -179,6 +185,9 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
   .talk p{font-size:15px}
   .talk ul{font-size:17px;margin-top:.3em!important}
   .face{width:24vh}
+  .open{bottom:36px}
+  .open .big{font-size:20px}
+  .cue{bottom:-28px}
 }
 .bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}
 @media (max-aspect-ratio:9/10){.bar nav{display:none}}
@@ -205,8 +214,11 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
 <main>
 <section class="sp1" data-scene="0" id="inizio">
   <h1 class="txt" aria-label="Rocco 'Roccobot' Casadei" id="hero"><span class="name" id="n1" aria-hidden="true"><span class="ln" data-split>Rocco</span></span><span class="name" id="n2" aria-hidden="true"><span class="ln" data-split>Casadei</span></span></h1>
-  <div class="txt lead gut"><p class="rise"><span lang="it"><span class="st">Progetto app, fotografo posti lontani e&nbsp;so&nbsp;come arrivarci.</span></span><span lang="en"><span class="st">I&nbsp;design apps, photograph faraway places and know how to&nbsp;get there.</span></span></p>
-    <a class="cue rise" id="cue" href="#prodotti"><span lang="it">Scorri</span><span lang="en">Scroll</span><i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M24 9v28M12 26l12 12 12-12"/></svg></i></a></div>
+  <div class="txt lead talk open gut"><svg class="face" viewBox="0 0 320 320" role="img" aria-label="Rocco Casadei"><defs><clipPath id="fc"><circle cx="160" cy="160" r="160"/></clipPath></defs><g clip-path="url(#fc)"><circle cx="160" cy="160" r="160" fill="#00727b"/><g class="head"><g transform="translate(24 38) scale(.84)"><path fill="#a9ddd0" d="M106 270 V350 H262 Q246 300 246 210Z"/><path fill="#0b2420" d="M10 350 Q30 316 106 308 Q160 356 253 288 Q330 296 350 350Z"/><path fill="#a9ddd0" d="M240 156 Q258 136 273 146 Q287 158 280 190 Q272 220 256 220 Q244 218 240 200Z"/><path fill="#fcfbf8" d="M70 90 Q90 30 160 34 Q220 40 246 110 V236 Q210 300 150 300 Q100 300 78 250 Q66 220 66 150Z"/><path fill="#a9ddd0" d="M128 126 Q122 154 108 177 Q105 194 122 194 H144 Q158 191 153 176 Q143 158 143 126Z"/><path fill="#ff5f4a" d="M246 138 V232 Q244 262 214 282 Q182 312 142 312 Q104 308 84 270 Q68 238 67 196 Q76 222 94 218 Q106 201 130 199 Q160 197 180 214 Q226 212 232 138Z"/><path d="M108 226 Q138 231 168 223" fill="none" stroke="#0b2420" stroke-width="7" stroke-linecap="round"/><path fill="#0b2420" d="M66 124 Q58 90 78 62 Q66 24 104 14 Q126 -22 176 -16 Q214 -12 226 14 Q258 40 266 84 Q274 116 268 146 Q252 134 232 144 Q236 100 210 72 Q198 52 176 50 Q132 60 100 48 Q80 70 78 122Z"/><path fill="#43b59e" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z"/><path fill="#fcfbf8" d="M76 116 L92 114 L74 162 L64 160Z M170 111 L190 110 L170 158 L158 156Z"/><path fill="none" stroke="#0b2420" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z M116 123 Q129 118 143 122 M214 114 L254 141"/></g></g></g></svg>
+  <div><p class="rise big"><span lang="it"><span class="st">Progetto app, fotografo posti lontani e&nbsp;so&nbsp;come arrivarci.</span></span><span lang="en"><span class="st">I&nbsp;design apps, photograph faraway places and know how to&nbsp;get there.</span></span></p>
+  <p class="rise"><span lang="it">Per consulenze e&nbsp;collaborazioni scrivimi. <span class="nb">Sono aperto a&nbsp;proposte.</span></span><span lang="en">For consulting and&nbsp;collaborations, write to&nbsp;me. <span class="nb">I'm&nbsp;open to&nbsp;offers.</span></span></p>
+  <ul class="rise"><li><a href="mailto:roccobot@duck.com">roccobot@duck.com</a></li><li><a href="https://t.me/roccobot">Telegram</a></li><li><a href="https://instagram.com/roccobot">Instagram</a></li><li><a href="https://github.com/Roccobot">GitHub</a></li><li><a lang="it" href="cv/Rocco-Casadei-CV-it.pdf">Curriculum</a><a lang="en" href="cv/Rocco-Casadei-CV-en.pdf">Résumé</a></li></ul></div>
+    <a class="cue rise" id="cue" href="#prodotti"><span lang="it">Scorri</span><span lang="en">Scroll</span><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v15M2 11l6 6 6-6"/></svg></a></div>
 </section>
 
 <section class="sp1" data-scene="1" id="prodotti">
@@ -279,16 +291,17 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
 </section>
 
 <section class="spl" data-scene="6" id="contatti">
-  <div class="txt lead talk gut"><svg class="face" viewBox="0 0 320 320" role="img" aria-label="Rocco Casadei"><defs><clipPath id="fc"><circle cx="160" cy="160" r="160"/></clipPath></defs><g clip-path="url(#fc)"><circle cx="160" cy="160" r="160" fill="#00727b"/><g class="head"><g transform="translate(24 38) scale(.84)"><path fill="#a9ddd0" d="M106 270 V350 H262 Q246 300 246 210Z"/><path fill="#0b2420" d="M10 350 Q30 316 106 308 Q160 356 253 288 Q330 296 350 350Z"/><path fill="#a9ddd0" d="M240 156 Q258 136 273 146 Q287 158 280 190 Q272 220 256 220 Q244 218 240 200Z"/><path fill="#fcfbf8" d="M70 90 Q90 30 160 34 Q220 40 246 110 V236 Q210 300 150 300 Q100 300 78 250 Q66 220 66 150Z"/><path fill="#a9ddd0" d="M128 126 Q122 154 108 177 Q105 194 122 194 H144 Q158 191 153 176 Q143 158 143 126Z"/><path fill="#ff5f4a" d="M246 138 V232 Q244 262 214 282 Q182 312 142 312 Q104 308 84 270 Q68 238 67 196 Q76 222 94 218 Q106 201 130 199 Q160 197 180 214 Q226 212 232 138Z"/><path d="M108 226 Q138 231 168 223" fill="none" stroke="#0b2420" stroke-width="7" stroke-linecap="round"/><path fill="#0b2420" d="M66 124 Q58 90 78 62 Q66 24 104 14 Q126 -22 176 -16 Q214 -12 226 14 Q258 40 266 84 Q274 116 268 146 Q252 134 232 144 Q236 100 210 72 Q198 52 176 50 Q132 60 100 48 Q80 70 78 122Z"/><path fill="#43b59e" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z"/><path fill="#fcfbf8" d="M76 116 L92 114 L74 162 L64 160Z M170 111 L190 110 L170 158 L158 156Z"/><path fill="none" stroke="#0b2420" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z M116 123 Q129 118 143 122 M214 114 L254 141"/></g></g></g></svg>
+  <div class="txt lead talk gut">
   <div><p class="rise"><span lang="it"><span class="st">Per consulenze e&nbsp;collaborazioni scrivimi. </span><span class="st">Sono aperto a&nbsp;proposte. </span><span class="st">Roccobot è&nbsp;un&nbsp;soprannome di&nbsp;25&nbsp;anni&nbsp;fa, e&nbsp;rispondo di&nbsp;persona.</span></span><span lang="en"><span class="st">For consulting and&nbsp;collaborations, write to&nbsp;me. </span><span class="st">I'm&nbsp;open to&nbsp;offers. </span><span class="st">Roccobot is&nbsp;a&nbsp;25-year-old nickname, and I&nbsp;answer in&nbsp;person.</span></span></p>
   <ul class="rise"><li><a href="mailto:roccobot@duck.com">roccobot@duck.com</a></li><li><a href="https://t.me/roccobot">Telegram</a></li><li><a href="https://instagram.com/roccobot">Instagram</a></li><li><a href="https://github.com/Roccobot">GitHub</a></li><li><a lang="it" href="cv/Rocco-Casadei-CV-it.pdf">Curriculum</a><a lang="en" href="cv/Rocco-Casadei-CV-en.pdf">Résumé</a></li></ul></div><small class="ver" id="ver"></small></div>
 </section>
 </main>
 <script>
 (() => {
-const VERSION='1.01';                                      /* SlimVer: the only place where the version is written */
+const VERSION='1.02';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
+{const f=document.querySelector('.open .face').cloneNode(true);f.querySelector('clipPath').id='fc2';f.querySelector('[clip-path]').setAttribute('clip-path','url(#fc2)');document.querySelector('#contatti .talk').prepend(f);} /* the closing shows the same portrait */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
 const css = c => `rgb(${c.map(v=>Math.round(v)).join(',')})`;
