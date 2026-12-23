@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Le novità di Difform 1.17.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Le novità di Difform 1.17.0</h1>
+<p class="small">Il salvataggio conserva tutto quello che vedi. In modifica libera Salva, Scambia A e B, la copia di una differenza e l'esportazione usano sempre il testo sullo schermo, compreso quello appena scritto.</p>
+<ul>
+<li>Se chiudi una finestra o esci, Difform chiede che cosa fare del testo e delle note non salvati.</li>
+<li>In modifica libera <code>⌘Z</code> annulla anche la copia di una differenza e Sostituisci tutto.</li>
+<li>Se la codifica di un file non ha un carattere, Difform indica la riga e propone di salvare in <span class="nw">UTF-8</span>.</li>
+<li>Se salvi su un file esistente, etichette del Finder e data di creazione restano.</li>
+<li>In modifica libera i comandi di menu per passare da una differenza all'altra e per copiarla agiscono sul testo che stai modificando.</li>
+<li>La modifica libera resta veloce anche nei file di migliaia di righe.</li>
+<li>Due file che sembrano uguali ma hanno ritorni a capo, codifica o riga finale diversi non sono più dati per identici.</li>
+<li>Nella vista unificata un doppio clic modifica la riga sotto il puntatore, nella stessa casella della vista affiancata.</li>
+<li>L'elenco delle cartelle risponde ai tasti freccia e a Invio, indica con una cornice la riga selezionata e si aggiorna subito dopo uno scambio.</li>
+<li>Una cartella aperta da un collegamento simbolico si confronta come le altre.</li>
+<li>VoiceOver legge il nome di ogni comando e lo stato di ogni riga dell'elenco delle cartelle.</li>
+<li>Nella differenza selezionata i numeri di riga e i segni si leggono meglio.</li>
+<li>Se sostituisci un file in un confronto salvato, <code>⇧⌘S</code> chiede un nome nuovo e conserva quello di prima.</li>
+<li>Agenti: un connettore registrato senza <code>--session</code> spiega come registrarlo di nuovo.</li>
+<li>Riga di comando: <code>difform --print</code> termina con 1 anche se cambiano solo i byte, e il suo output funziona con <code>patch</code>.</li>
+<li>Gli aggiornamenti usano Sparkle 2.11.1.</li>
+</ul>
+</main>
+</body>
+</html>

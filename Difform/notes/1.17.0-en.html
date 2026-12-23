@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Difform 1.17.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FCFBF8,#1E1E1E);--fg:light-dark(#1A1C1B,#F2F2F2);
+    --muted:light-dark(#5B6360,#A8A8A8);--code:light-dark(#EEEDE9,#2C2C2C)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>What's new in Difform 1.17.0</h1>
+<p class="small">Saving keeps everything you see. In free editing, Save, Swap A and B, copying a difference and exporting always use the text on screen, including what you've just typed.</p>
+<ul>
+<li>Closing a window or quitting asks about text and notes that aren't saved.</li>
+<li>In free editing, <code>⌘Z</code> also takes back the copy of a difference and Replace all.</li>
+<li>When a file's encoding can't hold a character, Difform names the line and offers to save as <span class="nw">UTF-8</span>.</li>
+<li>Saving over a file keeps its Finder tags and creation date.</li>
+<li>In free editing, the menu commands for moving between differences and copying them act on the text you're editing.</li>
+<li>Free editing stays quick in files with thousands of lines.</li>
+<li>Two files that look the same but differ in line endings, encoding or the final newline are no longer called identical.</li>
+<li>In the unified view, a <span class="nw">double-click</span> edits the line under the pointer, in the same box as the <span class="nw">side-by-side</span> view.</li>
+<li>The folder list works with the arrow keys and Return, marks the selected row with an outline, and shows the new rows right after a swap.</li>
+<li>A folder opened through a symbolic link is compared like any other.</li>
+<li>VoiceOver reads the name of every control and the state of each folder row.</li>
+<li>On the selected difference, line numbers and signs are easier to read.</li>
+<li>If you replace a file in a saved comparison, <code>⇧⌘S</code> asks for a new name and keeps the old one.</li>
+<li>Agents: a connector registered without <code>--session</code> explains how to register it again.</li>
+<li>Command line: <code>difform --print</code> ends with 1 when only the bytes differ, and its output works with <code>patch</code>.</li>
+<li>Updates run on Sparkle 2.11.1.</li>
+</ul>
+</main>
+</body>
+</html>
