@@ -3,7 +3,7 @@ import {createHmac,createHash} from 'node:crypto';
 import worker from './worker.mjs';
 import {SupabaseStore} from './supabase-store.mjs';
 import {testServer} from './supabase-test-server.mjs';
-import {usage,report} from './supabase-usage.mjs';
+import {usage,report} from './usage-report.mjs';
 import {feedbackOf,PRODUCT_KEY} from './feedback-name.mjs';
 const names=feedbackOf();
 const fixture=await testServer();
@@ -35,6 +35,17 @@ try {
   assert.deepEqual(fixture.calls.slice(asked).map(call=>call.select),['revision']);
   assert.equal((await put(firstTag)).status,412);
   assert.equal((await put('W/'+firstTag)).status,412);
+  // A save without attachments asks the storage nothing, and reads the round without the draft.
+  asked=fixture.calls.length;
+  const later=await put(currentTag,{...draft,version:'4.0.0',installed:''});
+  assert.equal(later.status,200);
+  assert.deepEqual(fixture.calls.slice(asked).map(call=>[call.path,call.select]),
+    [['/rest/v1/'+names.sql+'_drafts','version:draft->>version'],['/rest/v1/rpc/'+names.sql+'_save',null]]);
+  // A page of an earlier round left open does not save over the later one.
+  assert.equal((await put(later.headers.get('ETag'))).status,409);
+  latest=await worker.fetch(request('/api/feedback'),env);
+  assert.equal((await latest.json()).version,'4.0.0');
+  Object.assign(draft,{version:'4.0.0',installed:''});
   const files=[{name:'originale.svg',type:'image/svg+xml',bytes:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><text>Originale</text></svg>')},
     {name:'originale.zip',type:'application/zip',bytes:Buffer.from([80,75,5,6,...Array(18).fill(0)])}];
   for(const file of files) {
@@ -46,7 +57,7 @@ try {
   }
   assert.equal(fixture.files.size,2);
   const withFiles={...draft,extra:{images:files.map(file=>({name:file.name,type:file.type,size:file.bytes.length,storageKey:file.storageKey}))}};
-  assert.equal((await put(currentTag,withFiles)).status,200);
+  assert.equal((await put(later.headers.get('ETag'),withFiles)).status,200);
   latest=await worker.fetch(request('/api/feedback'),env);
   const tag=latest.headers.get('ETag');
   assert.deepEqual((await latest.json()).extra.images,withFiles.extra.images);
@@ -74,21 +85,32 @@ try {
   assert.equal((await put(saved.headers.get('ETag'),{...crowded,notes:'ancora'})).status,200);
   assert.equal(fixture.calls.slice(before).filter(call=>call.path.startsWith('/storage/v1/object/info/')).length,60);
   fixture.listing='ok';
-  // 6.29 (H7): the deploy's measure, with the function of the schema and without it.
+  // The measure of the space, with the function of the schema and without it.
   const store=new SupabaseStore(env);
   const measured=await usage(store);
   assert.equal(measured.files,62);
   assert.equal(measured.database.history_rows,Number((await fixture.db.query(`select count(*)::int as count from public.${names.sql}_history`)).rows[0].count));
   assert.deepEqual(report(measured).warnings,[]);
-  assert.equal(report({database:{database_bytes:300*1024*1024,history_bytes:1,history_rows:1},files:0,bytes:0}).warnings.length,1);
-  assert.equal(report({database:null,files:1,bytes:600*1024*1024}).warnings.length,1);
+  assert.equal(report({database:{database_bytes:300*1024*1024,history_bytes:1,history_rows:1},buckets:1,files:0,bytes:0}).warnings.length,1);
+  assert.equal(report({database:null,buckets:1,files:1,bytes:600*1024*1024}).warnings.length,1);
+  // The DFs share the gigabyte of the project: 400 MB in each of two buckets are over half of it,
+  // and a bucket that is not a DF's is left out.
+  const heavy={length:400*1024*1024};
+  fixture.others.set('altro-feedback',new Map([['feedback/v1/'+env.OWNER_ID+'/files/a',heavy]]));
+  fixture.others.set('ancora-feedback',new Map([['feedback/v1/'+env.OWNER_ID+'/files/b',heavy]]));
+  fixture.others.set('foto',new Map([['feedback/v1/'+env.OWNER_ID+'/files/c',heavy]]));
+  const together=await usage(store);
+  assert.equal(together.buckets,3);assert.equal(together.files,64);
+  assert.equal(together.bytes,measured.bytes+2*heavy.length);
+  assert.match(report(together).warnings[0],/oltre metà/);
+  fixture.others.clear();
   fixture.usage='missing';
   const partial=await usage(store);
   assert.equal(partial.database,null);assert.equal(partial.files,62);
   assert.match(report(partial).lines[0],/rilancia/);
   fixture.usage='ok';
   assert.equal(fixture.calls.filter(call=>call.authorization!==undefined).length,0);
-  assert.equal((await fixture.db.query(`select count(*)::int as count from public.${names.sql}_history`)).rows[0].count,5);
+  assert.equal((await fixture.db.query(`select count(*)::int as count from public.${names.sql}_history`)).rows[0].count,6);
   assert.equal((await worker.fetch(request('/api/feedback'),{...env,SUPABASE_SECRET_KEY:'wrong-key'})).status,503);
   console.log('Supabase: Worker reale, HTTP e PostgreSQL, due scritture concorrenti, revisioni, SVG/ZIP identici, duplicati, riferimenti, chiave solo server ed errori verificati.');
 } finally {await fixture.close();}

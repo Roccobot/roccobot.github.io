@@ -16,6 +16,11 @@
 #   scripts/feedback-publish.sh            checks, then publishes every DF of the product
 #   scripts/feedback-publish.sh --check    checks only
 #   --full, with either                    runs every check, even the ones already passed
+#   --branch NAME, with either             the commit is the one of that branch on GitHub, not main's
+#
+# --branch is for a page already online that takes a change of the shared code while main holds the
+# work of the next version, whose page is not ready: the branch is the commit of the page online
+# plus that change. The next publication from main takes its place.
 #
 # The pages' checks in Playwright run in the background, one process a page, while the cloud's run
 # in the foreground; their output is printed when each ends. A check that already passed on the
@@ -38,12 +43,16 @@ cd "$(dirname "$0")/.."
 
 only_check=false
 full=false
-for argument in "$@"; do
-  case "$argument" in
+branch=main
+while [ $# -gt 0 ]; do
+  case "$1" in
     --check) only_check=true ;;
     --full) full=true ;;
-    *) echo "Uso: $SCRIPTS/feedback-publish.sh [--check] [--full]" >&2; exit 2 ;;
+    --branch) shift; branch="${1:-}" ;;
+    *) branch="" ;;
   esac
+  [ -n "$branch" ] || { echo "Uso: $SCRIPTS/feedback-publish.sh [--check] [--full] [--branch RAMO]" >&2; exit 2; }
+  shift
 done
 
 PY="${FEEDBACK_PYTHON:-$HOME/.venvs/df-playwright/bin/python}"
@@ -106,14 +115,15 @@ background=()
 cleanup() { [ ${#background[@]} = 0 ] || kill "${background[@]}" 2>/dev/null || true; rm -rf "$WORK"; }
 trap cleanup EXIT
 
-# What goes online is the commit on GitHub: a clean tree, aligned with origin/main.
+# What goes online is the commit on GitHub: a clean tree, aligned with main, or with [branch].
 step "Allineamento con GitHub"
-git fetch -q origin main
+git fetch -q origin "$branch" || fail "Il ramo $branch non è su GitHub."
+published_head=$(git rev-parse FETCH_HEAD)
 [ -z "$(git status --porcelain -- cloud/feedback publish docs "$SCRIPTS")" ] || fail "Ci sono modifiche non committate nelle fonti del DF."
-read -r behind ahead < <(git rev-list --left-right --count origin/main...HEAD)
+read -r behind ahead < <(git rev-list --left-right --count "$published_head...HEAD")
 [ "$behind" = 0 ] || fail "Il clone è indietro di $behind commit: allinealo prima."
 $only_check || [ "$ahead" = 0 ] || fail "Ci sono $ahead commit non pushati: pubblica il commit su GitHub prima del DF."
-echo "Commit $(git rev-parse --short HEAD), allineato."
+echo "Commit $(git rev-parse --short HEAD), allineato a $branch."
 
 # The code every DF shares has one source, .memo/df/ of the hub (Matrice): a copy that drifted
 # from it is not published.
@@ -144,12 +154,7 @@ if passed cloud "$cloud_key"; then
   step "Prove del cloud già superate su questi file: saltate (--full per rifarle)"
 else
 step "Accesso e archivio privato"
-node cloud/feedback/worker-test.mjs
-node cloud/feedback/supabase-sql-test.mjs
-node cloud/feedback/supabase-test.mjs
-node cloud/feedback/feedback-transfer-test.mjs
-node cloud/feedback/submitted-api-test.mjs
-node "$SCRIPTS/feedback-read-test.mjs"
+node cloud/feedback/test.mjs
 
 step "Due dispositivi sul Worker locale con Supabase e PostgreSQL"
 for port in 8787 8790; do
@@ -211,3 +216,8 @@ done 3<<< "$DOCUMENTS"
 echo
 echo "✅ Pubblicato dal commit $(git rev-parse --short HEAD):"
 for line in "${published[@]}"; do echo "   $line"; done
+
+# The space every DF takes in Supabase, asked to the Worker just published with the Keychain's
+# credential of the reader. The page is already online: a measure that fails is only said.
+step "Spazio in Supabase"
+node "$SCRIPTS/feedback-read.mjs" --usage || true

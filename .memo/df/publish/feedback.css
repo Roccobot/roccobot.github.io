@@ -109,9 +109,11 @@
      white glyphs need 65% to reach 3:1 over the page, so 70% (3.4:1, the user's choice). */
   --pill-fill: light-dark(color-mix(in srgb, var(--accent) 70%, transparent),
     color-mix(in srgb, var(--accent) 25%, transparent));
+  /* The pill's glyphs: light in both themes. On a fill of 25% over a dark page the dark ink of a
+     solid accent has a contrast of 1.6:1, and this one 6:1 or more, also under the mouse. */
+  --pill-ink: light-dark(var(--accent-on), var(--ink));
   /* A pill's button under the mouse and with Tab. Light: 14% of the white glyphs, 24 levels up.
-     Dark: 14% of the dark glyphs moved the fill by 4 to 8 levels, too little to see (measured
-     2026-11-14), so a step towards the accent instead, about 20 levels. */
+     Dark: a step towards the accent, about 20 levels, away from the glyphs' own ink. */
   --pill-tint: light-dark(color-mix(in srgb, var(--accent-on) 14%, transparent),
     color-mix(in srgb, var(--accent) 20%, transparent));
   --link: light-dark(#0b6b5b, #4fd9be);
@@ -912,7 +914,7 @@ input[type="file"]:focus-visible {
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: var(--accent-on);
+  color: var(--pill-ink);
   border: 0;
   border-radius: 50%;
   width: 48px;
@@ -1508,6 +1510,11 @@ main > .feedback-columns {
 #action-message:empty {
   display: none;
 }
+/* The way out of an old page left open, under the line that says so (feedback-start.js). */
+.round-reload {
+  display: block;
+  margin: 8px auto 0;
+}
 
 /* The download row (the user's request, 2026-10-06): the install link or line with its sober
    checkbox, and on the right the devices with a small modifica. On a phone the devices go to the
@@ -1993,6 +2000,39 @@ button.devices-edit:disabled {
   background: var(--warn);
   vertical-align: 2px;
 }
+/* The text of before and the English one, under the field: read only, closed until asked for. */
+.label-notes {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.label-notes summary {
+  width: fit-content;
+  padding: 6px 0;
+  color: var(--link);
+  cursor: pointer;
+}
+.label-notes summary:hover,
+.label-notes summary:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+.label-note-text {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.label-notes dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 4px 0 0;
+}
+.label-notes dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Top-right of the card border, same color as that border. Not inside the field. */
 .label-a11y {
   position: absolute;
@@ -2066,6 +2106,8 @@ button.devices-edit:disabled {
   left: 50%;
   bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 30;
+  /* Without a width of its own, a box that starts at half the screen is at most half as wide. */
+  width: max-content;
   max-width: min(520px, calc(100vw - 32px));
   padding: 12px 18px;
   border-radius: 12px;
@@ -2077,6 +2119,8 @@ button.devices-edit:disabled {
      2026-10-12). */
   white-space: pre-line;
   text-align: center;
+  /* A file's name can be one long word. */
+  overflow-wrap: anywhere;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
   transform: translate(-50%, 12px);
   opacity: 0;
@@ -2089,6 +2133,52 @@ button.devices-edit:disabled {
 }
 .toast.is-error {
   background: var(--bad-text);
+}
+/* With a button ('Annulla' after an attachment is deleted) the notice can be touched. */
+.toast.has-action.is-visible {
+  pointer-events: auto;
+}
+.toast-action {
+  min-height: 40px;
+  margin-left: 12px;
+  padding: 4px 14px;
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+.toast-action:hover,
+.toast-action:focus-visible {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+/* The name of an icon key at a long press (feedback-nav.js), over the keys and Altro's panel. */
+.key-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 31;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink-strong);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.key-tip.is-visible {
+  opacity: 1;
+}
+/* A long press on these labels is for their name, not for selecting their +. */
+.attachment,
+.altro-attach,
+.file-button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Mobile Altro: two rows of six keys, both always visible and spread over the whole width (the
@@ -2156,249 +2246,4 @@ button.devices-edit:disabled {
     color: color-mix(in srgb, var(--muted) 90%, var(--bg));
   }
   .df-other-platform { color: inherit; }
-}
-
-
-/* The ids above the questions and the labels: faint, but readable at 4.5:1 on the card in each
-   theme, with or without a response (the owner's choices Sigle-02 and Sigle-03 of 2026-11-13, on
-   the contrast of the Vaglio review). Until then 0.4 gave 1.9:1 in the light theme and 2.6:1 in
-   the dark one; with Sigle-02 alone, 0.82 and 0.64 reached 4.5:1 on the empty card but 4.1:1 and
-   4.0:1 on the grey-blue card of a response. An opacity cannot follow light-dark(), so each theme
-   has its own value: the lowest at 4.5:1 on the darker of the two grounds, measured on this
-   page's colours, the same as AIV's. */
-:root {
-  --id-opacity: 0.86;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --id-opacity: 0.71;
-  }
-}
-[data-theme="dark"] {
-  --id-opacity: 0.71;
-}
-
-/* --- Domande: the questions taken from the brief, after the tests and before the labels (the
-   user's rule of 2026-10-08). No number and no outcome: the options are stacked toggles, the
-   advised one carries a small tag, and Rimando is set apart as the way to leave it open. --- */
-#questions .question {
-  margin-top: 12px;
-  padding-top: 8px;
-}
-#questions .question-id {
-  margin: 0 0 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 12px;
-  line-height: 1.2;
-  color: var(--muted);
-  opacity: var(--id-opacity);
-}
-#questions .question h3 {
-  margin-top: 0;
-}
-#questions .choices {
-  display: grid;
-  gap: 10px;
-}
-#questions .choice {
-  display: block;
-  width: 100%;
-  text-align: left;
-}
-#questions .choice .advised {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 99px;
-  font-size: 13px;
-  vertical-align: 1px;
-  opacity: 0.8;
-}
-#questions .choice.postpone {
-  width: fit-content;
-  margin-top: 4px;
-}
-#questions .advice {
-  color: var(--muted);
-}
-
-/* --- Etichette testuali --- */
-#labels .label-card {
-  position: relative;
-  margin-top: 12px;
-  /* Id sits nearer the top edge than the title. Icon stays in this band. */
-  padding-top: 8px;
-}
-#labels .label-id {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.2;
-  text-transform: lowercase;
-  color: var(--muted);
-  opacity: var(--id-opacity);
-}
-#labels .label-card h3 {
-  margin-top: 0;
-}
-.label-card h3 .label-modified {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-left: 8px;
-  border-radius: 50%;
-  background: var(--warn);
-  vertical-align: 2px;
-}
-/* Top-right of the card border, same color as that border. Not inside the field. */
-.label-a11y {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 22px;
-  height: 22px;
-  color: var(--border);
-  pointer-events: none;
-}
-.label-card:has(.label-a11y) .label-id {
-  /* Clear the 22px mark at top: 14px; right: 14px. */
-  padding-right: 28px;
-  max-width: calc(100% - 28px);
-}
-/* Mobile: the strip shows only the centered counts; Altro flows before Prossimi passi and
-   opens as an overlay on a long press of ⇥ or of Salva. This block comes last so it
-   overrides the base rules. */
-@media (max-width: 720px) {
-  .dashboard {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-  .dash-row {
-    max-width: none;
-    justify-content: center;
-  }
-  .dash-row #counts {
-    flex: 0 1 auto;
-    width: 100%;
-    justify-content: center;
-    align-items: center;
-    gap: 22px 32px;
-    font-size: 14px;
-  }
-  .count-chip {
-    gap: 6px;
-    min-width: 3.5rem;
-    justify-content: center;
-  }
-  .count-chip > span {
-    min-width: 2ch;
-  }
-  body.editing-mobile .floating-controls button:not(#floating-save) {
-    display: none;
-  }
-  body.editing-mobile .floating-controls {
-    bottom: calc(10px + env(safe-area-inset-bottom));
-  }
-  .feedback-columns {
-    display: flex;
-    flex-direction: column;
-    padding: 0 16px 20px;
-  }
-  .feedback-primary {
-    order: 1;
-  }
-  #extra-section {
-    order: 2;
-  }
-  .feedback-columns > .next-steps {
-    order: 3;
-  }
-}
-
-/* A short notice that rises at the bottom of the page after Invia (the user's request,
-   2026-10-04: there was no visible answer to the tap). The same words also go to
-   #action-message, which screen readers hear. */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(96px + env(safe-area-inset-bottom));
-  z-index: 30;
-  max-width: min(520px, calc(100vw - 32px));
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--ink-strong);
-  color: var(--bg);
-  font-size: 15px;
-  line-height: 1.4;
-  /* A notice can have two lines (the Invia reminder), and they are centred (his request,
-     2026-10-12). */
-  white-space: pre-line;
-  text-align: center;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-  transform: translate(-50%, 12px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-.toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.toast.is-error {
-  background: var(--bad-text);
-}
-
-/* Mobile Altro: two rows of six keys, both always visible and spread over the whole width (the
-   user's request, 2026-10-06), in the order written below. Until
-   then one row with two states and a switch key in front (the mockup Altro_mobile). */
-.altro-overlay-panel .format-actions {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  align-items: stretch;
-}
-.altro-overlay-panel .format-actions > .altro-format-cluster,
-.altro-overlay-panel .format-actions > .altro-format-cluster > .format-toolbar,
-.altro-overlay-panel .format-actions > .altro-commands {
-  display: contents;
-}
-/* The order of the keys is his, 2026-10-06: Invia, Link, Codice, Grassetto, Corsivo, Allega;
-   then Azzera tutto, Copia, Esporta, Importa, Salva, Chiudi. The DOM keeps the page's order. */
-.altro-overlay-panel .format-actions [data-command="send"] { order: 1; }
-.altro-overlay-panel .format-actions [data-format="link"] { order: 2; }
-.altro-overlay-panel .format-actions [data-format="code"] { order: 3; }
-.altro-overlay-panel .format-actions [data-format="bold"] { order: 4; }
-.altro-overlay-panel .format-actions [data-format="italic"] { order: 5; }
-.altro-overlay-panel .format-actions .altro-attach { order: 6; }
-.altro-overlay-panel .format-actions [data-command="reset"] { order: 7; }
-.altro-overlay-panel .format-actions [data-command="copy"] { order: 8; }
-.altro-overlay-panel .format-actions [data-command="export"] { order: 9; }
-.altro-overlay-panel .format-actions [data-command="import"] { order: 10; }
-.altro-overlay-panel .format-actions [data-command="save"] { order: 11; }
-.altro-overlay-panel .format-actions .altro-row-close { order: 12; }
-.altro-overlay-panel .format-actions button,
-.altro-overlay-panel .format-actions .command,
-.altro-overlay-panel .format-actions .altro-attach {
-  width: auto;
-  min-width: 0;
-  height: 42px;
-  min-height: 42px;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.altro-overlay-panel .format-actions .altro-row-key {
-  background: var(--surface-hover);
-}
-.altro-overlay-panel .format-actions .altro-row-key svg {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
 }

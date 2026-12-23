@@ -35,7 +35,9 @@ document.addEventListener("focusout", () => {
 }, true);
 window.feedbackHoldEditingAfterSave = holdEditingAfterSave;
 // Anchor the next card below the actual sticky dashboard, including wrapped mobile text.
-const responseCards = Array.from(document.querySelectorAll(".test, .extra"));
+// The tests, the questions, which wait for a choice of the user's, and Altro (his choice): the
+// labels stay out, because one left as it is counts as approved and Nami's fifty would fill the way.
+const responseCards = Array.from(document.querySelectorAll(".test, .question, .extra"));
 const previousCard = document.querySelector("#previous-card");
 const nextCard = document.querySelector("#next-card");
 const firstEmpty = document.querySelector("#first-empty");
@@ -75,8 +77,8 @@ function currentCardIndex() {
   // A section heading between cards belongs to the upcoming visible card.
   if (index >= 0 && index < cards.length - 1 &&
       cards[index].getBoundingClientRect().bottom < offset) index++;
-  // Sticky Altro sits beside the proofs. If a proof is actually at the
-  // offset, that proof is current. Altro stays current only past the proofs.
+  // Sticky Altro sits beside the proofs and the questions. If one is actually at the
+  // offset, that one is current. Altro stays current only past them.
   if (index >= 0 && cards[index].classList.contains("extra")) {
     let proof = -1;
     let best = -Infinity;
@@ -97,7 +99,7 @@ function firstEmptyCard() {
 // The card the next key goes to, or nothing when it cannot move the page down.
 // On desktop Altro is the sticky side column: going to it shifted the page by a few pixels
 // and the following press shifted it back (the user's report, 2026-10-05), so past the last
-// proof there is no next. The page already at its bottom has no next either.
+// proof or question there is no next. The page already at its bottom has no next either.
 function nextTarget(index) {
   const card = responseCards[index + 1];
   if (!card) return null;
@@ -156,6 +158,7 @@ function goToCard(card) {
 }
 previousCard.addEventListener("click", () => goToCard(responseCards[currentCardIndex() - 1]));
 nextCard.addEventListener("click", () => goToCard(nextTarget(currentCardIndex())));
+const HOLD_MS = 450;
 // On mobile a long press opens the Altro overlay; a short tap keeps the button's own action.
 function onTapOrHold(button, tap) {
   let held = false, timer = null;
@@ -167,7 +170,7 @@ function onTapOrHold(button, tap) {
     timer = setTimeout(() => {
       held = true;
       setAltroOverlayOpen(true);
-    }, 450);
+    }, HOLD_MS);
   });
   for (const name of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(name, clear);
   button.addEventListener("click", (event) => {
@@ -188,6 +191,63 @@ onTapOrHold(firstEmpty, () => {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
+/* The name of a key that shows only an icon, at a long press: a phone does not show `title`. One
+   notice for every such key of the page, with the words a screen reader hears; a mouse has the
+   browser's own. The two keys whose long press opens Altro keep it. The release after the notice
+   does nothing, or who only wants to know what a key does would find it done. */
+const keyTip = document.createElement("div");
+keyTip.className = "key-tip";
+keyTip.setAttribute("aria-hidden", "true");
+document.body.append(keyTip);
+let tipTimer = null, tipShown = false, tipStart = null;
+function iconKey(target) {
+  const key = target.closest?.("button, label.command, label.attachment, label.altro-attach");
+  if (!key || isMobileUi() && (key === firstEmpty || key.id === "floating-save")) return null;
+  // A sign as the + is an icon too; a key with words of its own already says its name.
+  return key.innerText.trim().length <= 2 && (key.getAttribute("aria-label") || key.title) ? key : null;
+}
+function showKeyTip(key) {
+  keyTip.textContent = key.getAttribute("aria-label") || key.title;
+  const at = key.getBoundingClientRect(), size = keyTip.getBoundingClientRect(), edge = 8;
+  const top = at.top - size.height - edge;
+  keyTip.style.top = Math.round(top >= edge ? top : at.bottom + edge) + "px";
+  keyTip.style.left = Math.round(Math.min(Math.max(at.left + at.width / 2 - size.width / 2, edge),
+    document.documentElement.clientWidth - size.width - edge)) + "px";
+  keyTip.classList.add("is-visible");
+}
+function endKeyTip(delay) {
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => keyTip.classList.remove("is-visible"), delay);
+}
+document.addEventListener("pointerdown", (event) => {
+  tipShown = false;
+  endKeyTip(0);
+  const key = event.pointerType !== "mouse" && iconKey(event.target);
+  if (!key) return;
+  tipStart = event;
+  clearTimeout(tipTimer);
+  keyTip.classList.remove("is-visible");
+  tipTimer = setTimeout(() => { tipShown = true; showKeyTip(key); }, HOLD_MS);
+}, true);
+document.addEventListener("pointermove", (event) => {
+  if (!tipShown && tipStart && Math.hypot(event.clientX - tipStart.clientX, event.clientY - tipStart.clientY) > 10) endKeyTip(0);
+}, true);
+for (const name of ["pointerup", "pointercancel"]) document.addEventListener(name, () => {
+  tipStart = null;
+  endKeyTip(tipShown ? 1200 : 0);
+  // The click comes right after the release, or does not come at all.
+  setTimeout(() => { tipShown = false; }, 100);
+}, true);
+document.addEventListener("click", (event) => {
+  if (!tipShown) return;
+  tipShown = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+// The menu a browser may open at a long press would cover the notice.
+document.addEventListener("contextmenu", (event) => {
+  if (tipStart && iconKey(event.target)) event.preventDefault();
+}, true);
 let navigationFrame = null;
 window.addEventListener("scroll", () => {
   if (navigationFrame !== null) return;

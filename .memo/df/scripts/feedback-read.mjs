@@ -116,7 +116,25 @@ if (prepareMode || openFile) {
   }
   process.exit();
 }
-import {readDirect} from '../cloud/feedback/read-direct.mjs';
+import {readDirect,readUsage} from '../cloud/feedback/read-direct.mjs';
+import {report} from '../cloud/feedback/usage-report.mjs';
+/*
+ * The space every DF takes in Supabase, told after a reading and after a publication
+ * (feedback-publish.sh, with `--usage`). It comes after the round is on disk, and whatever happens
+ * to it the command has succeeded: it says that the measure is missing, and why.
+ */
+async function tellUsage() {
+  try {
+    const measure=await readUsage(feedbackDocument);
+    if (measure===undefined) console.log('Spazio in Supabase: il Worker online non lo misura ancora, lo farà dalla prossima pubblicazione del DF.');
+    else if (!measure) console.log('Spazio in Supabase: misura non riuscita.');
+    else {
+      const {lines,warnings}=report(measure);
+      for (const line of lines) console.log(line);
+      for (const warning of warnings) console.log('⚠️ '+warning);
+    }
+  } catch (error) { console.log('Spazio in Supabase: misura non riuscita ('+error.message.replace(/\.$/,'')+').'); }
+}
 async function recover() {
 let temporary;
 try {
@@ -124,6 +142,7 @@ try {
   const output=resolve(option('--output',join(tmpdir(),firstDocument+'-feedback-'+randomUUID(),'feedback.json')));
   const version=option('--version');
   if (version && !versionPattern.test(version)) throw Error('Versione non valida.');
+  if (args.includes('--usage')) return await tellUsage();
   if (!args.includes('--actions')) {
     const payload=await readDirect(feedbackDocument,version,verifyOnly);
     if (verifyOnly) {
@@ -132,6 +151,7 @@ try {
       await mkdir(dirname(output),{recursive:true,mode:0o700});
       await writeFile(output,JSON.stringify(payload,null,2),{mode:0o600,flag:'wx'});
       console.log('Giro inviato recuperato direttamente. File privato: '+output);
+      await tellUsage();
     }
     return;
   }
@@ -167,6 +187,7 @@ try {
   } catch { console.log('Artefatto cifrato conservato fino alla scadenza di un giorno.'); }
   console.log(verifyOnly ? 'Prova del trasferimento verificata, nessun feedback personale letto.' : 'Ultimo giro inviato recuperato, senza modificare la bozza.');
   console.log('File privato: '+output);
+  if (!verifyOnly) console.log('Spazio in Supabase: la misura è nel riepilogo della corsa, https://github.com/'+repo+'/actions/runs/'+run.databaseId);
 } catch (error) {
   console.error(error.message);
   process.exitCode=1;

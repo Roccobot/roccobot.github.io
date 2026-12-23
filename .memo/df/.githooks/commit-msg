@@ -1,0 +1,16 @@
+#!/bin/sh
+# Rules checks at commit time, for every agent that commits from a terminal.
+# The checks live in the hub, roccobot.github.io/.memo/scripts/githook.py: this file only
+# finds the hub (this repo, or a clone next to it) and hands over, under its own name.
+# Enabled once per clone with: git config core.hooksPath .githooks
+# In the repos with a DF this file is the shared one of .memo/df/ of the hub, copied by dfsync.py.
+# pre-commit is the same file, with a check of the DF before the rules.
+top=$(git rev-parse --show-toplevel) || exit 0
+for d in "$top" "$top"/../*; do
+  name=$(basename "$d" | tr '[:upper:]' '[:lower:]')
+  if { [ "$d" = "$top" ] || [ "$name" = roccobot.github.io ]; } && [ -f "$d/.memo/scripts/githook.py" ]; then
+    exec python3 "$d/.memo/scripts/githook.py" "$(basename "$0")" "$@"
+  fi
+done
+echo "githook: roccobot.github.io non è clonato accanto a questo repo, quindi i controlli locali non girano. Su GitHub li rifà l'Action rules-check: a ogni push nei repo pubblici; in quelli privati sulle pull request, a mano e ogni lunedì, non dopo un push diretto." >&2
+exit 0

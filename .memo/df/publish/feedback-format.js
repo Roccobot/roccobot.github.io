@@ -194,7 +194,8 @@
     });
   }
 
-  function markdown(root) {
+  /* With [raw], the text alone, as the plain fields take it: no style and no escape. */
+  function markdown(root, raw = false) {
     const runs = [];
     const add = (text, style) => {
       if (!text) return;
@@ -246,6 +247,7 @@
     if (!(filled.length === 1 && filled[0].nodeName === "BR")) {
       for (const child of root.childNodes) visit(child, {});
     }
+    if (raw) return runs.map(run => run.text).join("");
     return runs.map(run => {
       let text = run.code ? "`" + run.text + "`" : run.text.replace(/[\\*`\[\]_]/g, "\\$&");
       const marker = (run.bold ? "**" : "") + (run.italic ? "*" : "");
@@ -344,7 +346,8 @@
   function rebuild(editor, md) {
     editor.area.value = md;
     editor.box.replaceChildren();
-    inline(md, editor.box);
+    if (!editor.raw) inline(md, editor.box);
+    else if (md) editor.box.append(document.createTextNode(md));
     editor.lastMarkdown = md;
     editor.range = null;
     // An undo or a change from outside drops the caret a style key was about to leave.
@@ -387,9 +390,14 @@
     }
     const holder = document.createElement("div");
     holder.append(piece);
-    return markdown(holder);
+    return markdown(holder, editor.raw);
   }
-  function toClipboard(data, md) {
+  function toClipboard(data, md, raw) {
+    // A plain field's text is not Markdown: with its type, the signs in it would become styles.
+    if (raw) {
+      data.setData("text/plain", md);
+      return;
+    }
     const shown = document.createElement("span");
     inline(md, shown);
     data.setData("text/plain", shown.textContent);
@@ -413,6 +421,8 @@
     range.deleteContents();
     const piece = document.createDocumentFragment();
     piece.append(...nodes);
+    // In a plain field a code goes in as its text, like everything else.
+    if (editor.raw) piece.replaceChildren(document.createTextNode(piece.textContent));
     /* Inside a code, a code that comes in goes as its text: a code in a code took the 92% of the
        stylesheet twice, and showed smaller than the others (his note of 2026-10-15). */
     const start = range.startContainer;
@@ -466,7 +476,7 @@
   }
   function sync(editor, kind) {
     // The original textarea remains the bridge to persistence and schema-1 exports.
-    editor.area.value = markdown(editor.box);
+    editor.area.value = markdown(editor.box, editor.raw);
     editor.lastMarkdown = editor.area.value;
     remember(editor, kind);
     editor.area.dispatchEvent(new Event("input", {bubbles: true}));
@@ -722,6 +732,7 @@
     showPressed(editor, window.getSelection().getRangeAt(0));
   }
   function showPressed(editor, range) {
+    if (editor.raw) return;
     for (const kind of ["bold", "italic"]) {
       editor.box.parentElement.querySelector('[data-format="' + kind + '"]').setAttribute("aria-pressed", String(browserState(kind)));
     }
@@ -792,7 +803,7 @@
     return event.code === "Tab" && event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey;
   }
   function edit(editor, kind) {
-    if (editor.area.disabled) return;
+    if (editor.area.disabled || editor.raw) return;
     editor.box.focus({preventScroll: true});
     const range = selection(editor);
     // Asked before the style changes the range: only a selection gives the caret after it, and
@@ -880,8 +891,10 @@
     box.setAttribute("role", "textbox");
     box.setAttribute("aria-multiline", "true");
     const named = area.getAttribute("aria-label");
+    // Every test has a 'Commento': the field's name is that and its card's title.
+    const heading = area.closest(".test, .question")?.querySelector("h3[id]");
     if (named) box.setAttribute("aria-label", named);
-    else box.setAttribute("aria-labelledby", label.id);
+    else box.setAttribute("aria-labelledby", label.id + (heading ? " " + heading.id : ""));
     box.setAttribute("aria-disabled", String(area.disabled));
     box.dataset.placeholder = area.placeholder;
     box.spellcheck = true;
@@ -890,7 +903,11 @@
     area.hidden = true;
     area.setAttribute("aria-hidden", "true");
     area.tabIndex = -1;
-    if (area.classList.contains("label-revision")) {
+    /* A label's text is the app's own, and its signs are letters: read as Markdown, `a_1.jpg,
+       a_2.jpg` lost its underscores and a regular expression its asterisks, and an edit saved them
+       so. The field takes and gives plain text, and has no format keys. */
+    const raw = area.classList.contains("label-revision");
+    if (raw) {
       const reset = node("button");
       reset.type = "button";
       reset.className = "label-reset";
@@ -900,9 +917,9 @@
       reset.addEventListener("click", () => window.feedbackRestoreLabel?.(area));
       actions.append(reset);
     }
-    actions.append(toolbar);
+    if (!raw) actions.append(toolbar);
     wrapper.append(area, box, actions);
-    const editor = {area, box, range: null, lastMarkdown: null, history: fresh(area.value), before: null, plain: null, settling: null};
+    const editor = {area, box, raw, range: null, lastMarkdown: null, history: fresh(area.value), before: null, plain: null, settling: null};
     editors.push(editor);
     for (const [kind, title, key] of [["bold", "Grassetto", "B"], ["italic", "Corsivo", "I"], ["code", "Codice", "M"], ["link", "Link", "K"]]) {
       const button = node("button");
@@ -947,6 +964,11 @@
         travel(editor, event.inputType === "historyUndo" ? -1 : 1);
         return;
       }
+      // Bold and italic from the Edit menu or a phone's selection bar.
+      if (raw && /^format/.test(event.inputType)) {
+        event.preventDefault();
+        return;
+      }
       // The selection before a change: where ⌘Z puts it back. Kept from the first of a group.
       editor.before ??= selectionOf(editor);
       // Both Enter variants use blocks, avoiding a browser-only terminal newline placeholder.
@@ -964,6 +986,8 @@
         dropEmptyLines(editor);
         dropForeignStyles(editor);
       }
+      // The browser leaves a BR in a field emptied by hand, and the placeholder wants it empty.
+      if (raw && !event.isComposing && !markdown(box, true)) box.replaceChildren();
       links(editor);
       sync(editor, event.inputType);
     });
@@ -974,7 +998,7 @@
       if (window.feedbackPasteImage?.(event, box)) return;
       event.preventDefault();
       editor.before = selectionOf(editor);
-      const own = fromClipboard(event.clipboardData);
+      const own = raw ? null : fromClipboard(event.clipboardData);
       if (own !== null) {
         insertMarkdown(editor, own);
         sync(editor, "insertFromPaste");
@@ -985,7 +1009,7 @@
       /* A text that is all between backticks goes in as inline code, as the Codice key makes it
          (his request of 2026-10-09: the reference a card's copy mark copies appears as code
          when pasted). Anything else stays plain. */
-      const code = /^`([^`\n]+)`$/.exec(text.trim());
+      const code = !raw && /^`([^`\n]+)`$/.exec(text.trim());
       if (code) {
         insertNodes(editor, [node("code", code[1])]);
         sync(editor, "insertFromPaste");
@@ -998,7 +1022,7 @@
         const range = selection(editor);
         if (range.collapsed) return;
         event.preventDefault();
-        toClipboard(event.clipboardData, selectedMarkdown(editor, range));
+        toClipboard(event.clipboardData, selectedMarkdown(editor, range), raw);
         if (name === "cut" && !editor.area.disabled) {
           editor.before = selectionOf(editor);
           range.deleteContents();
@@ -1137,6 +1161,12 @@
   }
   window.feedbackFormatting = {
     refresh: () => editors.forEach(render),
+    // A text as a field with styles reads it and writes it back: what an older page did to a label.
+    asMarkdown: text => {
+      const box = document.createElement("div");
+      inline(text, box);
+      return markdown(box);
+    },
     // Whether a field is being written in now: an attachment click then writes its name there.
     writing: () => Boolean(writing()),
     /* Inserts text at the caret as inline code, rendered as the Codice key renders it (the
@@ -1166,4 +1196,6 @@
       symbolKeys.forEach(key => { key.disabled = disabled; });
     }
   };
+  // The labels of a draft loaded before this file are drawn again: they read asMarkdown.
+  if (loaded) hydrate();
 })();
