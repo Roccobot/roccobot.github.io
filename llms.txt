@@ -4,6 +4,7 @@
 
 ## Sites
 
+- [Rocco Casadei](https://roccobot.github.io/): a bilingual page about the author: digital products, photography, video, travel, and a résumé in PDF.
 - [I Grandi di Arda](https://roccobot.github.io/arda/): a bilingual ranking of the mightiest beings in Tolkien's legendarium. Data guide: [llms.txt](https://roccobot.github.io/arda/llms.txt).
 - [I Grandi di Terramare](https://roccobot.github.io/earthsea/): a bilingual ranking of the characters of Le Guin's Earthsea cycle. Data guide: [llms.txt](https://roccobot.github.io/earthsea/llms.txt).
 - [AIV](https://roccobot.github.io/AIV/): download page of Astonishing Image Viewer, an image viewer and editor for Android.
