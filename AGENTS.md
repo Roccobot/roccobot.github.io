@@ -110,7 +110,7 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
   `regole-di-progetto/roccobot.github.io/rules.md` di One AI Memory; `Rules.md` di questo repo ne è
   la copia generata, e non si modifica a mano.
 - **Pagine e cartelle ospitate**: la pagina di presentazione di Rocco nella radice (`index.html`,
-  con `photos/`, `cv/`, le icone e `preview.jpg`), le pagine di servizio `hub/`, `design/` e `ruias/`, e le eccezioni
+  con `photos/`, `mosaic/`, `cv/`, le icone e `preview.jpg`), le pagine di servizio `hub/`, `design/` e `ruias/`, e le eccezioni
   `Aomidori/`, `AIV/`, `Difform/`, `Nami/` e `styles/`; nessuna si sposta né si toglie per pulizia
   (`Rules.md` § '🗂️ I progetti e i loro file di regole' e § '🌐 I file della radice del dominio').
 - **Per Claude**: il passo 0 e il protocollo di avvio sono in `Rules.md` § '🚀 Protocollo di avvio'.

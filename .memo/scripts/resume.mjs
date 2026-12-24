@@ -5,7 +5,7 @@
 import fs from 'node:fs'; import {createRequire} from 'node:module';
 const [,,PAGE,PW,EXE]=process.argv,{chromium}=createRequire(import.meta.url)(PW);
 const src=fs.readFileSync(PAGE,'utf8'),cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error(a);return src.slice(i,j);};
-const shapes=cut('/* ---------- shapes','/* ---------- scenes'),letters=cut('const R=x=>','function nameScene');
+const shapes=cut('/* ---------- shapes','/* ---------- the opening'),letters=cut('const R=x=>','function nameScene');
 const face=cut('<svg class="face"','</svg>')+'</svg>';
 const T={
 it:{file:'Rocco-Casadei-CV-it.pdf',title:"Rocco 'Roccobot' Casadei, curriculum",

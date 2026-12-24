@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Presentation page of Rocco Casadei: the letters of ROCCOBOT turn into the drawing of each chapter.
+<!-- Presentation page of Rocco Casadei: his name in giant letters, then a mosaic of apps, photos and places.
      Author: Rocco Casadei, a.k.a. Roccobot -->
 <title>Rocco 'Roccobot' Casadei</title>
 <meta name="description" content="Progetto app, fotografo posti lontani e so come arrivarci.">
@@ -34,16 +34,18 @@
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
-/* Layout: a fixed stage where the letters play, empty spacers that drive it, opaque panels that slide over it. */
+/* Layout: a fixed stage where the letters of the name play, then a seamless mosaic of flat tiles that slides over it; a tile opens to the whole window. */
 :root{
-  --paper:#fcfbf8;--ink:#151b1a;--soft:#5b6360;--line:#d9dcd7;--hot:#d8402c;--field:#edece8;
+  --paper:#fcfbf8;--ink:#151b1a;--soft:#5b6360;--line:#d9dcd7;
   --stage-ink:#0b2420;
+  /* tiles: turquoise and coral only */
+  --teal:#43b59e;--mint:#a3ddd0;--deep:#00727b;--coral:#ff7a66;--blush:#ffc6bc;--on-teal:#0b2420;--on-coral:#2a0d08;--on-deep:#fcfbf8;
   --face:"Archivo","Helvetica Neue",Arial,sans-serif;
   --io:cubic-bezier(.78,0,.14,1);--out:cubic-bezier(.16,1,.3,1);
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151b1a;--ink:#f3f1ee;--soft:#a9b3b0;--line:#333b39;--hot:#ff8674;--field:#283130;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#151b1a;--ink:#f3f1ee;--soft:#a9b3b0;--line:#333b39;--hot:#ff8674;--field:#283130;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151b1a;--ink:#f3f1ee;--soft:#a9b3b0;--line:#333b39;--dim:.8;--teal:#14594d;--mint:#1f6f61;--deep:#063d43;--coral:#8f2f20;--blush:#5a1f15;--on-teal:#e9fff8;--on-coral:#ffe7e2;--on-deep:#eafcff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151b1a;--ink:#f3f1ee;--soft:#a9b3b0;--line:#333b39;--dim:.8;--teal:#14594d;--mint:#1f6f61;--deep:#063d43;--coral:#8f2f20;--blush:#5a1f15;--on-teal:#e9fff8;--on-coral:#ffe7e2;--on-deep:#eafcff;color-scheme:dark}
 html[data-lang="it"] [lang="en"],html[data-lang="en"] [lang="it"]{display:none!important}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -67,15 +69,10 @@ a{color:inherit}
 /* stage */
 #stage{position:fixed;inset:0;z-index:0}
 #stage svg{width:100%;height:100%;display:block}
-.sp1{height:165vh;height:165svh}
-.spl{height:100vh;height:100svh}
+.first{height:100vh;height:100svh}
 .txt{position:fixed;z-index:1;color:var(--stage-ink);pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
 .txt.on{visibility:visible;transition:none}
 .txt.on a{pointer-events:auto}
-.chap{left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
-.chap h2{font-size:clamp(40px,6.1vw,112px);font-weight:800;font-stretch:112%;letter-spacing:-.04em;line-height:.98;margin:0 0 .32em}
-.chap p{font-size:clamp(19px,1.65vw,28px);line-height:1.36;font-weight:500;margin:0;max-width:22em;width:38vw;text-wrap:pretty}
-.st{display:block;text-wrap:balance}
 .ln{display:block;overflow:hidden;padding:.08em .06em .18em 0;margin:-.08em 0 -.18em;white-space:nowrap}
 .ch{display:inline-block;white-space:pre;transform:translateY(125%) rotate(7deg);transition:transform .42s cubic-bezier(.7,0,.84,0) calc(var(--i)*8ms)}
 .on .ch{transform:none;transition:transform .95s var(--out) calc(.62s + var(--i)*24ms)}
@@ -107,63 +104,95 @@ a{color:inherit}
 .talk a,.lnk{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);transition:text-decoration-color .3s,text-underline-offset .5s var(--out)}
 .talk a:hover,.talk a:focus-visible,.lnk:hover,.lnk:focus-visible{text-decoration-color:currentColor;text-underline-offset:.28em}
 
-/* panels */
-.panel{position:relative;z-index:2;background:var(--paper);color:var(--ink);padding-block:clamp(88px,13vh,150px)}
-.panel h3{font-size:clamp(26px,3vw,52px);font-weight:700;font-stretch:108%;letter-spacing:-.03em;line-height:1.1;margin:0 0 1em;max-width:21em;text-wrap:balance}
-.rows{list-style:none;margin:0;padding:0}
-.rows>li{border-top:2px solid var(--ink)}
-.rows>li:last-child{border-bottom:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 40px;align-items:center;padding-block:clamp(16px,2.2vw,30px);text-decoration:none}
-.row b{font-size:clamp(34px,5.4vw,92px);line-height:1;font-weight:800;font-stretch:75%;letter-spacing:-.03em;transition:font-stretch .7s var(--io),color .4s;white-space:nowrap}
-.row span{max-width:26em;text-wrap:pretty}
-a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
-.more{margin:32px 0 0;color:var(--soft)}
-.more a{color:var(--ink)}
-.trip{padding-top:0}
-.path .row b{font-size:clamp(26px,3.3vw,56px);font-stretch:100%;white-space:normal;text-wrap:balance}
+/* mosaic: seamless square cells, six across on wide screens and two on phones; it slides over the opening */
+.mos{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(16.667vw,auto);grid-auto-flow:dense;background:var(--deep)}
+.t{position:relative;overflow:hidden;grid-column:var(--cs,auto)/span var(--w,1);grid-row:span var(--h,1);background:var(--bg,var(--teal));color:var(--fg,var(--on-teal));scroll-margin-top:67px}
+.t>img{position:absolute;max-width:none;transition:transform 1.1s var(--out),clip-path .8s var(--io),filter .5s}
+.t>.cv{inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--p,50% 50%)}
+.t>.co{clip-path:inset(0 100% 0 0)}
+.t>.cut{height:var(--ih);left:var(--ix);top:var(--iy);width:auto}
+.t>.ap{width:var(--iw);left:var(--ix);top:var(--iy);border-radius:var(--ir,10px)}
+.t:not(.pre):hover .co.up,.t:not(.pre):has(.hit:focus-visible) .co.up{clip-path:inset(0)}
+.t:hover .tn{transform:scale(1.05)}
+.t:hover .ap{transform:translateY(-4%)}
+.lb{position:absolute;left:0;bottom:0;background:var(--paper);color:var(--ink);padding:7px 14px 6px;font-size:15px;line-height:1.35;font-weight:700;white-space:nowrap}
+.hit{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:inherit;cursor:pointer;font:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t .tn{filter:brightness(var(--dim,1))}
+/* the plus of the tiles with more to read */
+.plus{position:absolute;right:0;bottom:0;width:44px;height:44px;display:grid;place-items:center;background:var(--fg);color:var(--bg)}
+.plus svg{width:18px;height:18px;transition:transform .7s var(--io)}
+.t:hover .plus svg,.hit:focus-visible+.plus svg{transform:rotate(90deg)}
+.tx{padding:clamp(16px,1.9vw,32px);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tx h2{margin:0;font-size:clamp(34px,5.2vw,98px);line-height:.92;font-weight:800;letter-spacing:-.045em;font-stretch:104%}
+.tx p{margin:0;font-size:clamp(16px,1.45vw,25px);line-height:1.25;font-weight:500;max-width:19em;padding-right:clamp(0px,3vw,30px);text-wrap:pretty}
+/* a sentence that does not fit starts on its own line */
+.mos .st,dialog .st{display:inline-block;margin-right:.25em;text-wrap:pretty}
+.t>.in{display:none}
+.t .dots{position:absolute;inset:11% 5% auto;width:90%;display:block;overflow:visible;fill:currentColor}
+.dots circle{animation:pop 6s calc(var(--d)*2.4s) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%,14%,100%{transform:none;animation-timing-function:var(--io)}7%{transform:scale(1.7);animation-timing-function:var(--out)}}
+/* a sheet of color leaves each tile when it enters the screen */
+.t::after{content:"";position:absolute;inset:-1px;background:var(--sh,var(--coral));transform:scaleY(0);transform-origin:50% 0;transition:transform .9s var(--io) var(--lag,0s);pointer-events:none}
+.t.pre::after{transform:none}.t.pre>*{visibility:hidden}
+/* contacts */
+.say{justify-content:space-between}
+.say p{max-width:32em;font-size:clamp(17px,1.5vw,26px)}
+.say ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px clamp(18px,2.1vw,34px);font-size:clamp(19px,1.95vw,36px);line-height:1.3;font-weight:700;letter-spacing:-.02em}
+.say a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);transition:text-decoration-color .3s,text-underline-offset .5s var(--out)}
+.say a:hover,.say a:focus-visible{text-decoration-color:currentColor;text-underline-offset:.28em}
+.ver{position:absolute;right:10px;bottom:8px;font-size:11px;line-height:1;opacity:.7}
 
-/* photos keep their own 3:2 frame: a flat sheet slides off each one when it enters the screen */
-.shots{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1vw,16px)}
-.shots figure{position:relative;margin:0;overflow:hidden;grid-column:span 2;aspect-ratio:3/2;--sheet:#43b59e}
-.shots figure:nth-child(3n+2){--sheet:#ff5f4a}
-.shots figure:nth-child(3n){--sheet:#00727b}
-.shots figure:nth-child(1){grid-column:1/5;grid-row:1/3;aspect-ratio:auto}
-.shots figure:nth-child(7){grid-column:1/3;grid-row:4}
-.shots figure:nth-child(8){grid-column:1/3;grid-row:5}
-.shots figure:nth-child(9){grid-column:3/7;grid-row:4/6;aspect-ratio:auto}
-.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shots figcaption{position:absolute;right:-1px;bottom:-1px;background:var(--paper);padding:7px 1px 1px 12px;font-size:14px;line-height:1.3;font-weight:600}
-.shots figure::after{content:"";position:absolute;inset:-1px;background:var(--sheet);transform-origin:100% 50%;transform:scaleX(0)}
-.shots figure:nth-child(even)::after{transform-origin:50% 0}
-.shots .wait::after{transform:none}
-.shots .wait img{transform:scale(1.16)}
-.shots img{transition:transform 1.5s var(--out) var(--lag,0s)}
-.shots figure::after{transition:transform 1.1s var(--io) var(--lag,0s)}
-.shots .wait:nth-child(even)::after{transform:none}
-.shots figure:nth-child(even):not(.wait)::after{transform:scaleY(0)}
-
-.map{width:100%;height:auto;display:block;overflow:visible;touch-action:manipulation}
-.map circle{fill:var(--ink)}
-.map .hit{fill:transparent}
-.map .ring{fill:none;stroke:#ff5f4a;stroke-width:7}
-.map path{stroke:var(--line);stroke-width:1.5;fill:none}
-.where{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px;min-height:2.4em;margin:0 0 12px}
-.where b{font-size:clamp(34px,5vw,84px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
-/* name and coordinates always take one line each on phones, so the map never moves */
+/* an opened tile grows from its place to the whole window */
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);clip-path:inset(var(--c));transition:clip-path .75s var(--io)}
+dialog.full{clip-path:inset(0)}
+dialog::backdrop{background:none}
+.lock{overflow:hidden}
+.x{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(clamp(20px,4.5vw,72px),env(safe-area-inset-right,0px))}
+.pill{font:inherit;font-size:15px;line-height:1.3;font-weight:700;border:0;cursor:pointer;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:20px;text-decoration:none;display:inline-block}
+.pill:hover,.pill:focus-visible{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.sheet{min-height:100%;padding-top:calc(env(safe-area-inset-top,0px) + clamp(76px,12vh,130px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}
+.sheet h3{margin:0 90px .35em 0;font-size:clamp(44px,8vw,150px);line-height:.92;font-weight:800;letter-spacing:-.045em;font-stretch:104%;text-wrap:balance}
+.sheet .big{margin:0 0 1.4em;font-size:clamp(21px,2.3vw,40px);line-height:1.2;font-weight:600;letter-spacing:-.02em;max-width:27em;text-wrap:pretty}
+.rows{list-style:none;margin:0;padding:0;border-bottom:2px solid}
+.rows li{border-top:2px solid;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px 40px;align-items:center;padding-block:clamp(14px,2vw,26px)}
+.rows b,.rows a{font-size:clamp(26px,3.4vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.rows p{margin:0;max-width:26em;text-wrap:pretty}
+.rows a{grid-column:1/-1;text-decoration:none;width:fit-content;font-stretch:100%;transition:font-stretch .7s var(--io)}
+.rows a svg{width:.52em;height:.52em;margin-left:.3em;transition:transform .7s var(--io)}.rows a:hover svg{transform:translate(12%,-12%)}
+.rows a:hover,.rows a:focus-visible{font-stretch:118%}
+.sub{margin:0 0 .6em;font-weight:700}
+.show{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.pic{position:relative;min-height:0;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain}
+.app .pic{margin:calc(env(safe-area-inset-top,0px) + 72px) max(clamp(20px,4.5vw,72px),env(safe-area-inset-right,0px)) 0 max(clamp(20px,4.5vw,72px),env(safe-area-inset-left,0px))}
+.app .pic img{object-position:50% 100%}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 28px;padding-top:18px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.cap h3{margin:0;font-size:clamp(30px,4vw,68px);line-height:1;font-weight:800;letter-spacing:-.035em}
+.cap p{margin:6px 0 0;max-width:38em;text-wrap:pretty}
+.cap nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.go{width:40px;height:40px;padding:0;display:grid;place-items:center}.go svg{width:18px;height:18px}
+.where{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 24px;margin:0 0 12px}
+.where b{font-size:clamp(34px,4.6vw,78px);font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.where span{font-size:clamp(17px,1.5vw,24px);font-variant-numeric:tabular-nums}
 @media (max-width:700px){.where b{flex:0 0 100%;white-space:nowrap;font-size:min(34px,8.7vw)}}
-.where span{font-size:clamp(17px,1.5vw,24px);color:var(--soft);font-variant-numeric:tabular-nums}
+.map{width:100%;max-height:62vh;display:block;overflow:visible;touch-action:manipulation}
+.map circle{fill:currentColor}.map .hot{fill:transparent}.map .ring{fill:none;stroke:#ff7a66;stroke-width:7}
+
+@media (max-width:700px){
+  .mos{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(50vw,auto)}
+  .t{grid-column:span var(--mw,var(--w,1));grid-row:span var(--mh,var(--h,1))}
+  .t .dots{inset:7% 12% auto;width:76%}
+  .tx{padding:18px 20px 20px}.tx h2{font-size:12.6vw}.tx p{font-size:max(17px,2.6vw);padding-right:34px}
+  .say{gap:26px;padding-bottom:30px}.say p{padding-right:0}.say ul{font-size:max(21px,3.4vw)}
+  .rows li{grid-template-columns:1fr}
+  .cap{flex-direction:column;align-items:flex-start}
+}
+@media (min-width:701px) and (max-width:900px){.lb{font-size:13px;padding:5px 10px 4px}.plus{width:34px;height:34px}.tx p{font-size:15px;padding-right:26px}}
+@media (max-width:360px){.lb{font-size:14px;padding-inline:10px}}
 
 @media (max-aspect-ratio:9/10){
   .bar nav{display:none}
-  .chap{justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 7vh)}
-  .chap h2{font-size:min(13vw,84px)}
-  .chap p{width:auto}
-  .row{grid-template-columns:1fr}
-  .row b{font-size:min(13.5vw,84px)}
-  .shots{grid-template-columns:repeat(2,1fr)}
-  .shots figure:nth-child(n){grid-column:auto;grid-row:auto;aspect-ratio:3/2}
-  .shots figure:nth-child(1),.shots figure:nth-child(4),.shots figure:nth-child(9){grid-column:span 2}
-  .shots figcaption{font-size:13px;padding:5px 1px 1px 9px}
   .talk{flex-direction:column;align-items:flex-start;gap:14px}
   .face{width:min(25vw,11.5vh)}
   .name{font-size:min(9vw,56px)}
@@ -192,7 +221,6 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
 .bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}
 @media (max-aspect-ratio:9/10){.bar nav{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.ch,.face,.face .head{transform:none}}
-.ver{position:absolute;right:max(clamp(20px,4.5vw,72px),env(safe-area-inset-right,0px));bottom:-13px;font-size:11px;line-height:1;opacity:.65}
 </style>
 </head>
 <body>
@@ -212,7 +240,7 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
 <div id="stage" aria-hidden="true"><svg id="svg"></svg></div>
 
 <main>
-<section class="sp1" data-scene="0" id="inizio">
+<section class="first" id="inizio">
   <h1 class="txt" aria-label="Rocco 'Roccobot' Casadei" id="hero"><span class="name" id="n1" aria-hidden="true"><span class="ln" data-split>Rocco</span></span><span class="name" id="n2" aria-hidden="true"><span class="ln" data-split>Casadei</span></span></h1>
   <div class="txt lead talk open gut"><svg class="face" viewBox="0 0 320 320" role="img" aria-label="Rocco Casadei"><defs><clipPath id="fc"><circle cx="160" cy="160" r="160"/></clipPath></defs><g clip-path="url(#fc)"><circle cx="160" cy="160" r="160" fill="#00727b"/><g class="head"><g transform="translate(24 38) scale(.84)"><path fill="#a9ddd0" d="M106 270 V350 H262 Q246 300 246 210Z"/><path fill="#0b2420" d="M10 350 Q30 316 106 308 Q160 356 253 288 Q330 296 350 350Z"/><path fill="#a9ddd0" d="M240 156 Q258 136 273 146 Q287 158 280 190 Q272 220 256 220 Q244 218 240 200Z"/><path fill="#fcfbf8" d="M70 90 Q90 30 160 34 Q220 40 246 110 V236 Q210 300 150 300 Q100 300 78 250 Q66 220 66 150Z"/><path fill="#a9ddd0" d="M128 126 Q122 154 108 177 Q105 194 122 194 H144 Q158 191 153 176 Q143 158 143 126Z"/><path fill="#ff5f4a" d="M246 138 V232 Q244 262 214 282 Q182 312 142 312 Q104 308 84 270 Q68 238 67 196 Q76 222 94 218 Q106 201 130 199 Q160 197 180 214 Q226 212 232 138Z"/><path d="M108 226 Q138 231 168 223" fill="none" stroke="#0b2420" stroke-width="7" stroke-linecap="round"/><path fill="#0b2420" d="M66 124 Q58 90 78 62 Q66 24 104 14 Q126 -22 176 -16 Q214 -12 226 14 Q258 40 266 84 Q274 116 268 146 Q252 134 232 144 Q236 100 210 72 Q198 52 176 50 Q132 60 100 48 Q80 70 78 122Z"/><path fill="#43b59e" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z"/><path fill="#fcfbf8" d="M76 116 L92 114 L74 162 L64 160Z M170 111 L190 110 L170 158 L158 156Z"/><path fill="none" stroke="#0b2420" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z M116 123 Q129 118 143 122 M214 114 L254 141"/></g></g></g></svg>
   <div><p class="rise big"><span lang="it"><span class="st">Progetto app, fotografo posti lontani e&nbsp;so&nbsp;come arrivarci.</span></span><span lang="en"><span class="st">I&nbsp;design apps, photograph faraway places and know how to&nbsp;get there.</span></span></p>
@@ -221,87 +249,53 @@ a.row:hover b,a.row:focus-visible b{font-stretch:118%;color:var(--hot)}
     <a class="cue rise" id="cue" href="#prodotti"><span lang="it">Scorri</span><span lang="en">Scroll</span><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v15M2 11l6 6 6-6"/></svg></a></div>
 </section>
 
-<section class="sp1" data-scene="1" id="prodotti">
-  <div class="txt chap gut"><h2><span lang="it"><span class="ln" data-split>Prodotti</span><span class="ln" data-split>digitali</span></span><span lang="en"><span class="ln" data-split>Digital</span><span class="ln" data-split>products</span></span></h2>
-  <p class="rise"><span lang="it"><span class="st">Dall'idea all'ultimo pixel. </span><span class="st">Il&nbsp;codice lo&nbsp;scrivono gli agenti AI. </span><span class="st">Io&nbsp;decido, controllo e,&nbsp;quando serve, faccio rifare.</span></span><span lang="en"><span class="st">From the idea to&nbsp;the last pixel. </span><span class="st">AI&nbsp;agents write the code. </span><span class="st">I&nbsp;decide, review and, when needed, send it&nbsp;back.</span></span></p></div>
-</section>
-<section class="panel gut">
-  <h3><span lang="it">Trenta versioni per un&nbsp;elemento grafico, cento release per una funzione: finché non è&nbsp;come dev'essere.</span><span lang="en">Thirty versions of&nbsp;one graphic element, a&nbsp;hundred releases for one feature: until it's&nbsp;right.</span></h3>
-  <ul class="rows">
-    <li><a class="row" href="https://roccobot.github.io/AIV/"><b>AIV</b><span><span lang="it"><span class="st">Guarda, ritocca e&nbsp;ordina le&nbsp;immagini su&nbsp;Android. </span><span class="st">In&nbsp;28 lingue, su&nbsp;Google Play.</span></span><span lang="en"><span class="st">View, retouch and organize images on&nbsp;Android. </span><span class="st">In&nbsp;28 languages, on&nbsp;Google Play.</span></span></span></a></li>
-    <li><a class="row" href="https://roccobot.github.io/Aomidori/"><b>Aomidori</b><span><span lang="it"><span class="st">Lettore di&nbsp;libri, fumetti e&nbsp;documenti per Mac e&nbsp;Android. </span><span class="st">Sul Mac App Store.</span></span><span lang="en"><span class="st">A&nbsp;reader of&nbsp;books, comics and documents for Mac and Android. </span><span class="st">On&nbsp;the Mac App Store.</span></span></span></a></li>
-    <li><a class="row" href="https://roccobot.github.io/Difform/"><b>Difform</b><span><span lang="it"><span class="st">Confronta file di&nbsp;testo e&nbsp;cartelle sul Mac. </span><span class="st">Gratuita.</span></span><span lang="en"><span class="st">Compares text files and folders on&nbsp;the Mac. </span><span class="st">Free.</span></span></span></a></li>
-    <li><a class="row" href="https://roccobot.github.io/Nami/"><b>Nami</b><span><span lang="it"><span class="st">Sfoglia e&nbsp;riordina immagini e&nbsp;video sul Mac. </span><span class="st">Gratuita e&nbsp;open source, nata da&nbsp;FlowVision.</span></span><span lang="en"><span class="st">Browses and organizes images and videos on&nbsp;the Mac. </span><span class="st">Free and open source, built on&nbsp;FlowVision.</span></span></span></a></li>
-  </ul>
-  <p class="more"><span lang="it">Altri progetti: </span><span lang="en">Other projects: </span><a class="lnk" href="https://roccobot.github.io/arda/">Legendarium JRRT</a>, <a class="lnk" href="https://roccobot.github.io/CleanSVG/">CleanSVG</a>, <a class="lnk" href="https://roccobot.github.io/ratiolab/">RatioLab</a>, <a class="lnk" href="https://roccobot.github.io/userscripts/">Userscript</a>.</p>
-</section>
-
-<section class="sp1" data-scene="2" id="foto">
-  <div class="txt chap gut"><h2><span lang="it"><span class="ln" data-split>Fotografia</span></span><span lang="en"><span class="ln" data-split>Photography</span></span></h2>
-  <p class="rise"><span lang="it"><span class="st">Viaggi, ritratti, eventi, strada. </span><span class="st">Da&nbsp;tutta la&nbsp;vita, possibilmente con una bella luce.</span></span><span lang="en"><span class="st">Travel, portraits, events, street. </span><span class="st">All my&nbsp;life, ideally in&nbsp;good light.</span></span></p></div>
-</section>
-<section class="sp1" data-scene="3" id="video">
-  <div class="txt chap gut"><h2><span class="ln" data-split>Video</span></h2>
-  <p class="rise"><span lang="it"><span class="st">Un&nbsp;luogo, un'inquadratura dopo l'altra. </span><span class="st">Niente musica, niente voci. </span><span class="st">I&nbsp;posti parlano da&nbsp;soli.</span></span><span lang="en"><span class="st">One place, one shot after another. </span><span class="st">No&nbsp;music, no&nbsp;voices. </span><span class="st">Places speak for themselves.</span></span></p></div>
-</section>
-<section class="panel gut">
-  <div class="shots">
-    <figure><img src="photos/01-ice.jpg" alt="Il sole che tramonta su un mare di ghiacci, sotto nuvole arancioni" data-it="Il sole che tramonta su un mare di ghiacci, sotto nuvole arancioni" data-en="The sun setting over a sea of ice, under orange clouds" decoding="async"><figcaption><span lang="it">Groenlandia</span><span lang="en">Greenland</span></figcaption></figure>
-    <figure><img src="photos/02-pagoda.jpg" alt="Una pagoda rossa fra gli alberi di un bosco" data-it="Una pagoda rossa fra gli alberi di un bosco" data-en="A red pagoda among the trees of a wood" decoding="async"><figcaption><span lang="it">Giappone</span><span lang="en">Japan</span></figcaption></figure>
-    <figure><img src="photos/03-headland.jpg" alt="Una torre in cima a un promontorio sul mare, sotto un cielo rosa" data-it="Una torre in cima a un promontorio sul mare, sotto un cielo rosa" data-en="A tower on top of a headland by the sea, under a pink sky" decoding="async"><figcaption><span lang="it">Isola di Man</span><span lang="en">Isle of Man</span></figcaption></figure>
-    <figure><img src="photos/04-lenin.jpg" alt="Una statua di Lenin davanti a un palazzo del governo" data-it="Una statua di Lenin davanti a un palazzo del governo" data-en="A statue of Lenin in front of a government building" decoding="async"><figcaption>Transnistria</figcaption></figure>
-    <figure><img src="photos/05-penguins.jpg" alt="Due pinguini reali di profilo" data-it="Due pinguini reali di profilo" data-en="Two king penguins in profile" decoding="async"><figcaption><span lang="it">Atlantico del Sud</span><span lang="en">South Atlantic</span></figcaption></figure>
-    <figure><img src="photos/06-signpost.jpg" alt="Un palo di cartelli con le distanze in miglia" data-it="Un palo di cartelli con le distanze in miglia" data-en="A signpost with distances in miles" decoding="async"><figcaption>Tristan da Cunha</figcaption></figure>
-    <figure><img src="photos/07-new-york.jpg" alt="Un'auto della polizia di traverso su un viale fra i palazzi" data-it="Un'auto della polizia di traverso su un viale fra i palazzi" data-en="A police car sideways across an avenue lined with buildings" decoding="async"><figcaption>New York</figcaption></figure>
-    <figure><img src="photos/08-moai.jpg" alt="Tre moai contro il cielo" data-it="Tre moai contro il cielo" data-en="Three moai against the sky" decoding="async"><figcaption><span lang="it">Isola di Pasqua</span><span lang="en">Easter Island</span></figcaption></figure>
-    <figure><img src="photos/09-hills.jpg" alt="Colline brulle con striature rosse, sotto un cielo turchese" data-it="Colline brulle con striature rosse, sotto un cielo turchese" data-en="Bare hills with red streaks, under a turquoise sky" decoding="async"><figcaption><span lang="it">Azerbaigian</span><span lang="en">Azerbaijan</span></figcaption></figure>
-  </div>
-  <p class="more"><a class="lnk" href="https://www.roccobot.me/"><span lang="it">Tutti gli album su roccobot.me</span><span lang="en">All the albums on roccobot.me</span></a></p>
-</section>
-
-<section class="sp1" data-scene="4" id="viaggi">
-  <div class="txt chap gut"><h2><span lang="it"><span class="ln" data-split>Viaggi</span></span><span lang="en"><span class="ln" data-split>Travel</span></span></h2>
-  <p class="rise"><span lang="it"><span class="st">Svalbard, Transnistria, Tristan da&nbsp;Cunha. </span><span class="st">Se&nbsp;non c'è&nbsp;un&nbsp;volo diretto, mi&nbsp;interessa di&nbsp;più.</span></span><span lang="en"><span class="st">Svalbard, Transnistria, Tristan da&nbsp;Cunha. </span><span class="st">If&nbsp;there's&nbsp;no&nbsp;direct flight, I'm&nbsp;more interested.</span></span></p></div>
-</section>
-<section class="panel gut">
-  <h3><span lang="it">74&nbsp;tra Paesi e&nbsp;territori, e&nbsp;una&nbsp;mappa senza terre: ci&nbsp;sono solo i&nbsp;posti dove sono&nbsp;stato.</span><span lang="en">74&nbsp;countries and territories, and a&nbsp;map with no&nbsp;land: only the places I've&nbsp;been&nbsp;to.</span></h3>
-  <p class="where" aria-live="off"><b id="wN"></b><span id="wC"></span></p>
-  <svg class="map" id="map" viewBox="0 0 1100 620" role="img" aria-label="Mappa dei Paesi e territori visitati"></svg>
-</section>
-<section class="panel gut path trip">
-  <h3><span lang="it">A&nbsp;Tristan da&nbsp;Cunha si&nbsp;arriva dopo tre&nbsp;giorni di&nbsp;mare, se&nbsp;le&nbsp;onde lasciano scendere i&nbsp;gommoni. Ci&nbsp;sono riuscito.</span><span lang="en">Tristan da&nbsp;Cunha is&nbsp;three days away by&nbsp;sea, if&nbsp;the waves let the dinghies land. I&nbsp;made it.</span></h3>
-  <ul class="rows">
-    <li><div class="row"><b><span lang="it">Itinerari</span><span lang="en">Itineraries</span></b><span><span lang="it"><span class="st">Esperienze culturali autentiche, lontano dalla paccottiglia turistica.</span></span><span lang="en"><span class="st">Authentic cultural experiences, far from the tourist junk.</span></span></span></div></li>
-    <li><div class="row"><b><span lang="it">Logistica e assistenza</span><span lang="en">Logistics and support</span></b><span><span lang="it"><span class="st">Organizzo tutto e&nbsp;ti&nbsp;seguo, con mini-guide scritte da&nbsp;me.</span></span><span lang="en"><span class="st">I&nbsp;plan it&nbsp;all and stay in&nbsp;touch, with mini-guides I&nbsp;write&nbsp;myself.</span></span></span></div></li>
-  </ul>
-</section>
-
-<section class="sp1" data-scene="5" id="altro">
-  <div class="txt chap gut"><h2><span lang="it"><span class="ln" data-split>Tutto</span><span class="ln" data-split>il resto</span></span><span lang="en"><span class="ln" data-split>Everything</span><span class="ln" data-split>else</span></span></h2>
-  <p class="rise"><span lang="it"><span class="st">Grafica, testi, suono, lingue. </span><span class="st">Sono un&nbsp;umanista che ama la&nbsp;logica e&nbsp;la&nbsp;tecnologia.</span></span><span lang="en"><span class="st">Graphics, copy, sound, languages. </span><span class="st">I'm&nbsp;a&nbsp;humanist who loves logic and technology.</span></span></p></div>
-</section>
-<section class="panel gut path">
-  <ul class="rows">
-    <li><div class="row"><b><span lang="it">Consulenza AI</span><span lang="en">AI consulting</span></b><span><span lang="it"><span class="st">Gli agenti delle principali piattaforme al&nbsp;lavoro sugli stessi progetti, senza intralciarsi.</span></span><span lang="en"><span class="st">Agents from the main platforms working on&nbsp;the same projects without getting in&nbsp;each other's&nbsp;way.</span></span></span></div></li>
-    <li><div class="row"><b><span lang="it">Regia e sceneggiatura</span><span lang="en">Film direction and screenwriting</span></b><span><span lang="it"><span class="st">Diploma. </span><span class="st">La&nbsp;tecnologia al&nbsp;servizio dell'arte, e&nbsp;viceversa.</span></span><span lang="en"><span class="st">Diploma. </span><span class="st">Technology in&nbsp;the service of&nbsp;art, and&nbsp;vice&nbsp;versa.</span></span></span></div></li>
-    <li><div class="row"><b><span lang="it">Informatica</span><span lang="en">Computer science</span></b><span><span lang="it"><span class="st">Laurea. </span><span class="st">Serve a&nbsp;capire che cosa scrivono gli agenti.</span></span><span lang="en"><span class="st">Degree. </span><span class="st">It&nbsp;helps me&nbsp;understand what the agents write.</span></span></span></div></li>
-    <li><div class="row"><b><span lang="it">Lingue</span><span lang="en">Languages</span></b><span><span lang="it"><span class="st">Italiano madrelingua, inglese C1. </span><span class="st">Capisco spagnolo e&nbsp;francese, leggo hiragana e&nbsp;katakana.</span></span><span lang="en"><span class="st">Native Italian, C1 English. </span><span class="st">I&nbsp;understand Spanish and French, and read hiragana and katakana.</span></span></span></div></li>
-    <li><div class="row"><b><span lang="it">Digital experience specialist</span><span lang="en">Digital experience specialist</span></b><span><span lang="it"><span class="st">Il&nbsp;lavoro di&nbsp;tutti i&nbsp;giorni.</span></span><span lang="en"><span class="st">The day job.</span></span></span></div></li>
-  </ul>
-</section>
-
-<section class="spl" data-scene="6" id="contatti">
-  <div class="txt lead talk gut">
-  <div><p class="rise"><span lang="it"><span class="st">Per consulenze e&nbsp;collaborazioni scrivimi. </span><span class="st">Sono aperto a&nbsp;proposte. </span><span class="st">Roccobot è&nbsp;un&nbsp;soprannome di&nbsp;25&nbsp;anni&nbsp;fa, e&nbsp;rispondo di&nbsp;persona.</span></span><span lang="en"><span class="st">For consulting and&nbsp;collaborations, write to&nbsp;me. </span><span class="st">I'm&nbsp;open to&nbsp;offers. </span><span class="st">Roccobot is&nbsp;a&nbsp;25-year-old nickname, and I&nbsp;answer in&nbsp;person.</span></span></p>
-  <ul class="rise"><li><a href="mailto:roccobot@duck.com">roccobot@duck.com</a></li><li><a href="https://t.me/roccobot">Telegram</a></li><li><a href="https://instagram.com/roccobot">Instagram</a></li><li><a href="https://github.com/Roccobot">GitHub</a></li><li><a lang="it" href="cv/Rocco-Casadei-CV-it.pdf">Curriculum</a><a lang="en" href="cv/Rocco-Casadei-CV-en.pdf">Résumé</a></li></ul></div><small class="ver" id="ver"></small></div>
-</section>
+<div class="mos" id="mos">
+  <section class="t tx" id="prodotti" style="--w:2;--h:2;--mh:1;--bg:var(--coral);--fg:var(--on-coral);--sh:var(--deep)"><h2><span lang="it">Prodotti digitali</span><span lang="en">Digital products</span></h2><p><span lang="it"><span class="st">Dall'idea all'ultimo pixel. </span><span class="st">Il&nbsp;codice lo&nbsp;scrivono gli agenti AI. </span><span class="st">Io&nbsp;decido, controllo e,&nbsp;quando serve, faccio rifare.</span></span><span lang="en"><span class="st">From the idea to&nbsp;the last pixel. </span><span class="st">AI&nbsp;agents write the code. </span><span class="st">I&nbsp;decide, review and, when needed, send it&nbsp;back.</span></span></p><button type="button" class="hit"><span class="vh"><span lang="it">Apri Prodotti digitali</span><span lang="en">Open Digital products</span></span></button><span class="plus" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 1v16M1 9h16"/></svg></span>
+    <div class="in sheet gut"><h3 id="d1"><span lang="it">Prodotti digitali</span><span lang="en">Digital products</span></h3><p class="big"><span lang="it">Trenta versioni per un&nbsp;elemento grafico, cento release per una funzione: finché non è&nbsp;come dev'essere.</span><span lang="en">Thirty versions of&nbsp;one graphic element, a&nbsp;hundred releases for one feature: until it's&nbsp;right.</span></p><p class="sub"><span lang="it">Altri progetti</span><span lang="en">Other projects</span></p><ul class="rows"><li><a href="https://roccobot.github.io/arda/">Legendarium JRRT<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 16L15 3M4 3h11v11"/></svg></a></li><li><a href="https://roccobot.github.io/CleanSVG/">CleanSVG<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 16L15 3M4 3h11v11"/></svg></a></li><li><a href="https://roccobot.github.io/ratiolab/">RatioLab<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 16L15 3M4 3h11v11"/></svg></a></li><li><a href="https://roccobot.github.io/userscripts/">Userscript<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 16L15 3M4 3h11v11"/></svg></a></li></ul></div></section>
+  <section class="t" data-app="AIV" style="--h:2;--bg:var(--deep);--fg:var(--on-deep);--iw:78%;--ix:11%;--iy:9%;--ir:18px"><img class="ap" src="mosaic/aiv.webp" alt="Schermata di AIV" data-it="Schermata di AIV" data-en="AIV screenshot" loading="lazy" decoding="async"><span class="lb">AIV</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri AIV</span><span lang="en">Open AIV</span></span></button>
+    <div class="in cap gut"><div><h3 id="d2">AIV</h3><p><span lang="it"><span class="st">Guarda, ritocca e&nbsp;ordina le&nbsp;immagini su&nbsp;Android. </span><span class="st">In&nbsp;28 lingue, su&nbsp;Google Play.</span></span><span lang="en"><span class="st">View, retouch and organize images on&nbsp;Android. </span><span class="st">In&nbsp;28 languages, on&nbsp;Google Play.</span></span></p></div><nav><a class="pill" href="https://roccobot.github.io/AIV/"><span lang="it">Vai alla pagina</span><span lang="en">Go to the page</span></a></nav></div></section>
+  <section class="t" data-app="Aomidori" style="--w:3;--mw:2;--bg:var(--mint);--iw:88%;--ix:6%;--iy:11%"><img class="ap" src="mosaic/aomidori.webp" alt="Schermata di Aomidori" data-it="Schermata di Aomidori" data-en="Aomidori screenshot" loading="lazy" decoding="async"><span class="lb">Aomidori</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Aomidori</span><span lang="en">Open Aomidori</span></span></button>
+    <div class="in cap gut"><div><h3 id="d3">Aomidori</h3><p><span lang="it"><span class="st">Lettore di&nbsp;libri, fumetti e&nbsp;documenti per Mac e&nbsp;Android. </span><span class="st">Sul Mac App Store.</span></span><span lang="en"><span class="st">A&nbsp;reader of&nbsp;books, comics and documents for Mac and Android. </span><span class="st">On&nbsp;the Mac App Store.</span></span></p></div><nav><a class="pill" href="https://roccobot.github.io/Aomidori/"><span lang="it">Vai alla pagina</span><span lang="en">Go to the page</span></a></nav></div></section>
+  <section class="t" data-app="Nami" style="--w:2;--mw:1;--bg:var(--teal);--iw:92%;--ix:8%;--iy:14%"><img class="ap" src="mosaic/nami.webp" alt="Schermata di Nami" data-it="Schermata di Nami" data-en="Nami screenshot" loading="lazy" decoding="async"><span class="lb">Nami</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Nami</span><span lang="en">Open Nami</span></span></button>
+    <div class="in cap gut"><div><h3 id="d4">Nami</h3><p><span lang="it"><span class="st">Sfoglia e&nbsp;riordina immagini e&nbsp;video sul Mac. </span><span class="st">Gratuita e&nbsp;open source, nata da&nbsp;FlowVision.</span></span><span lang="en"><span class="st">Browses and organizes images and videos on&nbsp;the Mac. </span><span class="st">Free and open source, built on&nbsp;FlowVision.</span></span></p></div><nav><a class="pill" href="https://roccobot.github.io/Nami/"><span lang="it">Vai alla pagina</span><span lang="en">Go to the page</span></a></nav></div></section>
+  <section class="t" data-app="Difform" style="--bg:var(--blush);--fg:var(--on-coral);--iw:190%;--ix:12%;--iy:14%"><img class="ap" src="mosaic/difform.webp" alt="Schermata di Difform" data-it="Schermata di Difform" data-en="Difform screenshot" loading="lazy" decoding="async"><span class="lb">Difform</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Difform</span><span lang="en">Open Difform</span></span></button>
+    <div class="in cap gut"><div><h3 id="d5">Difform</h3><p><span lang="it"><span class="st">Confronta file di&nbsp;testo e&nbsp;cartelle <span class="nb">sul Mac. Gratuita.</span></span></span><span lang="en"><span class="st">Compares text files and folders <span class="nb">on&nbsp;the Mac. Free.</span></span></span></p></div><nav><a class="pill" href="https://roccobot.github.io/Difform/"><span lang="it">Vai alla pagina</span><span lang="en">Go to the page</span></a></nav></div></section>
+  <section class="t tx" id="foto" style="--cs:4;--w:2;--bg:var(--deep);--fg:var(--on-deep);--sh:var(--coral)"><h2><span lang="it">Foto e&nbsp;video</span><span lang="en">Photo and&nbsp;video</span></h2><p><span lang="it">Viaggi, ritratti, eventi, strada. </span><span lang="en">Travel, portraits, events, street. </span></p><button type="button" class="hit"><span class="vh"><span lang="it">Apri Foto e&nbsp;video</span><span lang="en">Open Photo and&nbsp;video</span></span></button><span class="plus" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 1v16M1 9h16"/></svg></span>
+    <div class="in sheet gut"><h3 id="d6"><span lang="it">Foto e&nbsp;video</span><span lang="en">Photo and&nbsp;video</span></h3><ul class="rows"><li><b><span lang="it">Fotografia</span><span lang="en">Photography</span></b><p><span lang="it"><span class="st">Viaggi, ritratti, eventi, strada. </span><span class="st">Da&nbsp;tutta la&nbsp;vita, possibilmente con una bella luce.</span></span><span lang="en"><span class="st">Travel, portraits, events, street. </span><span class="st">All my&nbsp;life, ideally in&nbsp;good light.</span></span></p></li><li><b>Video</b><p><span lang="it"><span class="st">Un&nbsp;luogo, un'inquadratura dopo l'altra. </span><span class="st">Niente musica, niente voci. </span><span class="st">I&nbsp;posti parlano da&nbsp;soli.</span></span><span lang="en"><span class="st">One place, one shot after another. </span><span class="st">No&nbsp;music, no&nbsp;voices. </span><span class="st">Places speak for themselves.</span></span></p></li></ul><ul class="rows" style="border-top:0"><li style="border-top:0"><a href="https://www.roccobot.me/"><span lang="it">Tutti gli album su&nbsp;roccobot.me</span><span lang="en">All the albums on&nbsp;roccobot.me</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 16L15 3M4 3h11v11"/></svg></a></li></ul></div></section>
+  <section class="t" data-ph="01-ice" style="--w:3;--h:2;--mw:2;--mh:1;--sh:var(--teal)"><img class="tn cv" src="mosaic/ice.webp" alt="Il sole che tramonta su un mare di ghiacci, sotto nuvole arancioni" data-it="Il sole che tramonta su un mare di ghiacci, sotto nuvole arancioni" data-en="The sun setting over a sea of ice, under orange clouds" loading="lazy" decoding="async"><span class="lb"><span lang="it">Groenlandia</span><span lang="en">Greenland</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Groenlandia</span><span lang="en">Open Greenland</span></span></button>
+    <div class="in cap gut"><div><h3 id="d7"><span lang="it">Groenlandia</span><span lang="en">Greenland</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="08-moai" style="--h:2;--bg:var(--coral);--sh:var(--mint);--ih:96%;--ix:-95%;--iy:4%"><img class="tn cut" src="mosaic/moai.webp" alt="Tre moai contro il cielo" data-it="Tre moai contro il cielo" data-en="Three moai against the sky" loading="lazy" decoding="async"><span class="lb"><span lang="it">Isola di Pasqua</span><span lang="en">Easter Island</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Isola di Pasqua</span><span lang="en">Open Easter Island</span></span></button>
+    <div class="in cap gut"><div><h3 id="d8"><span lang="it">Isola di Pasqua</span><span lang="en">Easter Island</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="05-penguins" style="--cs:4;--w:2;--mw:1;--p:40% 50%"><img class="tn cv" src="mosaic/penguins.webp" alt="Due pinguini reali di profilo" data-it="Due pinguini reali di profilo" data-en="Two king penguins in profile" loading="lazy" decoding="async"><span class="lb"><span lang="it">Atlantico del Sud</span><span lang="en">South Atlantic</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Atlantico del Sud</span><span lang="en">Open South Atlantic</span></span></button>
+    <div class="in cap gut"><div><h3 id="d9"><span lang="it">Atlantico del Sud</span><span lang="en">South Atlantic</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t tx" id="viaggi" style="--w:2;--bg:var(--paper);--fg:var(--ink);--sh:var(--coral)"><h2><span lang="it">Viaggi</span><span lang="en">Travel</span></h2><p><span lang="it">Se&nbsp;non c'è&nbsp;un&nbsp;volo diretto, mi&nbsp;interessa di&nbsp;più.</span><span lang="en">If&nbsp;there's&nbsp;no&nbsp;direct flight, I'm&nbsp;more interested.</span></p><button type="button" class="hit"><span class="vh"><span lang="it">Apri Viaggi</span><span lang="en">Open Travel</span></span></button><span class="plus" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 1v16M1 9h16"/></svg></span>
+    <div class="in sheet gut"><h3 id="d10"><span lang="it">Viaggi</span><span lang="en">Travel</span></h3><p class="big"><span lang="it"><span class="st">Svalbard, Transnistria, Tristan da&nbsp;Cunha. </span><span class="st">Se&nbsp;non c'è&nbsp;un&nbsp;volo diretto, mi&nbsp;interessa di&nbsp;più.</span></span><span lang="en"><span class="st">Svalbard, Transnistria, Tristan da&nbsp;Cunha. </span><span class="st">If&nbsp;there's&nbsp;no&nbsp;direct flight, I'm&nbsp;more interested.</span></span></p><ul class="rows"><li><b><span lang="it">Itinerari</span><span lang="en">Itineraries</span></b><p><span lang="it"><span class="st">Esperienze culturali autentiche, lontano dalla paccottiglia turistica.</span></span><span lang="en"><span class="st">Authentic cultural experiences, far from the tourist junk.</span></span></p></li><li><b><span lang="it">Logistica e&nbsp;assistenza</span><span lang="en">Logistics and&nbsp;support</span></b><p><span lang="it"><span class="st">Organizzo tutto e&nbsp;ti&nbsp;seguo, con mini-guide scritte da&nbsp;me.</span></span><span lang="en"><span class="st">I&nbsp;plan it&nbsp;all and stay in&nbsp;touch, with mini-guides I&nbsp;write&nbsp;myself.</span></span></p></li></ul></div></section>
+  <section class="t" id="mappa" style="--w:3;--h:2;--mw:2;--mh:1;--bg:var(--deep);--fg:var(--on-deep);--sh:var(--teal)"><svg class="dots" viewBox="90 0 1040 620" aria-hidden="true"><circle cx="451" cy="484" r="8" style="--d:0.41"/><circle cx="562" cy="23" r="8" style="--d:0.51"/><circle cx="62" cy="444" r="8" style="--d:0.06"/><circle cx="618" cy="149" r="8" style="--d:0.56"/><circle cx="354" cy="554" r="8" style="--d:0.32"/><circle cx="1043" cy="196" r="8" style="--d:0.95"/><circle cx="293" cy="79" r="8" style="--d:0.27"/><circle cx="262" cy="543" r="8" style="--d:0.24"/><circle cx="473" cy="88" r="8" style="--d:0.43"/><circle cx="700" cy="174" r="8" style="--d:0.64"/><circle cx="574" cy="472" r="8" style="--d:0.52"/><circle cx="412" cy="80" r="8" style="--d:0.37"/><circle cx="642" cy="215" r="8" style="--d:0.58"/><circle cx="204" cy="173" r="8" style="--d:0.19"/><circle cx="482" cy="119" r="8" style="--d:0.44"/><circle cx="227" cy="555" r="8" style="--d:0.21"/><circle cx="679" cy="169" r="8" style="--d:0.62"/><circle cx="580" cy="96" r="8" style="--d:0.53"/><circle cx="538" cy="200" r="8" style="--d:0.49"/><circle cx="217" cy="470" r="8" style="--d:0.20"/><circle cx="632" cy="198" r="8" style="--d:0.57"/><circle cx="600" cy="95" r="8" style="--d:0.55"/><circle cx="479" cy="192" r="8" style="--d:0.44"/><circle cx="650" cy="113" r="8" style="--d:0.59"/><circle cx="585" cy="165" r="8" style="--d:0.53"/><circle cx="490" cy="138" r="8" style="--d:0.45"/><circle cx="616" cy="172" r="8" style="--d:0.56"/><circle cx="483" cy="110" r="8" style="--d:0.44"/><circle cx="635" cy="195" r="8" style="--d:0.58"/><circle cx="464" cy="181" r="8" style="--d:0.42"/><circle cx="616" cy="148" r="8" style="--d:0.56"/><circle cx="558" cy="192" r="8" style="--d:0.51"/><circle cx="534" cy="94" r="8" style="--d:0.49"/><circle cx="550" cy="168" r="8" style="--d:0.50"/><circle cx="579" cy="171" r="8" style="--d:0.53"/><circle cx="467" cy="122" r="8" style="--d:0.42"/><circle cx="488" cy="163" r="8" style="--d:0.44"/><circle cx="600" cy="102" r="8" style="--d:0.55"/><circle cx="478" cy="192" r="8" style="--d:0.43"/><circle cx="582" cy="157" r="8" style="--d:0.53"/><circle cx="492" cy="139" r="8" style="--d:0.45"/><circle cx="595" cy="184" r="8" style="--d:0.54"/><circle cx="485" cy="128" r="8" style="--d:0.44"/><circle cx="574" cy="160" r="8" style="--d:0.52"/><circle cx="506" cy="166" r="8" style="--d:0.46"/><circle cx="598" cy="108" r="8" style="--d:0.54"/><circle cx="634" cy="196" r="8" style="--d:0.58"/><circle cx="538" cy="111" r="8" style="--d:0.49"/><circle cx="586" cy="168" r="8" style="--d:0.53"/><circle cx="550" cy="160" r="8" style="--d:0.50"/><circle cx="596" cy="115" r="8" style="--d:0.54"/><circle cx="485" cy="174" r="8" style="--d:0.44"/><circle cx="597" cy="153" r="8" style="--d:0.54"/><circle cx="574" cy="96" r="8" style="--d:0.52"/><circle cx="530" cy="161" r="8" style="--d:0.48"/><circle cx="577" cy="166" r="8" style="--d:0.52"/><circle cx="495" cy="126" r="8" style="--d:0.45"/><circle cx="593" cy="165" r="8" style="--d:0.54"/><circle cx="524" cy="138" r="8" style="--d:0.48"/><circle cx="576" cy="128" r="8" style="--d:0.52"/><circle cx="634" cy="196" r="8" style="--d:0.58"/><circle cx="522" cy="163" r="8" style="--d:0.47"/><circle cx="564" cy="153" r="8" style="--d:0.51"/><circle cx="538" cy="148" r="8" style="--d:0.49"/><circle cx="578" cy="147" r="8" style="--d:0.53"/><circle cx="521" cy="128" r="8" style="--d:0.47"/><circle cx="579" cy="141" r="8" style="--d:0.53"/><circle cx="554" cy="126" r="8" style="--d:0.50"/><circle cx="560" cy="151" r="8" style="--d:0.51"/><circle cx="518" cy="134" r="8" style="--d:0.47"/><circle cx="562" cy="137" r="8" style="--d:0.51"/><circle cx="533" cy="149" r="8" style="--d:0.48"/><circle cx="558" cy="146" r="8" style="--d:0.51"/><circle cx="549" cy="154" r="8" style="--d:0.50"/></svg><span class="lb"><span lang="it">74 tra Paesi e territori</span><span lang="en">74 countries and territories</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri la mappa</span><span lang="en">Open the map</span></span></button><span class="plus" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 1v16M1 9h16"/></svg></span>
+    <div class="in sheet gut"><h3 id="d11" class="vh"><span lang="it">Mappa dei Paesi e territori visitati</span><span lang="en">Map of the countries and territories visited</span></h3><p class="big" style="margin-right:100px"><span lang="it">74&nbsp;tra Paesi e&nbsp;territori, e&nbsp;una&nbsp;mappa senza terre: ci&nbsp;sono solo i&nbsp;posti dove sono&nbsp;stato.</span><span lang="en">74&nbsp;countries and territories, and a&nbsp;map with no&nbsp;land: only&nbsp;the&nbsp;places I've&nbsp;been&nbsp;to.</span></p><p class="where" aria-live="off"><b id="wN"></b><span id="wC"></span></p><svg class="map" id="map" viewBox="90 0 960 620" role="img" aria-label="Mappa dei Paesi e territori visitati"></svg></div></section>
+  <section class="t" data-ph="06-signpost" style="--h:2;--p:34% 50%;--sh:var(--deep)"><img class="tn cv" src="mosaic/signpost.webp" alt="Un palo di cartelli con le distanze in miglia" data-it="Un palo di cartelli con le distanze in miglia" data-en="A signpost with distances in miles" loading="lazy" decoding="async"><span class="lb">Tristan da Cunha</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Tristan da Cunha</span><span lang="en">Open Tristan da Cunha</span></span></button>
+    <div class="in cap gut"><div><h3 id="d12">Tristan da Cunha</h3><p><span lang="it">A&nbsp;Tristan da&nbsp;Cunha si&nbsp;arriva dopo tre&nbsp;giorni di&nbsp;mare, se&nbsp;le&nbsp;onde lasciano scendere i&nbsp;gommoni. Ci&nbsp;sono riuscito.</span><span lang="en">Tristan da&nbsp;Cunha is&nbsp;three days away by&nbsp;sea, if&nbsp;the waves let the dinghies land. I&nbsp;made it.</span></p></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="03-headland" style="--w:2;--mw:1;--p:70% 50%"><img class="tn cv" src="mosaic/headland.webp" alt="Una torre in cima a un promontorio sul mare, sotto un cielo rosa" data-it="Una torre in cima a un promontorio sul mare, sotto un cielo rosa" data-en="A tower on top of a headland by the sea, under a pink sky" loading="lazy" decoding="async"><span class="lb"><span lang="it">Isola di Man</span><span lang="en">Isle of Man</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Isola di Man</span><span lang="en">Open Isle of Man</span></span></button>
+    <div class="in cap gut"><div><h3 id="d13"><span lang="it">Isola di Man</span><span lang="en">Isle of Man</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="04-lenin" style="--bg:var(--mint);--ih:104%;--ix:23%;--iy:6%"><img class="tn cut" src="mosaic/lenin.webp" alt="Una statua di Lenin davanti a un palazzo del governo" data-it="Una statua di Lenin davanti a un palazzo del governo" data-en="A statue of Lenin in front of a government building" loading="lazy" decoding="async"><span class="lb">Transnistria</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Transnistria</span><span lang="en">Open Transnistria</span></span></button>
+    <div class="in cap gut"><div><h3 id="d14">Transnistria</h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="07-new-york" style="--mw:1"><img class="tn cv" src="mosaic/new-york.webp" alt="Un'auto della polizia di traverso su un viale fra i palazzi" data-it="Un'auto della polizia di traverso su un viale fra i palazzi" data-en="A police car sideways across an avenue lined with buildings" loading="lazy" decoding="async"><span class="lb">New York</span><button type="button" class="hit"><span class="vh"><span lang="it">Apri New York</span><span lang="en">Open New York</span></span></button>
+    <div class="in cap gut"><div><h3 id="d15">New York</h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t" data-ph="09-hills" style="--w:2;--sh:var(--coral)"><img class="tn cv" src="mosaic/hills.webp" alt="Colline brulle con striature rosse, sotto un cielo turchese" data-it="Colline brulle con striature rosse, sotto un cielo turchese" data-en="Bare hills with red streaks, under a turquoise sky" loading="lazy" decoding="async"><span class="lb"><span lang="it">Azerbaigian</span><span lang="en">Azerbaijan</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Azerbaigian</span><span lang="en">Open Azerbaijan</span></span></button>
+    <div class="in cap gut"><div><h3 id="d16"><span lang="it">Azerbaigian</span><span lang="en">Azerbaijan</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t tx" id="altro" style="--w:2;--bg:var(--deep);--fg:var(--on-deep);--sh:var(--mint)"><h2><span lang="it">Tutto il&nbsp;resto</span><span lang="en">Everything else</span></h2><p><span lang="it">Grafica, testi, suono, lingue. </span><span lang="en">Graphics, copy, sound, languages. </span></p><button type="button" class="hit"><span class="vh"><span lang="it">Apri Tutto il&nbsp;resto</span><span lang="en">Open Everything else</span></span></button><span class="plus" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 1v16M1 9h16"/></svg></span>
+    <div class="in sheet gut"><h3 id="d17"><span lang="it">Tutto il&nbsp;resto</span><span lang="en">Everything else</span></h3><p class="big"><span lang="it"><span class="st">Grafica, testi, suono, lingue. </span><span class="st">Sono un&nbsp;umanista che ama la&nbsp;logica e&nbsp;la&nbsp;tecnologia.</span></span><span lang="en"><span class="st">Graphics, copy, sound, languages. </span><span class="st">I'm&nbsp;a&nbsp;humanist who loves logic and technology.</span></span></p><ul class="rows"><li><b><span lang="it">Consulenza AI</span><span lang="en">AI consulting</span></b><p><span lang="it"><span class="st">Gli agenti delle principali piattaforme al&nbsp;lavoro sugli stessi progetti, senza intralciarsi.</span></span><span lang="en"><span class="st">Agents from the main platforms working on&nbsp;the same projects without getting in&nbsp;each other's&nbsp;way.</span></span></p></li><li><b><span lang="it">Regia e&nbsp;sceneggiatura</span><span lang="en">Film direction and&nbsp;screenwriting</span></b><p><span lang="it"><span class="st">Diploma. </span><span class="st">La&nbsp;tecnologia al&nbsp;servizio dell'arte, e&nbsp;viceversa.</span></span><span lang="en"><span class="st">Diploma. </span><span class="st">Technology in&nbsp;the service of&nbsp;art, and&nbsp;vice&nbsp;versa.</span></span></p></li><li><b><span lang="it">Informatica</span><span lang="en">Computer science</span></b><p><span lang="it"><span class="st">Laurea. </span><span class="st">Serve a&nbsp;capire che cosa scrivono gli agenti.</span></span><span lang="en"><span class="st">Degree. </span><span class="st">It&nbsp;helps me&nbsp;understand what the agents write.</span></span></p></li><li><b><span lang="it">Lingue</span><span lang="en">Languages</span></b><p><span lang="it"><span class="st">Italiano madrelingua, inglese C1. </span><span class="st">Capisco spagnolo e&nbsp;francese, leggo hiragana e&nbsp;katakana.</span></span><span lang="en"><span class="st">Native Italian, C1 English. </span><span class="st">I&nbsp;understand Spanish and French, and read hiragana and katakana.</span></span></p></li><li><b>Digital experience specialist</b><p><span lang="it"><span class="st">Il&nbsp;lavoro di&nbsp;tutti i&nbsp;giorni.</span></span><span lang="en"><span class="st">The day job.</span></span></p></li></ul></div></section>
+  <section class="t" data-ph="02-pagoda" style="--w:2;--sh:var(--teal);--p:50% 40%"><img class="tn cv" src="mosaic/pagoda.webp" alt="Una pagoda rossa fra gli alberi di un bosco" data-it="Una pagoda rossa fra gli alberi di un bosco" data-en="A red pagoda among the trees of a wood" loading="lazy" decoding="async"><span class="lb"><span lang="it">Giappone</span><span lang="en">Japan</span></span><button type="button" class="hit"><span class="vh"><span lang="it">Apri Giappone</span><span lang="en">Open Japan</span></span></button>
+    <div class="in cap gut"><div><h3 id="d18"><span lang="it">Giappone</span><span lang="en">Japan</span></h3></div><nav><button type="button" class="pill go" data-step="-1"><span class="vh"><span lang="it">Foto precedente</span><span lang="en">Previous photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 2L4 9l7 7"/></svg></button><button type="button" class="pill go" data-step="1"><span class="vh"><span lang="it">Foto successiva</span><span lang="en">Next photo</span></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 2l7 7-7 7"/></svg></button></nav></div></section>
+  <section class="t tx say talk-links" id="contatti" style="--w:4;--mw:2;--mh:1;--bg:var(--coral);--fg:var(--on-coral);--sh:var(--teal)"><h2><span lang="it">Scrivimi</span><span lang="en">Write to me</span></h2><p><span lang="it"><span class="st">Per consulenze e&nbsp;collaborazioni scrivimi. </span><span class="st">Sono aperto a&nbsp;proposte. </span><span class="st">Roccobot è&nbsp;un&nbsp;soprannome di&nbsp;25&nbsp;anni&nbsp;fa, e&nbsp;rispondo di&nbsp;persona.</span></span><span lang="en"><span class="st">For consulting and&nbsp;collaborations, write to&nbsp;me. </span><span class="st">I'm&nbsp;open to&nbsp;offers. </span><span class="st">Roccobot is&nbsp;a&nbsp;25-year-old nickname, and I&nbsp;answer in&nbsp;person.</span></span></p><ul><li><a href="mailto:roccobot@duck.com">roccobot@duck.com</a></li><li><a href="https://t.me/roccobot">Telegram</a></li><li><a href="https://instagram.com/roccobot">Instagram</a></li><li><a href="https://github.com/Roccobot">GitHub</a></li><li><a lang="it" href="cv/Rocco-Casadei-CV-it.pdf">Curriculum</a><a lang="en" href="cv/Rocco-Casadei-CV-en.pdf">Résumé</a></li></ul><small class="ver" id="ver"></small></section>
+</div>
 </main>
+
+<dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='1.02';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.00';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
-{const f=document.querySelector('.open .face').cloneNode(true);f.querySelector('clipPath').id='fc2';f.querySelector('[clip-path]').setAttribute('clip-path','url(#fc2)');document.querySelector('#contatti .talk').prepend(f);} /* the closing shows the same portrait */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
 const css = c => `rgb(${c.map(v=>Math.round(v)).join(',')})`;
@@ -311,12 +305,9 @@ const bez = (x1,y1,x2,y2) => p => { if(p<=0)return 0; if(p>=1)return 1; let lo=0
   for(let i=0;i<22;i++){ const x=3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t; if(x<p)lo=t; else hi=t; t=(lo+hi)/2; }
   return 3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t; };
 const IO = bez(.78,0,.14,1), OUT = bez(.16,1,.3,1);
-const wave = (t,per) => { const p=(t/per)%2; return p<1 ? IO(Math.min(1,p*1.35)) : 1-IO(Math.min(1,(p-1)*1.35)); };
 
 /* ---------- shapes: q = quad with corner radii, a = stroked arc with tails ---------- */
 const q = (x,y,w,h,f,o={}) => ({x,y,w,h,t:1,rot:0,op:1,f,r1:0,r2:0,r3:0,r4:0,...(o.r!=null?{r1:o.r,r2:o.r,r3:o.r,r4:o.r}:{}),...o,r:undefined});
-const disc = (x,y,d,f,o) => q(x,y,d,d,f,{r:d/2,...o});
-const half = (x,y,w,f,o) => q(x,y,w,w/2,f,{r1:w/2,r2:w/2,...o});
 const a = (x,y,R,sw,s,e,f,o={}) => ({x,y,R,sw,s,e,L:0,op:1,f,...o});
 
 function quadPath(S){
@@ -345,24 +336,8 @@ function arcPath(S){
   return d+(sw>359.9?'Z':'');
 }
 
-/* ---------- scenes: turquoise and coral only, taking turns ---------- */
-const TINT={
- light:[
-  {bg:'#43b59e',ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b',d:'#93d8c8'},
-  {bg:'#ff7a66',ink:'#2a0d08',a:'#fcfbf8',b:'#00727b',c:'#2a0d08',d:'#ffb3a6'},
-  {bg:'#00727b',ink:'#fcfbf8',a:'#43b59e',b:'#ff6c57',c:'#003f45',d:'#4fa3a9'},
-  {bg:'#ff7a66',ink:'#2a0d08',a:'#fcfbf8',b:'#00727b',c:'#2a0d08',d:'#ffb3a6'},
-  {bg:'#a3ddd0',ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b',d:'#d5f1ea'},
-  {bg:'#ffc6bc',ink:'#2a0d08',a:'#43b59e',b:'#ff5f4a',c:'#00727b',d:'#ffe5e0'},
-  {bg:'#43b59e',ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b',d:'#93d8c8'}],
- dark:[
-  {bg:'#0d3a33',ink:'#e9fff8',a:'#43b59e',b:'#ff6c57',c:'#1d8a92',d:'#1f5b50'},
-  {bg:'#4a1a12',ink:'#ffe7e2',a:'#ffb3a6',b:'#43b59e',c:'#ffe7e2',d:'#7c3a2f'},
-  {bg:'#062c31',ink:'#eafcff',a:'#43b59e',b:'#ff6c57',c:'#00727b',d:'#17545b'},
-  {bg:'#4a1a12',ink:'#ffe7e2',a:'#ffb3a6',b:'#43b59e',c:'#ffe7e2',d:'#7c3a2f'},
-  {bg:'#0d3a33',ink:'#e9fff8',a:'#43b59e',b:'#ff6c57',c:'#1d8a92',d:'#1f5b50'},
-  {bg:'#34120d',ink:'#ffe7e2',a:'#43b59e',b:'#ff6c57',c:'#1d8a92',d:'#6b3026'},
-  {bg:'#0d3a33',ink:'#e9fff8',a:'#43b59e',b:'#ff6c57',c:'#1d8a92',d:'#1f5b50'}]};
+/* ---------- the opening: turquoise and coral only ---------- */
+const TINT={light:{bg:'#43b59e',ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b'},dark:{bg:'#0d3a33',ink:'#e9fff8',a:'#43b59e',b:'#ff6c57',c:'#1d8a92'}};
 const ORDER=['O1','Ts','Rl','Bs','Rs','Tb','C1','C2','O3','Rb','Bu','Bl','O2'];
 const LETTER={Rs:0,Rb:0,Rl:0,O1:1,C1:2,C2:3,O2:4,Bs:5,Bu:5,Bl:5,O3:6,Tb:7,Ts:7};
 let W=1600,H=900,tall=false;
@@ -379,76 +354,42 @@ function nameScene(){
   const o={...R(0),O1:O(226,'b'),C1:C(530),C2:C(816),O2:O(1106,'a'),...B(1416),O3:O(1642,'c'),...T(1940)};
   const g=Math.max(40,W*.045),k=Math.min((W-2*g)/2170,1.02); return move(o,g+1085*k,H*.43,k,1085,0);
 }
-const art=o=>tall?move(o,W/2,Math.min(H*.33+Math.max(0,H-1400)*.2,760),.93,1130,460):(()=>{const k=Math.min(.98,W*.54/860);return move(o,W-Math.max(50,W*.045)-430*k,470,k,1130,460);})();
-const dot=(x,y,d,f)=>a(x,y,d/4,d/2,-90,359.99,f);            /* a ring so thick that it reads as a disc */
-const SC=[
- nameScene,
- ()=>art({O1:a(930,300,150,60,-90,359.99,'d'),C1:a(930,300,150,60,-90,250,'a'),C2:a(1390,210,66,38,45,270,'b'),O2:a(1390,400,72,24,-90,359.99,'c'),O3:dot(1390,400,66,'c'),
-   Ts:q(1130,570,720,28,'d',{r:14}),Rl:disc(1300,570,100,'b'),Rs:q(930,745,320,92,'ink',{r:46}),Bs:q(1380,745,200,104,'c',{r:52}),Tb:disc(1428,745,76,'bg'),Rb:dot(1140,745,24,'ink'),Bu:dot(1185,745,24,'d'),Bl:dot(1230,745,24,'d')}),
- ()=>art({O3:a(1130,480,338,14,-90,359.99,'d'),O1:a(1130,480,286,54,-90,359.99,'ink'),C1:a(1130,480,220,44,45,270,'a'),C2:a(1130,480,163,44,225,270,'c'),O2:dot(1130,480,190,'b'),Rb:a(1130,480,113,18,200,80,'d'),Bu:a(1130,480,395,14,-30,60,'d'),Bl:a(1130,480,395,14,150,60,'d'),
-   Tb:q(1130,98,200,46,'ink'),Rl:disc(1480,130,72,'b'),Rs:disc(1130,480,20,'b'),Bs:disc(1130,480,20,'b'),Ts:disc(1130,480,20,'b')}),
- ()=>art({O1:a(1130,400,270,50,-90,359.99,'d'),C1:a(1130,400,270,50,-90,130,'ink'),Rl:q(1160,400,230,230,'a',{t:0,rot:90}),Ts:q(1130,800,800,22,'d',{r:11}),Rs:q(830,800,200,22,'ink',{r:11}),O3:dot(930,800,66,'ink'),
-   C2:a(800,160,60,34,45,270,'b'),Rb:a(1460,160,60,34,45,270,'b'),O2:dot(1130,400,40,'a'),Bs:disc(1130,400,20,'a'),Bu:dot(1130,400,20,'a'),Bl:dot(1130,400,20,'a'),Tb:disc(1130,400,20,'a')}),
- ()=>art({O1:dot(1180,330,340,'b'),O3:dot(1180,330,60,'b'),Rl:q(1400,465,330,210,'c',{t:0}),Bs:q(890,505,220,130,'c',{t:0}),Rs:q(880,190,190,44,'d',{r:22}),Tb:q(1440,140,140,36,'d',{r:18}),
-   C1:a(810,640,64,40,180,180,'a'),C2:a(938,640,64,40,0,180,'a'),O2:a(1066,640,64,40,180,180,'a'),Rb:a(1194,640,64,40,0,180,'a'),Bu:a(1322,640,64,40,180,180,'a'),Bl:a(1450,640,64,40,0,180,'a'),Ts:q(1130,800,860,40,'ink')}),
- ()=>art({O2:dot(790,460,150,'b'),O1:a(790,460,150,46,-45,90,'ink'),C1:a(790,460,226,46,-45,90,'a'),C2:a(790,460,302,46,-45,90,'c'),O3:a(790,460,378,46,-45,90,'d'),Rb:dot(790,460,40,'b'),Bu:dot(790,460,40,'b'),Bl:dot(790,460,40,'b'),
-   Rs:q(1250,460,44,210,'ink',{r:22}),Bs:q(1322,460,44,350,'a',{r:22}),Ts:q(1394,460,44,430,'ink',{r:22}),Tb:q(1466,460,44,300,'c',{r:22}),Rl:q(1538,460,44,170,'b',{r:22})}),
- nameScene];
 const swing=(k,S,t)=>{const i=LETTER[k],p=((t*.32)-i*.07)%1.6,e=p>0&&p<1?Math.sin(Math.PI*IO(p)):0;S.y-=e*(tall?26:34);if(k==='C1')S.s+=360*IO(Math.min(1,Math.max(0,(t%7)-1)/1.8));if(k==='C2')S.s-=360*IO(Math.min(1,Math.max(0,(t%7)-1.25)/1.8));};
-const sc=()=>tall?.93:Math.min(.98,W*.54/860);
-const IDLE=[swing,
- (k,S,t)=>{const z=wave(t,1.1),m=sc();if(k==='Rl')S.x-=430*z*m;if(k==='C1')S.e-=170*z;if(k==='C2')S.s+=t*230;if(k==='Tb')S.x-=96*m*wave(t+.4,1.4);if(k==='O3'){S.R*=1-wave(t,1.6)*.999;S.sw=S.R*2;}},
- (k,S,t)=>{const z=wave(t,1),m=sc();if(k==='C1')S.s+=z*200;if(k==='C2')S.s-=z*260;if(k==='O2'){S.R*=1+.4*z;S.sw=S.R*2;}if(k==='Rb')S.s+=z*60;if(k==='Bu'||k==='Bl')S.s+=t*14;if(k==='Tb')S.y+=12*z*m;},
- (k,S,t)=>{const p=Math.min(1,t/9),m=sc();if(k==='C1')S.e+=229*p;if(k==='C2'||k==='Rb')S.s+=t*150;if(k==='O3')S.x+=560*p*m;if(k==='Rs'){S.w+=560*p*m;S.x+=280*p*m;}if(k==='Rl'){const b=1+.05*Math.sin(t*3);S.w*=b;S.h*=b;}},
- (k,S,t)=>{const m=sc(),d=22*Math.sin(t*1.6)*m;if(k==='O1'||k==='O3')S.y+=120*m*IO(Math.min(1,t/3.2));if(['C1','C2','O2','Rb','Bu','Bl'].includes(k)){S.x+=d;S.y+=8*Math.sin(t*3.2)*m;}if(k==='Rs')S.x+=Math.sin(t*.7)*50*m;if(k==='Tb')S.x-=Math.sin(t*.6)*60*m;},
- (k,S,t)=>{const i={O1:0,C1:1,C2:2,O3:3}[k],m=sc();if(i!=null){const b=Math.max(0,Math.sin(t*3.4-i*.9));S.sw*=.45+.75*b;}if(k==='O2'){const b=1+.16*Math.max(0,Math.sin(t*3.4+.8));S.R*=b;S.sw=S.R*2;}const j={Rs:0,Bs:1,Ts:2,Tb:3,Rl:4}[k];if(j!=null)S.h=Math.max(S.w,S.h*(.74+.3*Math.sin(t*(2.6+j*.45)+j*1.7)));},
- swing];
 
 /* ---------- player ---------- */
-let scene=-1,st={},t0=0,bgNow=null,wp=null,covered=false,px=-9999,py=-9999,push={};
+let st={},t0=0,covered=false,px=-9999,py=-9999,push={};
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
-const tint=s=>TINT[isDark()?'dark':'light'][s];
+const tint=()=>TINT[isDark()?'dark':'light'];
 const mk=(n,at={})=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);return e;};
-const bgR=mk('rect',{x:-50,y:-50,width:6000,height:6000}),wipe=mk('circle',{r:0}),g=mk('g'),nodes={};
-svg.append(bgR,wipe,g); for(const k of ORDER){nodes[k]=mk('path');g.append(nodes[k]);push[k]=[0,0];}
-const texts=[...document.querySelectorAll('[data-scene]')].map(s=>[...s.querySelectorAll('.txt')]);
-function go(s,jump,first){
-  const same=s===scene;scene=s;const now=performance.now(),Cc=tint(s),set=SC[s]();t0=now;
-  ORDER.forEach((k,i)=>{const to=set[k];to.col=hex(Cc[to.f]);let cur=st[k]&&st[k].cur;
-    if(first&&!still){cur={...to};if(to.R!=null){cur.e=.01;cur.L=0;cur.s=to.s-200;}else cur[k==='Tb'?'w':'h']=0;}
-    st[k]={from:jump||!cur?to:{...cur},to,cur:cur||{...to},d:jump?0:first?LETTER[k]*90:i*28,n:jump?1:first?1300:1250+i*14,bend:first||same?0:(i%2?1:-1)*.15};});
-  const nb=hex(Cc.bg);
-  if(jump||!bgNow){bgNow=nb;wp=null;wipe.setAttribute('r',0);}
-  else if(css(nb)!==css(bgNow)||wp){const o=st.O1.cur;if(wp)bgNow=wp.col;wp={col:nb,t:now,x:o.x,y:o.y};}
-  root.style.setProperty('--stage-ink',Cc.ink);
-  texts.forEach((l,i)=>l.forEach(e=>e.classList.toggle('on',i===s)));$('hero').classList.toggle('on',s===0||s===6);
-  place();
+const bgR=mk('rect',{x:-50,y:-50,width:6000,height:6000}),g=mk('g'),nodes={};
+svg.append(bgR,g); for(const k of ORDER){nodes[k]=mk('path');g.append(nodes[k]);push[k]=[0,0];}
+/* first: the letters draw themselves; later calls only change tints and sizes */
+function go(first){
+  const now=performance.now(),Cc=tint(),set=nameScene();t0=first?now:t0;
+  ORDER.forEach(k=>{const to=set[k];to.col=hex(Cc[to.f]);let from=to;
+    if(first&&!still){from={...to};if(to.R!=null){from.e=.01;from.L=0;from.s=to.s-200;}else from[k==='Tb'?'w':'h']=0;}
+    st[k]={from,to,d:LETTER[k]*90};});
+  bgR.setAttribute('fill',Cc.bg);root.style.setProperty('--stage-ink',Cc.ink);
+  document.querySelectorAll('.first .txt').forEach(e=>e.classList.add('on'));place();
 }
 /* Rocco above the nickname, Casadei below it: read together they give the full name */
 function place(){ const set=nameScene(),u=innerHeight/H,L=Math.min(...['Rs'].map(k=>set[k].x-set[k].w/2)),top=set.Rs.y-set.Rs.h/2,bot=set.Ts.y+set.Ts.h/2,right=set.Tb.x+set.Tb.w/2;
   const n1=$('n1'),n2=$('n2');n1.style.left=L*u+'px';n1.style.bottom=innerHeight-top*u+Math.max(innerHeight*.022,(tall?34:42)*u)+'px';n2.style.right=innerWidth-right*u+'px';n2.style.top=bot*u+innerHeight*.022+'px'; }
-const SKIP=new Set(['f','col']);
 function frame(now){
   requestAnimationFrame(frame);
-  if(covered&&!wp&&now-t0>2200)return;
+  if(covered)return;
   const el=now-t0,u=H/innerHeight;
-  if(wp){const p=Math.min(1,(now-wp.t)/1200);wipe.setAttribute('cx',wp.x);wipe.setAttribute('cy',wp.y);wipe.setAttribute('r',Math.hypot(W,H)*IO(p));wipe.setAttribute('fill',css(wp.col));if(p>=1||still){bgNow=wp.col;wp=null;wipe.setAttribute('r',0);}}
-  bgR.setAttribute('fill',css(bgNow));
   for(const k of ORDER){
-    const s=st[k],p=still?1:Math.max(0,Math.min(1,(el-s.d)/s.n)),e=IO(p);let F=s.from,S={...s.to};
-    if((F.R!=null)!==(S.R!=null))F=S;
-    for(const n in s.to){if(SKIP.has(n)||s.to[n]===undefined)continue;const f=F[n]??s.to[n];S[n]=f+(s.to[n]-f)*e;}
-    S.col=s.from.col.map((v,i)=>v+(s.to.col[i]-v)*e);
-    const dx=s.to.x-F.x,dy=s.to.y-F.y,b=Math.sin(Math.PI*e)*s.bend;S.x-=dy*b;S.y+=dx*b*.8;
-    if(!still&&el>1700)IDLE[scene](k,S,(el-1700)/1000);
-    s.cur=S;
+    const s=st[k],p=still?1:Math.max(0,Math.min(1,(el-s.d)/1300)),e=IO(p),F=s.from,S={...s.to};
+    for(const n in S)if(typeof S[n]==='number')S[n]=F[n]+(S[n]-F[n])*e;
+    if(!still&&el>1700)swing(k,S,(el-1700)/1000);
     let ox=0,oy=0;
-    if(!still&&(scene===0||scene===6)){const vx=S.x-px*u,vy=S.y-py*u,d=Math.hypot(vx,vy)||1,f=Math.max(0,1-d/230);ox=vx/d*f*f*70;oy=vy/d*f*f*70;}
+    if(!still){const vx=S.x-px*u,vy=S.y-py*u,d=Math.hypot(vx,vy)||1,f=Math.max(0,1-d/230);ox=vx/d*f*f*70;oy=vy/d*f*f*70;}
     const P=push[k];P[0]+=(ox-P[0])*.12;P[1]+=(oy-P[1])*.12;
     let tr=`translate(${(S.x+P[0]).toFixed(2)} ${(S.y+P[1]).toFixed(2)})`;const n=nodes[k];
     if(S.R!=null){n.setAttribute('d',arcPath(S));n.setAttribute('fill','none');n.setAttribute('stroke',css(S.col));n.setAttribute('stroke-width',S.e<.5?0:Math.max(0,S.sw).toFixed(2));}
-    else{n.setAttribute('d',quadPath(S));n.setAttribute('fill',css(S.col));if(S.rot)tr+=`rotate(${S.rot.toFixed(2)})`;}
+    else{n.setAttribute('d',quadPath(S));n.setAttribute('fill',css(S.col));}
     n.setAttribute('transform',tr);
   }
 }
@@ -459,50 +400,73 @@ document.addEventListener('pointerleave',()=>{px=py=-9999;});
 document.querySelectorAll('[data-split]').forEach(l=>{const t=l.textContent;l.textContent='';[...t].forEach((c,i)=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i);s.textContent=c;l.append(s);});});
 
 /* ---------- scrolling ---------- */
-const secs=[...document.querySelectorAll('[data-scene]')],pans=[...document.querySelectorAll('.panel')],bar=$('bar');
-function onScroll(){
-  const vh=innerHeight;let s=0;secs.forEach((e,i)=>{if(e.getBoundingClientRect().top<vh*.55)s=i;});
-  let over=false,cov=false;pans.forEach(e=>{const r=e.getBoundingClientRect();if(r.top<34&&r.bottom>34)over=true;if(r.top<=0&&r.bottom>=vh)cov=true;});
-  covered=cov;root.classList.toggle('moved',scrollY>24);bar.classList.toggle('over',over);
-  if(s!==scene)go(s,false,scene<0&&s===0);
-}
+const bar=$('bar'),mos=$('mos');
+function onScroll(){const y=mos.getBoundingClientRect().top;covered=y<=0;root.classList.toggle('moved',scrollY>24);bar.classList.toggle('over',y<34);}
 
 /* ---------- the map: no land, only places ---------- */
 const PL=[['Tristan da Cunha','Tristan da Cunha',-37.1,-12.3],['Svalbard','Svalbard',78.2,15.6],['Isola di Pasqua','Easter Island',-27.1,-109.4],['Transnistria','Transnistria',46.8,29.6],['Georgia del Sud','South Georgia',-54.4,-36.6],['Giappone','Japan',35,135.8],['Groenlandia','Greenland',64.2,-51.7],['Isole Falkland','Falkland Islands',-51.8,-59.5],['Fær Øer','Faroe Islands',62,-6.8],['Azerbaigian','Azerbaijan',40.4,49.9],['Sudafrica','South Africa',-33.9,18.4],['Islanda','Iceland',64.1,-21.9],['Giordania','Jordan',30.3,35.4],['Stati Uniti','United States',40.7,-74],['Isola di Man','Isle of Man',54.2,-4.5],['Argentina','Argentina',-54.8,-68.3],['Georgia','Georgia',41.7,44.8],['Isole Åland','Åland',60.1,19.9],['Tunisia','Tunisia',33.9,9.5],['Cile','Chile',-33.4,-70.7],['Akrotiri','Akrotiri',34.6,33],['Finlandia','Finland',60.2,24.9],['Ceuta','Ceuta',35.9,-5.3],['Russia','Russia',55.8,37.6],['Kosovo','Kosovo',42.7,21.2],['Guernsey','Guernsey',49.5,-2.6],['Turchia','Turkey',41,29],['Scozia','Scotland',56.5,-4.2],['Cipro Nord','Northern Cyprus',35.2,33.7],['Portogallo','Portugal',38.7,-9.1],['Moldavia','Moldova',47,28.9],['Malta','Malta',35.9,14.4],['Norvegia','Norway',60.5,8.5],['Città del Vaticano','Vatican City',41.9,12.5],['Albania','Albania',41.3,19.8],['Irlanda','Ireland',53.4,-8.2],['Paesi Baschi','Basque Country',43.3,-2.9],['Estonia','Estonia',58.6,25],['Gibilterra','Gibraltar',36.1,-5.4],['Serbia','Serbia',44.8,20.5],['Jersey','Jersey',49.2,-2.1],['Grecia','Greece',38,23.7],['Galles','Wales',52.1,-3.8],['Bosnia','Bosnia',43.9,18.4],['Andorra','Andorra',42.5,1.5],['Lettonia','Latvia',56.9,24.6],['Zona ONU di Cipro','Cyprus UN zone',35.1,33.5],['Danimarca','Denmark',56.3,9.5],['Macedonia del Nord','North Macedonia',42,21.4],['San Marino','San Marino',43.9,12.4],['Lituania','Lithuania',55.2,23.9],['Spagna','Spain',40.5,-3.7],['Romania','Romania',45.8,24.2],['Svezia','Sweden',60.1,18.6],['Monaco','Monaco',43.7,7.4],['Montenegro','Montenegro',42.4,19.3],['Inghilterra','England',52.4,-1.2],['Bulgaria','Bulgaria',42.7,23.3],['Lussemburgo','Luxembourg',49.6,6.1],['Polonia','Poland',51.9,19.1],['Cipro','Cyprus',35.1,33.4],['Francia','France',43.3,5.4],['Croazia','Croatia',45.8,16],['Liechtenstein','Liechtenstein',47.1,9.5],['Ungheria','Hungary',47.2,19.5],['Paesi Bassi','Netherlands',52.1,5.3],['Slovacchia','Slovakia',48.7,19.7],['Germania','Germany',52.5,13.4],['Slovenia','Slovenia',46.2,15],['Belgio','Belgium',50.5,4.5],['Repubblica Ceca','Czech Republic',49.8,15.5],['Svizzera','Switzerland',46.8,8.2],['Austria','Austria',47.5,14.6],['Italia','Italy',45.4,12.3]];
 const map=$('map'),X=o=>(o+125)*4,Y=l=>(84-l)*4;
-map.append(mk('path',{d:[60,30,0,-30,-60].map(l=>`M0 ${Y(l)}H1100`).join('')+[-90,-60,-30,0,30,60,90,120].map(o=>`M${X(o)} 0V620`).join('')}));
-const dots=PL.map(p=>{const c=mk('circle',{cx:X(p[3]),cy:Y(p[2]),r:5});map.append(c);return c;});
+const dots=PL.map(p=>{const c=mk('circle',{cx:X(p[3]),cy:Y(p[2]),r:6});map.append(c);return c;});
 const ring=mk('circle',{class:'ring',r:20});map.append(ring);
 let at=0,rp=null,hold=0;
 const num=(v,it)=>Math.abs(v).toFixed(1).replace('.',it?',':'.')+'°';
 function pick(i,user){at=i;const p=PL[i],it=root.dataset.lang==='it';$('wN').textContent=it?p[0]:p[1];$('wC').textContent=num(p[2],it)+(p[2]<0?' S':' N')+'  '+num(p[3],it)+(p[3]<0?(it?' O':' W'):' E');
   const to=[X(p[3]),Y(p[2])],now=performance.now();if(!rp||still){rp={f:to,to,t:now};}else{const e=IO(Math.min(1,(now-rp.t)/900));rp={f:[0,1].map(j=>rp.f[j]+(rp.to[j]-rp.f[j])*e),to,t:now};}if(user)hold=now+6000;}
 /* many places overlap in Europe: the nearest one to the pointer wins */
-map.append(mk('rect',{class:'hit',width:1100,height:620}));
+map.append(mk('rect',{class:'hot',width:1100,height:620}));
 const near=e=>{const r=map.getBoundingClientRect(),k=1100/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let b=-1,d=Math.max(16,22*k);PL.forEach((p,i)=>{const h=Math.hypot(X(p[3])-x,Y(p[2])-y);if(h<d){d=h;b=i;}});if(b<0)return;if(b===at)hold=performance.now()+6000;else pick(b,true);};
 map.addEventListener('pointermove',near);map.addEventListener('click',near);
 (function tour(now){requestAnimationFrame(tour);if(!rp||!now)return;const p=Math.min(1,(now-rp.t)/900),e=IO(p);ring.setAttribute('cx',rp.f[0]+(rp.to[0]-rp.f[0])*e);ring.setAttribute('cy',rp.f[1]+(rp.to[1]-rp.f[1])*e);ring.setAttribute('r',20+14*Math.sin(Math.PI*e));
   if(!still&&now-rp.t>2600&&now>hold){const r=map.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)pick((at+1)%PL.length);}})();
 
-/* ---------- photos: the sheet leaves once the picture is loaded and on screen ---------- */
+/* ---------- mosaic: photos are printed in two colors, the real ones appear under the pointer ---------- */
+const tiles=[...document.querySelectorAll('.t')];
+if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.t[data-ph]').forEach(t=>t.addEventListener('pointerenter',()=>{const i=new Image();i.alt='';i.className='cv co';i.src='photos/'+t.dataset.ph+'.jpg';t.querySelector('.tn').after(i);i.decode().then(()=>{i.offsetWidth;i.classList.add('up');}).catch(()=>i.remove());},{once:true}));
 if(!still&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(l=>{let n=0;l.forEach(v=>{if(!v.isIntersecting)return;const f=v.target,im=f.querySelector('img');io.unobserve(f);f.style.setProperty('--lag',n++*.11+'s');
-    const open=()=>f.classList.remove('wait');if(im.complete)open();else{im.addEventListener('load',open,{once:true});im.addEventListener('error',open,{once:true});}});},{threshold:.2});
-  document.querySelectorAll('.shots figure').forEach(f=>{f.classList.add('wait');io.observe(f);});
+  const io=new IntersectionObserver(l=>{let n=0;l.forEach(v=>{if(!v.isIntersecting)return;io.unobserve(v.target);v.target.style.setProperty('--lag',n++*.07+'s');v.target.classList.remove('pre');});},{threshold:.1});
+  tiles.forEach(t=>{t.classList.add('pre');io.observe(t);});
 }
+
+/* ---------- opening a tile: its content moves into the dialog and goes back when it closes ---------- */
+const dlg=$('dlg'),body=$('dbody'),shots=tiles.filter(t=>t.dataset.ph);let from=null,pushed=false,timer=0;
+const inset=t=>{const r=t.getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.min(m,v));return `${c(r.top,innerHeight)}px ${c(innerWidth-r.right,innerWidth)}px ${c(innerHeight-r.bottom,innerHeight)}px ${c(r.left,innerWidth)}px`;};
+const el=(n,c)=>{const e=document.createElement(n);if(c)e.className=c;return e;};
+function put(t){
+  if(from){const i=body.querySelector('.in');if(i)from.append(i);}
+  from=t;const d=t.dataset,pic=d.ph||d.app;body.textContent='';body.className=pic?'show '+(d.app?'app':''):'';
+  dlg.style.setProperty('--bg',d.ph?'#0b2420':t.style.getPropertyValue('--bg'));dlg.style.setProperty('--fg',d.ph?'#fcfbf8':t.style.getPropertyValue('--fg')||'var(--on-teal)');
+  if(pic){const p=el('div','pic'),i=el('img'),s=t.querySelector('.tn,.ap');i.src=d.ph?'photos/'+d.ph+'.jpg':s.getAttribute('src');i.dataset.it=s.dataset.it;i.dataset.en=s.dataset.en;i.alt=s.alt;p.append(i);body.append(p);}
+  body.append(t.querySelector('.in'));dlg.scrollTop=0;
+}
+function open(t){clearTimeout(timer);if(dlg.open)return;put(t);dlg.style.setProperty('--c',inset(t));dlg.setAttribute('aria-labelledby',body.querySelector('h3').id);dlg.showModal();root.classList.add('lock');dlg.offsetWidth;dlg.classList.add('full');$('dx').focus({preventScroll:true});
+  if(body.querySelector('#map')){rp=null;pick(at);}
+  try{history.pushState({tile:1},'');pushed=true;}catch(e){pushed=false;}}
+function shut(){if(!from||!dlg.classList.contains('full'))return;const t=from,r=t.getBoundingClientRect();
+  if(r.bottom<80||r.top>innerHeight-80)t.scrollIntoView({block:'center',behavior:'instant'});
+  t.classList.remove('pre');dlg.style.setProperty('--c',inset(t));dlg.classList.remove('full');
+  timer=setTimeout(()=>{const i=body.querySelector('.in');if(i)t.append(i);body.textContent='';from=null;dlg.close();root.classList.remove('lock');t.querySelector('.hit').focus({preventScroll:true});},still?0:760);}
+/* the back gesture closes the tile too */
+const leave=()=>{if(pushed){pushed=false;history.back();}else shut();};
+addEventListener('popstate',()=>{pushed=false;shut();});
+tiles.forEach(t=>{const h=t.querySelector('.hit');if(h)h.onclick=()=>open(t);});
+$('dx').onclick=leave;dlg.addEventListener('cancel',e=>{e.preventDefault();leave();});
+const step=n=>{if(from&&from.dataset.ph){put(shots[(shots.indexOf(from)+n+shots.length)%shots.length]);dlg.setAttribute('aria-labelledby',body.querySelector('h3').id);}};
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){const n=+b.dataset.step;step(n);body.querySelector(`[data-step="${n}"]`).focus({preventScroll:true});}});
+let sx=null,sy=0;dlg.addEventListener('touchstart',e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY;},{passive:true});
+dlg.addEventListener('touchend',e=>{if(sx==null)return;const c=e.changedTouches[0],dx=c.clientX-sx;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(c.clientY-sy))step(dx<0?1:-1);sx=null;},{passive:true});
 
 /* ---------- language and theme: nothing is stored, a reload goes back to the system ---------- */
 function label(){const it=root.dataset.lang==='it',l=$('bL'),t=$('bT');l.textContent=it?'EN':'IT';l.title=it?'English (L)':'Italiano (L)';l.setAttribute('aria-label',l.title);t.title=it?(isDark()?'Tema chiaro (T)':'Tema scuro (T)'):(isDark()?'Light theme (T)':'Dark theme (T)');t.setAttribute('aria-label',t.title);}
 function lang(v){root.dataset.lang=v;root.lang=v;label();pick(at);document.querySelectorAll('[data-it]').forEach(e=>{e.alt=e.dataset[v];});}
 function theme(){root.dataset.theme=isDark()?'light':'dark';}
 $('bL').onclick=()=>lang(root.dataset.lang==='it'?'en':'it');$('bT').onclick=theme;
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const k=e.key.toLowerCase();if(k==='l')$('bL').click();if(k==='t')theme();});
-const repaint=()=>{label();if(scene>=0)go(scene);};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);const k=e.key.toLowerCase();if(k==='l')$('bL').click();if(k==='t')theme();});
+const repaint=()=>{label();go();};
 mq.addEventListener('change',repaint);new MutationObserver(repaint).observe(root,{attributes:true,attributeFilter:['data-theme']});
 lang((navigator.language||'it').toLowerCase().startsWith('it')?'it':'en');
-measure();onScroll();
+measure();go(true);onScroll();
 addEventListener('scroll',onScroll,{passive:true});
-let rw=innerWidth;addEventListener('resize',()=>{measure();go(scene,true);onScroll();});
+addEventListener('resize',()=>{measure();go();onScroll();});
 requestAnimationFrame(frame);
 })();
 </script>
