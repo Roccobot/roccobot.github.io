@@ -19,14 +19,14 @@ design system. It is a service page of the `Roccobot/roccobot.github.io` hub, in
   wordmark (`wordmark/`), the animated logo (`logo-anim/`), the name in giant letters
   (`letters/`), the identity sheet (`identity/`) and the AIV icon (`icons/`);
 - `design/build/`, the generator: `build.py` with `template.html` and `contrast.py`, `assets.py`
-  for the mark files, and the browser check `check.cjs` with `fonts.py`.
+  and `bold.py` for the mark files, and the browser check `check.cjs` with `fonts.py`.
 
 Every file can also be read without cloning the hub, at the page address followed by the path
 (<https://roccobot.github.io/design/tokens.json>).
 
 - **How it changes**: edit the tokens, the manual or the template, run `design/build/build.py`
-  (and `design/build/assets.py` for the mark files), then `design/build/fonts.py` and
-  `design/build/check.cjs` for the check, and commit everything together. The page
+  (and `design/build/bold.py`, then `design/build/assets.py`, for the mark files), then
+  `design/build/fonts.py` and `design/build/check.cjs` for the check, and commit everything together. The page
   (`design/index.html`) is never edited by hand. `design/build/brandcheck.py` compares the
   paths of the icon, the wordmark, the sheet and the giant letters with the other copies of the
   same drawing, `hub/` included, and runs after every change to those files. `check.cjs` takes a
@@ -70,7 +70,9 @@ Every file can also be read without cloning the hub, at the page address followe
 Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always used from the original file.
 
 - **Never modified**: the path is never redrawn, rounded, distorted or matched to other glyphs,
-  not even where a product rule prescribes it for every other drawing. Only its color changes.
+  not even where a product rule prescribes it for every other drawing. Only its color changes. The
+  only thicker version is the one that goes with the name in giant letters (§ 'The icon, the
+  wordmark and the watermark').
 - **Allowed colors**: `marchio` (turquoise) on the dark background, at 6.93, the main form;
   turquoise on the light background, at 2.43 (2.06 on `servizio-fondo`, the light background of
   card-based pages), large only; `contenuto-su-accento` on turquoise, at 5.19; mint
@@ -129,6 +131,25 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   - `roccobot-letters.svg` is the original, for the turquoise background; `assets.py` writes
     `roccobot-letters-dark.svg`, for the dark theme. They hold the thirteen pieces, without the two
     words.
+- **The sign before the giant name** (`design/assets/letters/`): the thicker sign, which lives only
+  before ROCCOBOT in giant letters, as in the header of roccobot.me. Everywhere else the original
+  sign is used.
+  - **The shape doesn't change**: every edge of the original path moves outward by the same amount,
+    so angles, curves and cuts stay the same. The thickness gives the sign the same visual weight as
+    the letters, that is the same share of its box covered; at the full thickness of the letters the
+    inner spaces would almost close.
+  - It is exactly as tall as the letters, and its distance from the R is about half a word space.
+    The measures are the constants of `design/build/bold.py`.
+  - **One color only**, the one of the second O (`mosaico-lettera-chiara`): light on turquoise,
+    turquoise on dark.
+  - `bold.py` writes `tian-bold.svg`, the sign alone, and `roccobot-lockup.svg`, the sign with the
+    name; `roccobot-outline.svg` is the name as closed outlines, for where it stands still. They are
+    for turquoise, and `assets.py`, which runs next, writes their `-dark` versions for dark
+    backgrounds. `brandcheck.py` computes the sign again from the original and compares it with the
+    files.
+  - `roccobot-lockup-dark.png` is the sign with the name as a transparent PNG, 2500 px wide, for the
+    services that don't take SVG: it is the logo in the header of roccobot.me, on Squarespace. No
+    script writes it: if the drawing changes, it is made again at the same size and uploaded again.
 - **The watermark**: a photograph is signed by the watermark, not by the mark. It is the sign
   with the name and the year (`ROCCOBOT '25`) or with the domain (`ROCCOBOT.ME`), in gray
   `#BABABA` at 60%, never in the accent. The identity sheet (`design/assets/identity/`) puts

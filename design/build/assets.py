@@ -49,10 +49,12 @@ on_dark = word.replace('<g id="Roccobot_Titolo" opacity=".6">', '<g id="Roccobot
 (out / 'wordmark' / 'roccobot-wordmark-reverse.svg').write_text(on_dark, encoding='utf-8')
 (out / 'wordmark' / 'roccobot-wordmark-oncolor.svg').write_text(
     on_dark.replace('fill="#43b59e" fill-rule="evenodd"', 'fill="#ebfff7" fill-rule="evenodd"'), encoding='utf-8')
-# the giant letters: the drawing is on turquoise, and the cut for the dark theme swaps its four fills
-letters = (out / 'letters' / 'roccobot-letters.svg').read_text(encoding='utf-8')
+# the giant letters: every drawing is on turquoise, and the cut for the dark theme swaps its fills
+# (tian-bold.svg and roccobot-lockup.svg come from bold.py, which runs first)
 night = {'#0b2420': '#e9fff8', '#fcfbf8': '#43b59e', '#ff5f4a': '#ff6c57', '#00727b': '#1d8a92', '#43b59e': '#0d3a33'}
-(out / 'letters' / 'roccobot-letters-dark.svg').write_text(
-    re.sub(r'#(?:0b2420|fcfbf8|ff5f4a|00727b|43b59e)', lambda m: night[m.group(0)], letters).replace('on turquoise', 'on dark green'),
-    encoding='utf-8')
+for name in ('roccobot-letters', 'roccobot-outline', 'tian-bold', 'roccobot-lockup'):
+    drawing = (out / 'letters' / f'{name}.svg').read_text(encoding='utf-8')
+    (out / 'letters' / f'{name}-dark.svg').write_text(
+        re.sub(r'#(?:0b2420|fcfbf8|ff5f4a|00727b|43b59e)', lambda m: night[m.group(0)], drawing).replace('on turquoise', 'on dark green'),
+        encoding='utf-8')
 print('scala', scale, 'traslazione', shift, 'tracciato del marchio', len(mark), 'caratteri')

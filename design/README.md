@@ -17,15 +17,16 @@ system. È una pagina di servizio dell'hub `Roccobot/roccobot.github.io`, nella 
 - `design/assets/`, i file del marchio: il segno (`mark/`), l'icona di Roccobot (`icon/`), il
   logotipo (`wordmark/`), il logo animato (`logo-anim/`), il nome a lettere giganti
   (`letters/`), la tavola dell'identità (`identity/`) e l'icona di AIV (`icons/`);
-- `design/build/`, il generatore: `build.py` con `template.html` e `contrast.py`, `assets.py`
-  per i file del marchio, e la prova nel browser `check.cjs` con `fonts.py`.
+- `design/build/`, il generatore: `build.py` con `template.html` e `contrast.py`, `assets.py` e
+  `bold.py` per i file del marchio, e la prova nel browser `check.cjs` con `fonts.py`.
 
 Ogni file si legge anche senza clonare l'hub, all'indirizzo della pagina seguito dal percorso
 (<https://roccobot.github.io/design/tokens.json>).
 
 - **Come si cambia**: si modificano i token, questo manuale o il modello, si lancia
-  `design/build/build.py` (e `design/build/assets.py` per i file del marchio), poi
-  `design/build/fonts.py` e `design/build/check.cjs` per la prova, e si committa tutto insieme.
+  `design/build/build.py` (e `design/build/bold.py`, poi `design/build/assets.py`, per i file del
+  marchio), poi `design/build/fonts.py` e `design/build/check.cjs` per la prova, e si committa
+  tutto insieme.
   `design/build/brandcheck.py` confronta i tracciati dell'icona, del logotipo, della tavola e
   delle lettere giganti con le altre copie dello stesso disegno, `hub/` compresa, e si lancia a
   ogni modifica di quei file. `check.cjs` accetta una larghezza e un tema (`390 light`), così le
@@ -72,7 +73,8 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
 
 - **Non si modifica mai**: il tracciato non si ridisegna, non si arrotonda, non si deforma e non
   si uniforma ad altri glifi, nemmeno dove la regola di un prodotto lo prescrive per tutti gli
-  altri disegni. Cambia soltanto il colore.
+  altri disegni. Cambia soltanto il colore. L'unica versione più spessa è quella che accompagna il
+  nome a lettere giganti (§ 'L'icona, il logotipo e la filigrana').
 - **Colori ammessi**: `marchio` (turchese) sullo sfondo scuro, a 6,93, la forma principale;
   turchese sullo sfondo chiaro, a 2,43 (2,06 su `servizio-fondo`, il fondo chiaro delle pagine a
   schede), solo grande; `contenuto-su-accento` sul turchese, a 5,19; menta su
@@ -131,6 +133,24 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     icone, firme e filigrane.
   - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
     il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
+- **Il segno davanti al nome gigante** (`design/assets/letters/`): il segno più spesso, che vive solo
+  davanti a ROCCOBOT a lettere giganti, come nella testata di roccobot.me. In ogni altro posto si usa
+  il segno originale.
+  - **La forma non cambia**: ogni bordo del tracciato originale si sposta in fuori della stessa
+    misura, quindi angoli, curve e tagli restano gli stessi. Lo spessore dà al segno lo stesso peso
+    visivo delle lettere, cioè la stessa parte di riquadro coperta; con lo spessore pieno delle
+    lettere gli spazi interni quasi si chiuderebbero.
+  - È alto esattamente quanto le lettere, e la sua distanza dalla R è circa mezzo spazio fra due
+    parole. Le misure sono le costanti di `design/build/bold.py`.
+  - **Un colore solo**, quello della seconda O (`mosaico-lettera-chiara`): chiaro sul turchese,
+    turchese sullo scuro.
+  - `bold.py` scrive `tian-bold.svg`, il segno da solo, e `roccobot-lockup.svg`, il segno col nome;
+    `roccobot-outline.svg` è il nome in tracciati chiusi, per dove resta fermo. Sono per il
+    turchese, e `assets.py`, che si lancia dopo, ne scrive le versioni `-dark` per i fondi scuri.
+    `brandcheck.py` ricalcola il segno dall'originale e lo confronta coi file.
+  - `roccobot-lockup-dark.png` è il segno col nome in PNG trasparente, largo 2500 px, per i servizi
+    che non accettano gli SVG: è il logo della testata di roccobot.me, su Squarespace. Nessuno script
+    lo scrive: se cambia il disegno si rifà alla stessa misura e si carica di nuovo.
 - **La filigrana**: una fotografia la firma la filigrana, non il marchio. È il segno col nome e
   l'anno (`ROCCOBOT '25`) o col dominio (`ROCCOBOT.ME`), in grigio `#BABABA` al 60%, mai
   nell'accento. La tavola dell'identità (`design/assets/identity/`) mette insieme il segno,

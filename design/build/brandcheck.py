@@ -5,13 +5,16 @@ path is possible and would change the artwork, which the rules forbid. Every dra
 more than once (the mark in the favicon of RoccoHub, in the icon, in the wordmark and in the identity
 sheet; the wordmark letters in the wordmark and in the sheet; the giant letters in their file and
 in the header of RoccoHub), so each copy is checked against
-another one, up to the scale and the shift between them. A number with a trailing zero after
+another one, up to the scale and the shift between them. The thicker sign of the giant name is
+computed again from the mark. A number with a trailing zero after
 the decimal point is reported too: the owner's files never have one, and it was the typo that
 actually happened. Exit status 1 on any mismatch.
 Author: Rocco Casadei, a.k.a. Roccobot"""
 import re
 import sys
 from pathlib import Path
+
+import bold
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parent / 'assets'
@@ -108,6 +111,10 @@ def main():
     if len(giant) != 13 or giant != re.findall(piece, (HUB / 'hub' / 'index.html').read_text(encoding='utf-8')):
         print('!! lettere giganti: il file e la testata di RoccoHub non hanno gli stessi pezzi')
         ok = False
+    for name, text in bold.files().items():
+        if (ASSETS / 'letters' / name).read_text(encoding='utf-8') != text:
+            print(f'!! {name}: non è quello che bold.py ricava dal segno originale')
+            ok = False
     print('marchio, icona, logotipo, tavola e lettere: tracciati coerenti' if ok else 'brandcheck: DIFETTI')
     return 0 if ok else 1
 
