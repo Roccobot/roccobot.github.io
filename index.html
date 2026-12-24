@@ -293,7 +293,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.00';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.01';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -419,11 +419,11 @@ map.addEventListener('pointermove',near);map.addEventListener('click',near);
 (function tour(now){requestAnimationFrame(tour);if(!rp||!now)return;const p=Math.min(1,(now-rp.t)/900),e=IO(p);ring.setAttribute('cx',rp.f[0]+(rp.to[0]-rp.f[0])*e);ring.setAttribute('cy',rp.f[1]+(rp.to[1]-rp.f[1])*e);ring.setAttribute('r',20+14*Math.sin(Math.PI*e));
   if(!still&&now-rp.t>2600&&now>hold){const r=map.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)pick((at+1)%PL.length);}})();
 
-/* ---------- mosaic: photos are printed in two colors, the real ones appear under the pointer ---------- */
+/* ---------- mosaic: the sheet leaves a tile once its picture is loaded; photos are printed in two colors, the real ones appear under the pointer ---------- */
 const tiles=[...document.querySelectorAll('.t')];
 if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.t[data-ph]').forEach(t=>t.addEventListener('pointerenter',()=>{const i=new Image();i.alt='';i.className='cv co';i.src='photos/'+t.dataset.ph+'.jpg';t.querySelector('.tn').after(i);i.decode().then(()=>{i.offsetWidth;i.classList.add('up');}).catch(()=>i.remove());},{once:true}));
 if(!still&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(l=>{let n=0;l.forEach(v=>{if(!v.isIntersecting)return;io.unobserve(v.target);v.target.style.setProperty('--lag',n++*.07+'s');v.target.classList.remove('pre');});},{threshold:.1});
+  const io=new IntersectionObserver(l=>{let n=0;l.forEach(v=>{if(!v.isIntersecting)return;io.unobserve(v.target);const t=v.target,i=t.querySelector('img'),show=()=>t.classList.remove('pre');t.style.setProperty('--lag',n++*.07+'s');if(!i||i.complete)show();else{i.addEventListener('load',show,{once:true});i.addEventListener('error',show,{once:true});}});},{threshold:.1});
   tiles.forEach(t=>{t.classList.add('pre');io.observe(t);});
 }
 
