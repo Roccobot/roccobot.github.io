@@ -15,8 +15,8 @@ system. È una pagina di servizio dell'hub `Roccobot/roccobot.github.io`, nella 
 - `design/README.md`, questo manuale, e `design/README.en.md`, la sua versione inglese;
 - `design/components/`, le schede del Tondo e del menu Start, in italiano e in inglese;
 - `design/assets/`, i file del marchio: il segno (`mark/`), l'icona di Roccobot (`icon/`), il
-  logotipo (`wordmark/`), il logo animato (`logo-anim/`), la tavola dell'identità (`identity/`)
-  e l'icona di AIV (`icons/`);
+  logotipo (`wordmark/`), il logo animato (`logo-anim/`), il nome a lettere giganti
+  (`letters/`), la tavola dell'identità (`identity/`) e l'icona di AIV (`icons/`);
 - `design/build/`, il generatore: `build.py` con `template.html` e `contrast.py`, `assets.py`
   per i file del marchio, e la prova nel browser `check.cjs` con `fonts.py`.
 
@@ -26,8 +26,10 @@ Ogni file si legge anche senza clonare l'hub, all'indirizzo della pagina seguito
 - **Come si cambia**: si modificano i token, questo manuale o il modello, si lancia
   `design/build/build.py` (e `design/build/assets.py` per i file del marchio), poi
   `design/build/fonts.py` e `design/build/check.cjs` per la prova, e si committa tutto insieme.
-  `design/build/brandcheck.py` confronta i tracciati dell'icona, del logotipo e della tavola con
-  le altre copie dello stesso disegno, e si lancia a ogni modifica di quei file.
+  `design/build/brandcheck.py` confronta i tracciati dell'icona, del logotipo, della tavola e
+  delle lettere giganti con le altre copie dello stesso disegno, `hub/` compresa, e si lancia a
+  ogni modifica di quei file. `check.cjs` accetta una larghezza e un tema (`390 light`), così le
+  quattro prove si lanciano insieme, e la variabile `CHROMIUM` gli dice quale browser usare.
   La pagina (`design/index.html`) non si modifica mai a mano.
 - **La versione** è un numero intero, `version` in `design/tokens.json`, uno in più a ogni
   pubblicazione: è la versione del design system e della pagina insieme. Si legge piccola nella
@@ -61,7 +63,8 @@ Ogni file si legge anche senza clonare l'hub, all'indirizzo della pagina seguito
 - Una voce segnata **Proposta** non è ancora decisa, e si usa solo dopo la scelta del titolare.
 - Una regola nuova o cambiata entra qui nello stesso giro in cui entra in un prodotto. Fonti: le
   regole di AIV (`Rules.md` e `docs/` del suo repo), la mappa di Aomidroid (`.scratch/aomidroid/`
-  del repo di Aomidori) e la pagina `hub/` dell'hub per il web.
+  del repo di Aomidori) e, per il web, la pagina di presentazione (`index.html` dell'hub) e
+  RoccoHub (`hub/`).
 
 ## Il marchio
 
@@ -71,8 +74,8 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   si uniforma ad altri glifi, nemmeno dove la regola di un prodotto lo prescrive per tutti gli
   altri disegni. Cambia soltanto il colore.
 - **Colori ammessi**: `marchio` (turchese) sullo sfondo scuro, a 6,93, la forma principale;
-  turchese sullo sfondo chiaro, a 2,43 (2,06 su `servizio-fondo`, il fondo chiaro delle pagine di
-  servizio), solo grande; `contenuto-su-accento` sul turchese, a 5,19; menta su
+  turchese sullo sfondo chiaro, a 2,43 (2,06 su `servizio-fondo`, il fondo chiaro delle pagine a
+  schede), solo grande; `contenuto-su-accento` sul turchese, a 5,19; menta su
   petrolio, a 5,46.
 - **Centratura ponderata** (riferimento ufficiale): si centra il **quadrato
   ideale** del segno, e non il riquadro del disegno; alcuni tratti ne escono, ed è così che il
@@ -113,6 +116,21 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   le pagine, una WebP animata senza perdite larga 1024 px, mostrata su una scacchiera scura appena visibile, e
   `roccobot-logo-still.png` il suo ultimo fotogramma, per chi chiede meno movimento. Va a 24
   fotogrammi al secondo, cioè 4,4 secondi.
+- **Il nome a lettere giganti** (`design/assets/letters/`): ROCCOBOT fatto di linee e cerchi, con
+  'Rocco' sopra la R e 'Casadei' sotto la T in Archivo, per la testata di una pagina a mosaico.
+  - Sono tredici pezzi con un solo spessore. Le tre O sono colorate, nell'ordine corallo, chiara
+    e petrolio (nel tema scuro quella chiara è turchese), e il resto è del colore del testo. I
+    colori sono i token `mosaico-testata`, `mosaico-su-turchese` e `mosaico-lettera-`.
+  - Le lettere hanno 6,48 nel tema chiaro e 12,05 in quello scuro. Le tre O nel tema chiaro
+    restano sotto 3 (1,19, 2,43 e 2,26): un logotipo non ha una soglia (WCAG 1.4.3), e il testo
+    alternativo col nome intero, Rocco 'Roccobot' Casadei, non manca mai.
+  - A riposo è fermo. Sotto il mouse, o al tocco, l'onda parte dalla lettera più vicina, i pezzi
+    si scostano dal puntatore e le due C girano su sé stesse; col movimento ridotto resta fermo.
+  - Va una volta per pagina, in testa: riempie la finestra nella pagina di presentazione, ed è
+    largo al massimo 920 px in RoccoHub. Non sostituisce il segno né il logotipo in favicon,
+    icone, firme e filigrane.
+  - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
+    il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
 - **La filigrana**: una fotografia la firma la filigrana, non il marchio. È il segno col nome e
   l'anno (`ROCCOBOT '25`) o col dominio (`ROCCOBOT.ME`), in grigio `#BABABA` al 60%, mai
   nell'accento. La tavola dell'identità (`design/assets/identity/`) mette insieme il segno,
@@ -143,14 +161,16 @@ vale turchese nel tema chiaro e petrolio in quello scuro, ed è il colore dell'i
 - **Errore**: `errore` (`#B3261E`, `#F2B8B5`, il rosso di serie di Material 3) per gli errori e
   per il tasto che fa ciò che non si disfa (`Elimina`, `Scarta`); l'accento resta per le azioni.
   Sul fondo delle finestre (`superficie-scheda`) legge a 5,80 e 7,82, sul fondo a 6,32 e 10,22.
-  Il rosso delle quote consumate, nelle pagine di servizio, è `soglia-rosso-intenso`.
-- **Pagine di servizio** (RoccoHub, `hub/` dell'hub): hanno fondi loro, `servizio-fondo` e
+  Il rosso delle quote consumate, in RoccoHub, è `soglia-rosso-intenso`.
+- **Pagine a mosaico** (la pagina di presentazione e RoccoHub): la famiglia `mosaico-`, con un
+  colore del testo per ogni fondo (§ 'Lo stile a mosaico'). Il corallo vive solo lì, e non segnala
+  mai un errore. Una quota consumata ha tre livelli, `soglia-arancio` dal 50%, `soglia-rosso` dal
+  70% e `soglia-rosso-intenso` dal 90%, sempre col numero accanto e misurati su `mosaico-carta`.
+- **Pagine di servizio a schede** (RUIAS, `ruias/` dell'hub): hanno fondi loro, `servizio-fondo` e
   `servizio-scheda` (nello scuro `fondo-intermedio` e `scheda-intermedia`), quindi testi loro,
   nella famiglia `servizio-`. I pulsanti pieni usano `servizio-accento`, l'accento rovesciato
   rispetto ad `accento`: petrolio col testo bianco nel tema chiaro, turchese con
   `servizio-su-accento` scuro in quello scuro, perché il bianco sul turchese leggerebbe a 2,52.
-  Una quota consumata ha tre livelli, `soglia-arancio` dal 50%, `soglia-rosso` dal 70% e
-  `soglia-rosso-intenso` dal 90%, sempre col numero accanto.
 - **Testo**: `testo` (16,55 e 14,21), `testo-secondario` per note e didascalie, `contorno` per i
   bordi dei controlli, `linea` per i separatori che non portano informazione.
 - **Il binario di un cursore regge 3:1 sul fondo su cui si trova**: il colore di serie della
@@ -208,6 +228,9 @@ vale turchese nel tema chiaro e petrolio in quello scuro, ed è il colore dell'i
 - **Marchio e web**: Archivo (Google Fonts), con `"Helvetica Neue", Arial` di riserva, come il sito
   roccobot.me. Testo a 17 px con interlinea 1,5; occhielli in maiuscolo a 12 px con spaziatura
   0,08 em.
+- **Pagine a mosaico**: Archivo con la larghezza variabile, che si carica con l'asse `wdth`. I
+  titoli dei riquadri hanno peso 800, larghezza 104% e interlinea sotto 1; i token sono
+  `mosaico-titolo`, `mosaico-nome`, `mosaico-testo`, `mosaico-etichetta` e `lettere-nomi`.
 - **Interfaccia delle app**: Roboto di sistema, con la scala di Material 3, che AIV usa senza
   sovrascriverla; l'interfaccia segue la scala dei caratteri di Android.
 - **Lettura in Aomidori**: la scrivono gli stili (Aomidori Flex e derivati) in Roboto Flex; versi
@@ -276,6 +299,10 @@ codice). I valori sono anche nei token, famiglia `movimento`, ognuno con la sua 
 | copertina che torna ai recenti | 300 ms | Aomidori |
 | avvisi | 2.000 o 3.000 ms a schermo | `NOTICE_MS` |
 | pagine web, passaggio del mouse | 160 ms | `design/` |
+| mosaico, corse (un riquadro che si apre, una foto che torna a colori) | 750-900 ms, `cubic-bezier(0.78, 0, 0.14, 1)` | `mosaico-corsa` |
+| mosaico, arrivi (il foglio di colore, la freccia, la schermata) | 500-1.100 ms, `cubic-bezier(0.16, 1, 0.3, 1)` | `mosaico-arrivo` |
+| nome gigante, onda | 1.820 ms a lettera, 136 ms fra una e l'altra | `lettere-onda` |
+| nome gigante, giro delle C | 1.300 ms, la curva delle corse | `lettere-giro` |
 
 ### Le regole del movimento
 
@@ -509,6 +536,39 @@ grigie.
   allineano al centro di una maiuscola spostandole con `translateY`, mai con un margine, e
   l'ingombro non cambia: un'icona nuova non sposta il testo intorno. La correzione ottica non si
   calcola, si guarda.
+
+## Lo stile a mosaico
+
+Riquadri di colore pieno, uno accanto all'altro senza spazi: è lo stile della pagina di
+presentazione e di RoccoHub. Serve alle pagine che presentano o raccolgono; una pagina nuova lo usa
+quando lo sceglie il titolare, e le app seguono le regole di questo manuale che le riguardano.
+
+- **La griglia**: sei colonne sul computer e due sul telefono, con le celle quadrate, nella pagina
+  di presentazione; in RoccoHub una striscia per gruppo, col suo titolo. Fra i riquadri non ci sono
+  spazi, bordi, angoli tondi né ombre. **Nessuna riga ha un buco**: l'ultimo riquadro prende il
+  posto che resta, a ogni larghezza.
+- **I colori**: `mosaico-carta`, `mosaico-turchese`, `mosaico-menta`, `mosaico-petrolio`,
+  `mosaico-corallo` e `mosaico-rosa`. Due riquadri vicini non hanno mai lo stesso colore, a ogni
+  numero di colonne. Il testo ha il colore del suo fondo: `mosaico-inchiostro` su carta,
+  `mosaico-su-turchese` su turchese e menta, `mosaico-su-petrolio` su petrolio,
+  `mosaico-su-corallo` su corallo e rosa.
+- **I testi**: un titolo e una frase. Il resto va nel riquadro aperto o nella pagina a cui il
+  riquadro rimanda.
+- **Le immagini**: le foto hanno due tinte, turchese o corallo, e tornano a colori sotto il mouse o
+  da aperte; nel tema scuro le due tinte sono all'80% di luminosità. Le schermate delle app restano
+  a colori, tagliate dal bordo del riquadro.
+- **I comandi**:
+  - il segno + in basso a destra, un quadrato di 44 px coi colori scambiati, apre il riquadro;
+  - la freccia in alto a destra porta a un'altra pagina, e tutto il riquadro è il collegamento;
+  - la pillola è il pulsante, coi colori del riquadro scambiati;
+  - l'etichetta chiara in basso a sinistra dice il luogo di una foto.
+- **Il riquadro aperto** cresce dal suo posto fino a riempire la finestra, con lo stesso colore, e
+  quando si chiude ci ritorna. Lo chiudono il pulsante `Chiudi` ed `Esc`.
+- **Il movimento**: sotto il puntatore un foglio di colore (`mosaico-turchese-attivo` e gli altri
+  tre `-attivo`) sale nel riquadro e la freccia si sposta verso il suo angolo. Le corse usano
+  `mosaico-corsa`, gli arrivi `mosaico-arrivo`; col movimento ridotto tutto resta fermo. Il fuoco
+  della tastiera fa le stesse cose del puntatore.
+- **La testata** è il nome a lettere giganti (§ 'L'icona, il logotipo e la filigrana').
 
 ## Accessibilità
 

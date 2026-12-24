@@ -12,21 +12,25 @@ const doc = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const fontsCss = fs.readFileSync(path.join(cache, 'fonts', 'fonts.css'), 'utf8');
 
 (async () => {
-  const browser = await chromium.launch();
+  // CHROMIUM: the browser to use where Playwright has none of its own
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const report = [];
+  // node check.cjs [width] [scheme] checks one case only, so the four can run at the same time
+  const [onlyWidth, onlyScheme] = process.argv.slice(2);
   for (const [w, h] of [[390, 844], [1280, 900]]) {
     for (const scheme of ['light', 'dark']) {
+      if ((onlyWidth && Number(onlyWidth) !== w) || (onlyScheme && onlyScheme !== scheme)) continue;
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, deviceScaleFactor: 2 });
       await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: fontsCss }));
       await ctx.route('https://fonts.gstatic.com/local/**', r => r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(cache, 'fonts', path.basename(r.request().url()))) }));
       // the page, and the files it links in assets/, read from design/ as Pages serves them
-      const types = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4' };
+      const types = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
       await ctx.route('https://page.local/**', r => {
         const file = new URL(r.request().url()).pathname;
-        // design/assets/ for the page's own files, and the hub root for a file of another page
-        // that the design system shows as it is (the Aomidori icon)
+        // design/assets/ for the page's own files, and the hub root for a file of another page that
+        // the design system shows as it is (the Aomidori icon, the photos of the mosaic)
         const base = file.startsWith('/assets/') ? path.join(__dirname, '..')
-          : file.startsWith('/Aomidori/') ? path.join(__dirname, '..', '..') : null;
+          : /^\/(Aomidori|mosaic|photos)\//.test(file) ? path.join(__dirname, '..', '..') : null;
         if (!base) return r.fulfill({ contentType: 'text/html', body: doc });
         const local = path.join(base, decodeURIComponent(file));
         if (!fs.existsSync(local)) return r.fulfill({ status: 404, body: '' });
@@ -74,6 +78,7 @@ const fontsCss = fs.readFileSync(path.join(cache, 'fonts', 'fonts.css'), 'utf8')
       Object.assign(report[report.length - 1], t);
       Object.assign(report[report.length - 1], await stillCheck(p));
       Object.assign(report[report.length - 1], await tocCheck(p, w));
+      Object.assign(report[report.length - 1], await mosaicCheck(p));
       // the Roccobot icon beside the title is centered on the text group, from the top of the
       // eyebrow to the bottom of the last line of the paragraph (only where it sits beside it)
       // measured on the ink, as the house rules ask: the rows of the screenshot that hold text
@@ -104,7 +109,7 @@ const fontsCss = fs.readFileSync(path.join(cache, 'fonts', 'fonts.css'), 'utf8')
         const off = (boxes.tile.y + (k.top + k.bottom) / 2) - (boxes.text.y + (t.top + t.bottom) / 2);
         Object.assign(report[report.length - 1], { heroCentered: Math.abs(off) <= 1, heroOffset: Math.round(off * 10) / 10 });
       }
-      for (const id of ['accenti', 'marchio', 'icona', 'colori', 'caratteri', 'movimento', 'effetti', 'componenti']) {
+      for (const id of ['accenti', 'marchio', 'lettere', 'icona', 'colori', 'caratteri', 'movimento', 'effetti', 'componenti', 'mosaico']) {
         await p.evaluate(i => { document.getElementById(i).scrollIntoView(); }, id);
         await p.screenshot({ path: path.join(cache, `shot-${w}-${scheme}-${id}.png`), fullPage: false });
       }
@@ -257,6 +262,58 @@ async function tocCheck(p, w) {
   const esc = await state();
   return { tocNarrow: !still.btn && moving.btn && moving.right && open.toc && open.full && open.right && locked && !open.btn && went && !closed.toc && !esc.toc,
     tocParts: { moving: moving.btn, right: moving.right && open.right, open: open.toc && open.full, locked, went, closed: !closed.toc && !esc.toc } };
+}
+
+async function mosaicCheck(p) {
+  // The giant name: still at rest, moving under the mouse, back in its exact place after, and never
+  // moving with reduced motion. The mosaic sample: no hole and no overlap in the grid, a photo that
+  // turns to color, and the tile with the plus sign that opens on the whole window and closes.
+  const places = () => p.evaluate(() => [...document.querySelectorAll('#lt [data-l]')].map(n => n.getAttribute('transform')).join('|'));
+  const go = id => p.evaluate(i => document.getElementById(i).scrollIntoView({ block: 'center', behavior: 'instant' }), id);
+  const enter = async sel => { const b = await p.locator(sel).first().boundingBox(); await p.mouse.move(b.x + b.width * .3, b.y + b.height * .5, { steps: 4 }); };
+  await p.mouse.move(2, 2);
+  await go('lt');
+  const rest = await places();
+  await enter('#lt');
+  await p.waitForTimeout(500);
+  const moved = (await places()) !== rest;
+  await p.mouse.move(2, 2);
+  await p.waitForTimeout(3500);
+  const home = (await places()) === rest;
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await enter('#lt');
+  await p.waitForTimeout(300);
+  const calm = (await places()) === rest;
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.mouse.move(2, 2);
+  await go('mz');
+  // no word of a tile is cut by its edge, covered by its arrow, or wider than its column
+  const whole = await p.evaluate(() => [...document.querySelectorAll('.mz-t')].every(t => {
+    const box = t.getBoundingClientRect(), arrow = t.querySelector('.mz-arrow');
+    return [...t.querySelectorAll('b, :scope > span:not(.mz-plus)')].every(el => {
+      const r = document.createRange(); r.selectNodeContents(el);
+      return [...r.getClientRects()].every(q => {
+        const a = arrow && arrow.getBoundingClientRect();
+        return q.left >= box.left - .5 && q.right <= box.right + .5 && q.bottom <= box.bottom + .5 && !(a && q.right > a.left && q.top < a.bottom);
+      });
+    });
+  }));
+  const grid = await p.evaluate(() => {
+    const g = document.getElementById('mz').getBoundingClientRect();
+    const area = [...document.querySelectorAll('.mz-t')].map(t => t.getBoundingClientRect()).reduce((a, r) => a + r.width * r.height, 0);
+    return Math.abs(area / (g.width * g.height) - 1) < .001;
+  });
+  await enter('.mz-ph');
+  await p.waitForSelector('.mz-full[data-on]', { state: 'attached', timeout: 5000 });
+  await p.waitForTimeout(1000);
+  const color = await p.evaluate(() => getComputedStyle(document.querySelector('.mz-full')).clipPath === 'inset(0px)');
+  await p.click('#mz-open');
+  await p.waitForTimeout(1000);
+  const opened = await p.evaluate(() => { const d = document.getElementById('mz-dlg'); return d.open && getComputedStyle(d).clipPath === 'inset(0px)' && d.scrollWidth <= d.clientWidth; });
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(1000);
+  const closed = await p.evaluate(() => !document.getElementById('mz-dlg').open && document.documentElement.style.overflow === '');
+  return { letters: moved && home && calm, mosaic: grid && whole && color && opened && closed, mosaicParts: { moved, home, calm, grid, whole, color, opened, closed } };
 }
 
 async function themeCheck(p) {

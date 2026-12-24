@@ -16,8 +16,8 @@ design system. It is a service page of the `Roccobot/roccobot.github.io` hub, in
 - `design/README.md`, the manual in Italian, and `design/README.en.md`, this English version;
 - `design/components/`, the sheets of the Tondo and of the Start menu, in Italian and in English;
 - `design/assets/`, the brand files: the sign (`mark/`), the Roccobot icon (`icon/`), the
-  wordmark (`wordmark/`), the animated logo (`logo-anim/`), the identity sheet (`identity/`)
-  and the AIV icon (`icons/`);
+  wordmark (`wordmark/`), the animated logo (`logo-anim/`), the name in giant letters
+  (`letters/`), the identity sheet (`identity/`) and the AIV icon (`icons/`);
 - `design/build/`, the generator: `build.py` with `template.html` and `contrast.py`, `assets.py`
   for the mark files, and the browser check `check.cjs` with `fonts.py`.
 
@@ -28,8 +28,10 @@ Every file can also be read without cloning the hub, at the page address followe
   (and `design/build/assets.py` for the mark files), then `design/build/fonts.py` and
   `design/build/check.cjs` for the check, and commit everything together. The page
   (`design/index.html`) is never edited by hand. `design/build/brandcheck.py` compares the
-  paths of the icon, the wordmark and the sheet with the other copies of the same drawing, and
-  runs after every change to those files.
+  paths of the icon, the wordmark, the sheet and the giant letters with the other copies of the
+  same drawing, `hub/` included, and runs after every change to those files. `check.cjs` takes a
+  width and a theme (`390 light`), so the four checks can run at the same time, and the `CHROMIUM`
+  variable tells it which browser to use.
 - **The version** is a whole number, `version` in `design/tokens.json`, one more at every
   publication: it is the version of the design system and of the page together. It shows small in
   the top bar, with a `v` in front, and with its date at the bottom of the page.
@@ -61,7 +63,7 @@ Every file can also be read without cloning the hub, at the page address followe
 - An entry marked **Proposal** isn't decided yet, and is used only after the owner's choice.
 - A new or changed rule enters here in the same round it enters a product. Sources: the AIV rules
   (`Rules.md` and `docs/` in its repo), the Aomidroid map (`.scratch/aomidroid/` in the Aomidori
-  repo) and the hub's `hub/` page for the web.
+  repo) and, for the web, the presentation page (the hub's `index.html`) and RoccoHub (`hub/`).
 
 ## The mark
 
@@ -71,7 +73,7 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   not even where a product rule prescribes it for every other drawing. Only its color changes.
 - **Allowed colors**: `marchio` (turquoise) on the dark background, at 6.93, the main form;
   turquoise on the light background, at 2.43 (2.06 on `servizio-fondo`, the light background of
-  service pages), large only; `contenuto-su-accento` on turquoise, at 5.19; mint
+  card-based pages), large only; `contenuto-su-accento` on turquoise, at 5.19; mint
   on petrol, at 5.46.
 - **Weighted centering** (the official reference): center the **ideal square** of
   the sign, not the box of the drawing; some strokes stick out of it, and that is how the glyph
@@ -109,6 +111,24 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   animated WebP 1024 px wide, shown over a barely visible dark checkerboard, and `roccobot-logo-still.png`
   its last frame, for those who ask for less motion. It runs at 24 frames per second, so 4.4
   seconds.
+- **The name in giant letters** (`design/assets/letters/`): ROCCOBOT built from lines and circles,
+  with 'Rocco' above the R and 'Casadei' below the T in Archivo, for the header of a mosaic page.
+  - It is thirteen pieces with a single thickness. The three O's are colored, in the order coral,
+    light and petrol (in the dark theme the light one is turquoise), and the rest takes the text
+    color. The colors are the tokens `mosaico-testata`, `mosaico-su-turchese` and
+    `mosaico-lettera-`.
+  - The letters have 6.48 in the light theme and 12.05 in the dark one. In the light theme the
+    three O's stay below 3 (1.19, 2.43 and 2.26): a logotype has no threshold (WCAG 1.4.3), and the
+    alternative text with the full name, Rocco 'Roccobot' Casadei, is never missing.
+  - It is still at rest. Under the mouse, or on tap, the wave starts from the closest letter, the
+    pieces move away from the pointer and the two C's spin in place; with reduced motion it stays
+    still.
+  - It goes once per page, at the top: it fills the window on the presentation page, and is at most
+    920 px wide in RoccoHub. It doesn't replace the sign or the wordmark in favicons, icons,
+    signatures and watermarks.
+  - `roccobot-letters.svg` is the original, for the turquoise background; `assets.py` writes
+    `roccobot-letters-dark.svg`, for the dark theme. They hold the thirteen pieces, without the two
+    words.
 - **The watermark**: a photograph is signed by the watermark, not by the mark. It is the sign
   with the name and the year (`ROCCOBOT '25`) or with the domain (`ROCCOBOT.ME`), in gray
   `#BABABA` at 60%, never in the accent. The identity sheet (`design/assets/identity/`) puts
@@ -140,14 +160,18 @@ is the color of the icon.
 - **Error**: `errore` (`#B3261E`, `#F2B8B5`, Material 3's default red) for errors and for the
   button that does what can't be undone (`Delete`, `Discard`); the accent stays for actions. On the
   window background (`superficie-scheda`) it reads at 5.80 and 7.82, on the background at 6.32 and
-  10.22. The red of used-up quotas, on service pages, is `soglia-rosso-intenso`.
-- **Service pages** (RoccoHub, the hub's `hub/` page): they have backgrounds of their own,
+  10.22. The red of used-up quotas, in RoccoHub, is `soglia-rosso-intenso`.
+- **Mosaic pages** (the presentation page and RoccoHub): the `mosaico-` family, with one text color
+  for each background (§ 'The mosaic style'). Coral lives only there, and never marks an error. A
+  used-up quota has three levels, `soglia-arancio` from 50%, `soglia-rosso` from 70% and
+  `soglia-rosso-intenso` from 90%, always with the number beside it and measured on
+  `mosaico-carta`.
+- **Card-based service pages** (RUIAS, the hub's `ruias/` page): they have backgrounds of their own,
   `servizio-fondo` and `servizio-scheda` (in the dark theme `fondo-intermedio` and
   `scheda-intermedia`), so text colors of their own, in the `servizio-` family. Filled buttons use
   `servizio-accento`, the accent reversed from `accento`: petrol with white text in the light
   theme, turquoise with dark `servizio-su-accento` in the dark one, because white on turquoise
-  would read at 2.52. A used-up quota has three levels, `soglia-arancio` from 50%, `soglia-rosso`
-  from 70% and `soglia-rosso-intenso` from 90%, always with the number beside it.
+  would read at 2.52.
 - **Text**: `testo` (16.55 and 14.21), `testo-secondario` for notes and captions, `contorno` for
   control borders, `linea` for dividers that carry no information.
 - **A slider's rail holds 3:1 on the background it sits on**: the default color of the off track
@@ -205,6 +229,9 @@ is the color of the icon.
 - **Brand and web**: Archivo (Google Fonts), with `"Helvetica Neue", Arial` as fallback, like the
   roccobot.me site. Text at 17 px with line height 1.5; uppercase kickers at 12 px with 0.08 em
   letter spacing.
+- **Mosaic pages**: Archivo with its variable width, loaded with the `wdth` axis. Tile titles have
+  weight 800, width 104% and a line height below 1; the tokens are `mosaico-titolo`,
+  `mosaico-nome`, `mosaico-testo`, `mosaico-etichetta` and `lettere-nomi`.
 - **App interface**: system Roboto, with the Material 3 scale, which AIV uses without overriding
   it; the interface follows Android's font scale.
 - **Reading in Aomidori**: set by the styles (Aomidori Flex and its variants) in Roboto Flex; verse
@@ -272,6 +299,10 @@ code). The values are also in the tokens, family `movimento`, each with its cons
 | cover going back to recents | 300 ms | Aomidori |
 | notices | 2,000 or 3,000 ms on screen | `NOTICE_MS` |
 | web pages, hover | 160 ms | `design/` |
+| mosaic, runs (a tile that opens, a photo that turns to color) | 750-900 ms, `cubic-bezier(0.78, 0, 0.14, 1)` | `mosaico-corsa` |
+| mosaic, arrivals (the sheet of color, the arrow, the screenshot) | 500-1,100 ms, `cubic-bezier(0.16, 1, 0.3, 1)` | `mosaico-arrivo` |
+| giant name, wave | 1,820 ms per letter, 136 ms between one and the next | `lettere-onda` |
+| giant name, spin of the C's | 1,300 ms, the curve of the runs | `lettere-giro` |
 
 ### The rules of motion
 
@@ -505,6 +536,39 @@ l'effetto movimento'). The values are also in the tokens, family `effetti`. App 
   to the center of a capital letter by moving them with `translateY`, never with a margin, and
   their footprint stays the same: a new icon never shifts the text around it. Optical correction
   isn't computed, it is judged by eye.
+
+## The mosaic style
+
+Solid color tiles, side by side with no gaps: it is the style of the presentation page and of
+RoccoHub. It suits pages that present or collect; a new page uses it when the owner chooses it, and
+the apps follow the rules of this manual that concern them.
+
+- **The grid**: six columns on a computer and two on a phone, with square cells, on the
+  presentation page; in RoccoHub one strip per group, with its title. Between tiles there are no
+  gaps, borders, rounded corners or shadows. **No row has a hole**: the last tile takes the space
+  left, at every width.
+- **Colors**: `mosaico-carta`, `mosaico-turchese`, `mosaico-menta`, `mosaico-petrolio`,
+  `mosaico-corallo` and `mosaico-rosa`. Two neighboring tiles never share a color, at every number
+  of columns. Text takes the color of its background: `mosaico-inchiostro` on paper,
+  `mosaico-su-turchese` on turquoise and mint, `mosaico-su-petrolio` on petrol,
+  `mosaico-su-corallo` on coral and pink.
+- **Copy**: a title and a sentence. The rest goes in the open tile, or on the page the tile links
+  to.
+- **Images**: photos have two tones, turquoise or coral, and turn to full color under the mouse or
+  when open; in the dark theme the two tones are at 80% brightness. App screenshots stay in color,
+  cut by the edge of the tile.
+- **Controls**:
+  - the plus sign at the bottom right, a 44 px square with swapped colors, opens the tile;
+  - the arrow at the top right leads to another page, and the whole tile is the link;
+  - the pill is the button, with the colors of its tile swapped;
+  - the light label at the bottom left names the place in a photo.
+- **The open tile** grows from its place until it fills the window, in the same color, and goes back
+  there when it closes. The `Close` button and `Esc` close it.
+- **Motion**: under the pointer a sheet of color (`mosaico-turchese-attivo` and the other three
+  `-attivo`) climbs the tile, and the arrow moves toward its corner. Runs use `mosaico-corsa`,
+  arrivals `mosaico-arrivo`; with reduced motion everything stays still. Keyboard focus does the
+  same as the pointer.
+- **The header** is the name in giant letters (§ 'The icon, the wordmark and the watermark').
 
 ## Accessibility
 

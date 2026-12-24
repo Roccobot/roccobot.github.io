@@ -1,5 +1,5 @@
 """Write the brand assets as SVG 1.1, copying the paths byte for byte from their sources:
-the mark from hub/index.html of the hub, the AIV glyph from ic_launcher_foreground.xml.
+the mark from the favicon of RoccoHub (hub/favicon.svg), the AIV glyph from ic_launcher_foreground.xml.
 Only the fill changes, as the rules allow. The AIV repo is private: its clone is read from
 the AIV_REPO variable, or from an 'aiv' folder beside the hub clone.
 Author: Rocco Casadei, a.k.a. Roccobot"""
@@ -12,8 +12,8 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent  # design/
 HUB = ROOT.parent
 AIV = Path(os.environ.get('AIV_REPO', HUB.parent / 'aiv'))
-hub = (HUB / 'hub' / 'index.html').read_text(encoding='utf-8')
-mark = re.search(r'<svg viewBox="10 8 160 145"[^>]*><path d="([^"]+)"', hub).group(1)
+favicon = (HUB / 'hub' / 'favicon.svg').read_text(encoding='utf-8')
+mark = re.search(r'<path [^>]*fill-rule="evenodd" d="([^"]+)"', favicon).group(1)
 xml = (AIV / 'app' / 'src' / 'main' / 'res' / 'drawable' / 'ic_launcher_foreground.xml').read_text(encoding='utf-8')
 paths = re.findall(r'android:fillType="(\w+)"\s+android:pathData="([^"]+)"', xml)
 disc, a = paths[0][1], ' '.join(paths[1][1].split())
@@ -49,4 +49,10 @@ on_dark = word.replace('<g id="Roccobot_Titolo" opacity=".6">', '<g id="Roccobot
 (out / 'wordmark' / 'roccobot-wordmark-reverse.svg').write_text(on_dark, encoding='utf-8')
 (out / 'wordmark' / 'roccobot-wordmark-oncolor.svg').write_text(
     on_dark.replace('fill="#43b59e" fill-rule="evenodd"', 'fill="#ebfff7" fill-rule="evenodd"'), encoding='utf-8')
+# the giant letters: the drawing is on turquoise, and the cut for the dark theme swaps its four fills
+letters = (out / 'letters' / 'roccobot-letters.svg').read_text(encoding='utf-8')
+night = {'#0b2420': '#e9fff8', '#fcfbf8': '#43b59e', '#ff5f4a': '#ff6c57', '#00727b': '#1d8a92', '#43b59e': '#0d3a33'}
+(out / 'letters' / 'roccobot-letters-dark.svg').write_text(
+    re.sub(r'#(?:0b2420|fcfbf8|ff5f4a|00727b|43b59e)', lambda m: night[m.group(0)], letters).replace('on turquoise', 'on dark green'),
+    encoding='utf-8')
 print('scala', scale, 'traslazione', shift, 'tracciato del marchio', len(mark), 'caratteri')

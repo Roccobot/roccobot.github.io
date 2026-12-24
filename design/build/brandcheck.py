@@ -2,8 +2,9 @@
 
 The owner's vectors were copied out of the old Claude Design project by hand, so a typo in a
 path is possible and would change the artwork, which the rules forbid. Every drawing exists
-more than once (the mark in the hub page, in the icon, in the wordmark and in the identity
-sheet; the wordmark letters in the wordmark and in the sheet), so each copy is checked against
+more than once (the mark in the favicon of RoccoHub, in the icon, in the wordmark and in the identity
+sheet; the wordmark letters in the wordmark and in the sheet; the giant letters in their file and
+in the header of RoccoHub), so each copy is checked against
 another one, up to the scale and the shift between them. A number with a trailing zero after
 the decimal point is reported too: the owner's files never have one, and it was the typo that
 actually happened. Exit status 1 on any mismatch.
@@ -78,13 +79,13 @@ def main():
         for m in re.finditer(r'\d\.\d*0(?![\d.])', t):
             print(f'!! {p.name}: zero finale in {m.group(0)}, colonna {m.start()}')
             ok = False
-    hub = (HUB / 'hub' / 'index.html').read_text(encoding='utf-8')
-    mark = re.search(r'<svg viewBox="10 8 160 145"[^>]*><path d="([^"]+)"', hub).group(1)
+    favicon = (HUB / 'hub' / 'favicon.svg').read_text(encoding='utf-8')
+    mark = re.search(r'<path [^>]*fill-rule="evenodd" d="([^"]+)"', favicon).group(1)
     icon, word, sheet = (files[p] for p in files)
     icon_mark = re.search(r'id="Logo" d="([^"]+)"', icon).group(1)
     word_mark = re.search(r'id="Roccobot_Logo" d="([^"]+)"', word).group(1)
     if word_mark != mark:
-        print('!! logotipo: il segno non è identico a quello di hub/index.html')
+        print('!! logotipo: il segno non è identico a quello di hub/favicon.svg')
         ok = False
     ok &= same_shape(mark, icon_mark, 'icona: il segno')
     for pid in ('Roccobot_Logo', 'Logo', 'Logo1', 'Logo_bianco', 'Logo3'):
@@ -101,7 +102,13 @@ def main():
     first = {name: paths(body)[:5] for name, body in marks}
     for k, (a, b) in enumerate(zip(first['anno'], first['sito'])):
         ok &= same_shape(a, b, f'filigrane: la lettera {k + 1}')
-    print('marchio, icona, logotipo e tavola: tracciati coerenti' if ok else 'brandcheck: DIFETTI')
+    # the giant letters: the same thirteen pieces, in the same order and places, in the header of RoccoHub
+    piece = r'<path [^>]*data-l="(\d)"[^>]*transform="translate\(([^)]+)\)"[^>]* d="([^"]+)"'
+    giant = re.findall(piece, (ASSETS / 'letters' / 'roccobot-letters.svg').read_text(encoding='utf-8'))
+    if len(giant) != 13 or giant != re.findall(piece, (HUB / 'hub' / 'index.html').read_text(encoding='utf-8')):
+        print('!! lettere giganti: il file e la testata di RoccoHub non hanno gli stessi pezzi')
+        ok = False
+    print('marchio, icona, logotipo, tavola e lettere: tracciati coerenti' if ok else 'brandcheck: DIFETTI')
     return 0 if ok else 1
 
 

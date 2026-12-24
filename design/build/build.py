@@ -183,12 +183,20 @@ GROUPS = [
     (('Tavolozza di Aomidori', 'Aomidori palette'), ['turchese-luce', 'menta-chiaro', 'ardesia', 'glifo-marchio']),
     (('Icone e tasti', 'Icons and buttons'), ['icona-aiv-fondo', 'icona-aiv-glifo', 'glifo-tondo-traslucido']),
     (('Veli e aiuti', 'Scrims and help'), ['velo', 'velo-aiuto', 'aiuto-arancio', 'aiuto-arancio-inchiostro', 'aiuto-tasto', 'aiuto-tasto-inchiostro']),
-    # RoccoHub and the other service pages: their own backgrounds, so their own text colors
-    (('Pagine di servizio', 'Service pages'), ['servizio-fondo', 'servizio-scheda', 'fondo-intermedio', 'scheda-intermedia',
-                                               'servizio-linea', 'servizio-testo', 'servizio-testo-secondario',
-                                               'servizio-accento', 'servizio-su-accento',
-                                               'servizio-accento-attivo', 'servizio-etichetta', 'soglia-arancio',
-                                               'soglia-rosso', 'soglia-rosso-intenso']),
+    # the presentation page and RoccoHub: flat tiles, each with the text color of its own field
+    (('Pagine a mosaico', 'Mosaic pages'), ['mosaico-carta', 'mosaico-inchiostro', 'mosaico-turchese', 'mosaico-menta',
+                                            'mosaico-petrolio', 'mosaico-corallo', 'mosaico-rosa',
+                                            'mosaico-su-turchese', 'mosaico-su-petrolio', 'mosaico-su-corallo',
+                                            'mosaico-turchese-attivo', 'mosaico-menta-attivo',
+                                            'mosaico-rosa-attivo', 'mosaico-carta-attivo']),
+    (('Testata col nome gigante', 'Header with the giant name'), ['mosaico-testata', 'mosaico-lettera-corallo',
+                                                                 'mosaico-lettera-chiara', 'mosaico-lettera-petrolio']),
+    (('Quote consumate', 'Used-up quotas'), ['soglia-arancio', 'soglia-rosso', 'soglia-rosso-intenso']),
+    # the card-based service pages (RUIAS): their own backgrounds, so their own text colors
+    (('Pagine di servizio a schede', 'Card-based service pages'), ['servizio-fondo', 'servizio-scheda', 'fondo-intermedio', 'scheda-intermedia',
+                                                              'servizio-linea', 'servizio-testo', 'servizio-testo-secondario',
+                                                              'servizio-accento', 'servizio-su-accento',
+                                                              'servizio-accento-attivo', 'servizio-etichetta']),
 ]
 
 
@@ -215,13 +223,19 @@ def pairs():
         ('testo', 'superficie-scheda', False), ('testo-accento', 'superficie-scheda', False),
         ('contorno', 'superficie-scheda', True), ('errore', 'superficie-scheda', False),
         ('errore', 'fondo', False),
-        # the service pages, on their own backgrounds; the mark on servizio-fondo is the declared
+        # the mosaic: the text of each tile on its field, then the shares used up of RoccoHub
+        ('mosaico-inchiostro', 'mosaico-carta', False), ('mosaico-su-turchese', 'mosaico-turchese', False),
+        ('mosaico-su-turchese', 'mosaico-menta', False), ('mosaico-su-petrolio', 'mosaico-petrolio', False),
+        ('mosaico-su-corallo', 'mosaico-corallo', False), ('mosaico-su-corallo', 'mosaico-rosa', False),
+        ('mosaico-su-turchese', 'mosaico-testata', False),
+        ('soglia-arancio', 'mosaico-carta', False), ('soglia-rosso', 'mosaico-carta', False),
+        ('soglia-rosso-intenso', 'mosaico-carta', False),
+        # the card-based service pages, on their own backgrounds; the mark on servizio-fondo is the declared
         # exception of the light theme
         ('servizio-testo', 'servizio-fondo', False), ('servizio-testo-secondario', 'servizio-scheda', False),
         ('testo-accento', 'servizio-scheda', False),
         ('servizio-su-accento', 'servizio-accento', False), ('servizio-su-accento', 'servizio-accento-attivo', False),
-        ('soglia-arancio', 'servizio-scheda', False), ('soglia-rosso', 'servizio-scheda', False),
-        ('soglia-rosso-intenso', 'servizio-scheda', False), ('marchio', 'servizio-fondo', True),
+        ('marchio', 'servizio-fondo', True),
     ]
     body = []
     for fg, bg, graphic in rows:
@@ -256,8 +270,10 @@ def type_specimens():
             style = (f'font-family: var(--font-{fam}); font-size: {s["fontSize"]}; '
                      f'line-height: {s["lineHeight"]}; font-weight: {s["fontWeight"]};'
                      + (f' letter-spacing: {s["letterSpacing"]};' if 'letterSpacing' in s else '')
+                     + (f' font-stretch: {s["fontStretch"]};' if 'fontStretch' in s else '')
                      + (f' font-style: {s["fontStyle"]};' if 'fontStyle' in s else ''))
-            meta = f'{s["fontSize"]} / {s["lineHeight"]} · {s["fontWeight"]}'
+            meta = (f'{s["fontSize"]} / {s["lineHeight"]} · {s["fontWeight"]}'
+                    + (f' · {s["fontStretch"]}' if 'fontStretch' in s else ''))
             rows.append(f'<li class="spec"><div class="spec-meta"><code>{e(s["name"])}</code>'
                         f'<span>{e(meta)}</span></div>'
                         f'<p class="spec-sample" style="{e(style)}">{bt(s["sample"], s["sample_en"])}</p>'
@@ -474,6 +490,21 @@ def hero_icon():
             f'<path class="hi-sign" fill-rule="evenodd" d="{sign}"/></svg>')
 
 
+def letters():
+    """ROCCOBOT in giant letters, from design/assets/letters/, with the two small words set in the
+    page's own Archivo. The paints of the file become classes, so the drawing follows the theme, and
+    data-l and data-turn stay for the script that plays it."""
+    svg = (ROOT / 'assets' / 'letters' / 'roccobot-letters.svg').read_text(encoding='utf-8')
+    role = {'#0b2420': '', '#ff5f4a': ' lt-b', '#fcfbf8': ' lt-a', '#00727b': ' lt-c'}
+    pieces = re.sub(r'fill="none" stroke="(#\w+)" stroke-width="64"', lambda m: f'class="lt-ar{role[m.group(1)]}"',
+                    '\n'.join(re.findall(r'<path [^>]*/>', svg)))
+    pieces = re.sub(r' fill="#\w+"', '', pieces)
+    if pieces.count('<path') != 13 or '#' in pieces:
+        sys.exit('lettere giganti: i pezzi del file non sono quelli attesi')
+    return ('<svg class="lt" viewBox="0 -254 2170 508" role="img" aria-label="Rocco \'Roccobot\' Casadei">'
+            f'{pieces}<text x="-4" y="-192">Rocco</text><text x="2172" y="252" text-anchor="end">Casadei</text></svg>')
+
+
 # ── The Start menu spacing diagram ──
 # Rocco's sketch of 2026-11-08 turned into a figure: magenta for the margins (to the icon, and at the
 # bottom to the label's ink), one shade each for the sides, the top and the bottom, yellow for the two
@@ -559,6 +590,7 @@ def main():
         'version': version(),
         'version-full': version_full(),
         'hero-icon': hero_icon(),
+        'letters': letters(),
     }
     for name, box in mark_frames().items():
         tpl = tpl.replace(f'@{name}-frame', box)

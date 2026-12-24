@@ -3,7 +3,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='@favicon-frame'%3E%3Cpath fill='%2343b59e' fill-rule='evenodd' d='M103.08,73.5h57.41l-4.92-61.87H24.67v15.55h57.09c-.82,11.19-1.97,21.3-3.61,30.62H20.24l4.43,15.7h49.7c-2.46,8.39-5.41,15.55-9.02,21.3-10.01,15.86-26.9,29.69-50.85,41.35l10.99,13.37c26.25-13.68,44.95-29.69,55.94-48.19,3.28-5.6,6.07-12.28,8.69-20.05,12.14,29.23,33.79,51.92,65.12,68.24l10.83-13.37c-30.51-14.77-51.51-35.6-62.99-62.65ZM99.14,27.18h42.71l1.34,30.62h-47.67c1.48-9.02,2.62-19.28,3.61-30.62Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital@1&family=Roboto+Flex:opsz,wght@8..144,400&family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital@1&family=Roboto+Flex:opsz,wght@8..144,400&family=Roboto:wght@400;500&display=swap">
 <style>
 /*@css*/
 /*
@@ -364,6 +364,66 @@ footer.end svg { width: 1.25rem; height: auto; color: var(--marchio); vertical-a
 .fl-track { position: relative; height: 1.5rem; margin: .75rem 0 0 calc(40 / 320 * 100%); width: calc(272 / 320 * 100%); border-radius: .75rem; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
 .fl-block { position: absolute; left: 0; top: .25rem; width: 1rem; height: 1rem; border-radius: .5rem; background: var(--testo-accento); }
 .fl figcaption { margin-top: .6rem; font-size: .875rem; opacity: .8; text-wrap: pretty; }
+/* The giant name: the band of the header of a mosaic page, with the drawing from assets/letters/.
+   The pieces take their colors from the tokens, and the script below moves them. */
+.lt-fig { margin: 2rem 0 0; }
+.lt-band { background: var(--mosaico-testata); padding: clamp(1rem, 4vw, 2.5rem); overflow: clip; touch-action: manipulation; }
+.lt { display: block; width: 100%; max-width: 920px; height: auto; margin: 0 auto; overflow: visible; fill: var(--mosaico-su-turchese); }
+.lt .lt-ar { fill: none; stroke: var(--mosaico-su-turchese); stroke-width: 64; }
+.lt .lt-a { stroke: var(--mosaico-lettera-chiara); }
+.lt .lt-b { stroke: var(--mosaico-lettera-corallo); }
+.lt .lt-c { stroke: var(--mosaico-lettera-petrolio); }
+.lt text { font: 700 86px/1 var(--tipo); font-stretch: 108%; letter-spacing: -.025em; }
+.lt-fig figcaption { margin-top: .6rem; font-size: .875rem; color: var(--testo-secondario); }
+/* The mosaic: a small live sample of the style, four columns wide and two on a phone. --bg and --fg
+   are the two colors of a tile, --hv the sheet that climbs it under the pointer. */
+.c-coral { --bg: var(--mosaico-corallo); --fg: var(--mosaico-su-corallo); --hv: var(--mosaico-corallo); }
+.c-teal { --bg: var(--mosaico-turchese); --fg: var(--mosaico-su-turchese); --hv: var(--mosaico-turchese-attivo); }
+.c-mint { --bg: var(--mosaico-menta); --fg: var(--mosaico-su-turchese); --hv: var(--mosaico-menta-attivo); }
+.c-deep { --bg: var(--mosaico-petrolio); --fg: var(--mosaico-su-petrolio); --hv: var(--mosaico-petrolio); }
+.c-blush { --bg: var(--mosaico-rosa); --fg: var(--mosaico-su-corallo); --hv: var(--mosaico-rosa-attivo); }
+.c-paper { --bg: var(--mosaico-carta); --fg: var(--mosaico-inchiostro); --hv: var(--mosaico-carta-attivo); }
+.mz { --run: cubic-bezier(.78, 0, .14, 1); --stop: cubic-bezier(.16, 1, .3, 1); margin-top: 2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-weight: 500; line-height: 1.3; }
+.mz-t { position: relative; isolation: isolate; overflow: clip; min-width: 0; min-height: 9.5rem; padding: 1.1rem 1.25rem; background: var(--bg); color: var(--fg); }
+.mz-w { grid-column: span 2; min-height: 15rem; }
+.mz-t b { display: block; font-size: 1.3125rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+.mz-title { border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.mz-title b { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.5rem); line-height: .93; letter-spacing: -.045em; font-stretch: 104%; text-wrap: balance; }
+.mz-title > span:not(.mz-plus) { padding-right: 2.5rem; text-wrap: pretty; }
+.mz-plus { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; background: var(--fg); color: var(--bg); }
+.mz-plus svg { width: 18px; height: 18px; }
+.mz-title:hover .mz-plus svg, .mz-title:focus-visible .mz-plus svg { transform: rotate(90deg); }
+.mz-s { text-decoration: none; }
+.mz-s b { padding-right: 1.75rem; margin-bottom: .3rem; }
+.mz-s > span { text-wrap: pretty; }
+.mz-s::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--hv); transform: scaleY(0); transform-origin: 50% 100%; }
+.mz-s:hover::before, .mz-s:focus-visible::before { transform: none; }
+.mz-arrow { position: absolute; top: 1.2rem; right: 1.1rem; width: 19px; height: 19px; }
+.mz-s:hover .mz-arrow, .mz-s:focus-visible .mz-arrow { transform: translate(4px, -4px); }
+.mz-ph { padding: 0; }
+.mz-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--dim, 1)); }
+:root[data-theme="dark"] .mz { --dim: .8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mz { --dim: .8; } }
+.mz-ph .mz-full { filter: none; clip-path: inset(0 100% 0 0); }
+.mz-ph:hover .mz-full[data-on] { clip-path: inset(0); }
+.mz-lb { position: absolute; left: 0; bottom: 0; background: var(--mosaico-carta); color: var(--mosaico-inchiostro); padding: 7px 14px 6px; font-size: .9375rem; line-height: 1.35; font-weight: 700; white-space: nowrap; }
+.mz-app b { font-size: 1.875rem; line-height: 1; letter-spacing: -.04em; margin-bottom: .4rem; }
+.mz-app > span { display: block; max-width: 9.5rem; text-wrap: pretty; }
+.mz-app img { position: absolute; left: 52%; top: 18%; width: 30rem; max-width: none; height: auto; border-radius: 10px 0 0 0; }
+.mz-pill { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0 1.25rem; border: 0; border-radius: 22px; background: var(--fg); color: var(--bg); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.mz-pill:hover, .mz-pill:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mz-dlg { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain; background: var(--bg); color: var(--fg); clip-path: inset(var(--c, 0)); font-weight: 500;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(5rem, 14vh, 8rem)) max(clamp(20px, 6vw, 72px), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 3rem) max(clamp(20px, 6vw, 72px), env(safe-area-inset-left, 0px)); }
+.mz-dlg[data-full] { clip-path: inset(0); }
+.mz-dlg::backdrop { background: none; }
+.mz-dlg h3 { font-size: clamp(2.75rem, 8vw, 7rem); line-height: .93; font-weight: 800; letter-spacing: -.045em; font-stretch: 104%; }
+.mz-dlg p { margin: 1.5rem 0 0; max-width: 32em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.35; }
+.mz-close { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); right: max(clamp(20px, 6vw, 72px), env(safe-area-inset-right, 0px)); margin: 0; }
+@media (max-width: 40rem) {
+  .mz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mz-t { padding: 1rem; }
+  .mz-t.mz-ph { padding: 0; }
+}
 /* The tooltip of icon-only buttons: the plain tooltip of Material 3, on the inverse surface. A long
    press shows it, so a button never selects its text or opens the system callout. */
 button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -374,6 +434,12 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
   .ctl, .btn, .toc a { transition: background-color .16s, border-color .16s, color .16s; }
   .toc-btn { transition: opacity .16s, transform .16s; }
   .tip { transition: opacity .1s; }
+  .mz-s::before, .mz-arrow { transition: transform .5s var(--stop); }
+  .mz-plus svg { transition: transform .7s var(--run); }
+  .mz-ph .mz-full { transition: clip-path .8s var(--run); }
+  .mz-app img { transition: transform .9s var(--stop); }
+  .mz-app:hover img { transform: translateY(-5%); }
+  .mz-dlg { transition: clip-path .75s cubic-bezier(.78, 0, .14, 1); }
 }
 </style>
 
@@ -411,6 +477,7 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       <li><a href="#icona-roccobot"><span lang="it">L'icona di Roccobot</span><span lang="en">The Roccobot icon</span></a></li>
       <li><a href="#logotipo"><span lang="it">Il logotipo</span><span lang="en">The wordmark</span></a></li>
       <li><a href="#logo-animato"><span lang="it">Il logo animato</span><span lang="en">The animated logo</span></a></li>
+      <li><a href="#lettere"><span lang="it">Il nome gigante</span><span lang="en">The giant name</span></a></li>
       <li><a href="#filigrana"><span lang="it">La filigrana</span><span lang="en">The watermark</span></a></li>
       <li><a href="#icona"><span lang="it">Le icone delle app</span><span lang="en">The app icons</span></a></li>
       <li><a href="#colori"><span lang="it">Tutti i colori</span><span lang="en">All colors</span></a></li>
@@ -420,6 +487,7 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       <li><a href="#movimento"><span lang="it">Movimento</span><span lang="en">Motion</span></a></li>
       <li><a href="#effetti"><span lang="it">Vetro e sfocature</span><span lang="en">Glass and blur</span></a></li>
       <li><a href="#componenti"><span lang="it">Componenti</span><span lang="en">Components</span></a></li>
+      <li><a href="#mosaico"><span lang="it">Lo stile a mosaico</span><span lang="en">The mosaic style</span></a></li>
       <li><a href="#voce"><span lang="it">Voce e testi</span><span lang="en">Voice and copy</span></a></li>
       <li><a href="#piattaforme"><span lang="it">Piattaforme</span><span lang="en">Platforms</span></a></li>
       <li><a href="#principi"><span lang="it">Principi</span><span lang="en">Principles</span></a></li>
@@ -473,7 +541,7 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       <p class="lead" lang="it">Il segno personale di Roccobot, disegnato come tracciato. Si usa sempre dal file originale.</p>
       <p class="lead" lang="en">Roccobot's personal sign, drawn as a path. It is always used from the original file.</p>
       <div class="marks">
-        <figure class="mk mk-1"><div class="mk-ground"><svg viewBox="@tile-frame" role="img" aria-label="Marchio turchese su fondo chiaro" data-label-en="Turquoise mark on a light background"><use href="#tian"/></svg></div><figcaption><span lang="it"><b>Turchese su chiaro</b>Solo grafica, a 2,43 (2,06 sul fondo delle pagine di servizio): si usa grande.</span><span lang="en"><b>Turquoise on light</b>Graphics only, at 2.43 (2.06 on the service page background): use it large.</span></figcaption></figure>
+        <figure class="mk mk-1"><div class="mk-ground"><svg viewBox="@tile-frame" role="img" aria-label="Marchio turchese su fondo chiaro" data-label-en="Turquoise mark on a light background"><use href="#tian"/></svg></div><figcaption><span lang="it"><b>Turchese su chiaro</b>Solo grafica, a 2,43 (2,06 sul fondo delle pagine a schede): si usa grande.</span><span lang="en"><b>Turquoise on light</b>Graphics only, at 2.43 (2.06 on the card page background): use it large.</span></figcaption></figure>
         <figure class="mk mk-2"><div class="mk-ground"><svg viewBox="@tile-frame" role="img" aria-label="Marchio turchese su fondo scuro" data-label-en="Turquoise mark on a dark background"><use href="#tian"/></svg></div><figcaption><span lang="it"><b>Turchese su scuro</b>La forma principale, 6,93.</span><span lang="en"><b>Turquoise on dark</b>The main form, 6.93.</span></figcaption></figure>
         <figure class="mk mk-3"><div class="mk-ground"><svg viewBox="@tile-frame" role="img" aria-label="Marchio scuro su turchese" data-label-en="Dark mark on turquoise"><use href="#tian"/></svg></div><figcaption><span lang="it"><b>Scuro su turchese</b>Per un pulsante o un riquadro pieno, 5,19.</span><span lang="en"><b>Dark on turquoise</b>For a filled button or box, 5.19.</span></figcaption></figure>
         <figure class="mk mk-4"><div class="mk-ground"><svg viewBox="@tile-frame" role="img" aria-label="Marchio menta su petrolio" data-label-en="Mint mark on petrol"><use href="#tian"/></svg></div><figcaption><span lang="it"><b>Menta su petrolio</b>Il negativo per il tema scuro, 5,46.</span><span lang="en"><b>Mint on petrol</b>The negative for the dark theme, 5.46.</span></figcaption></figure>
@@ -559,6 +627,25 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       </div>
     </section>
 
+    <section id="lettere" aria-labelledby="h-let">
+      <p class="eyebrow"><span lang="it">Nome gigante</span><span lang="en">Giant name</span></p>
+      <h2 id="h-let"><span lang="it">ROCCOBOT a lettere giganti</span><span lang="en">ROCCOBOT in giant letters</span></h2>
+      <p class="lead" lang="it">Il nome disegnato con linee e cerchi, per la testata di una pagina a mosaico. A riposo è fermo, e si muove sotto il mouse o al tocco.</p>
+      <p class="lead" lang="en">The name drawn with lines and circles, for the header of a mosaic page. It is still at rest, and moves under the mouse or on tap.</p>
+      <figure class="lt-fig">
+        <div class="lt-band" id="lt"><!--@letters--></div>
+        <figcaption><span lang="it">L'onda parte dalla lettera più vicina al puntatore, i pezzi si scostano al suo passaggio e le due C girano su sé stesse.</span><span lang="en">The wave starts from the letter closest to the pointer, the pieces move aside as it passes, and the two C's spin in place.</span></figcaption>
+      </figure>
+      <div class="mark-rules">
+        <div class="rule"><h3><span lang="it">Il disegno</span><span lang="en">The drawing</span></h3><p lang="it">Tredici pezzi con un solo spessore. Le tre O sono colorate, sempre in quest'ordine: corallo, chiara e petrolio. Nel tema scuro quella chiara diventa turchese.</p><p lang="en">Thirteen pieces with a single thickness. The three O's are colored, always in this order: coral, light and petrol. In the dark theme the light one turns turquoise.</p></div>
+        <div class="rule"><h3><span lang="it">Il nome intero</span><span lang="en">The full name</span></h3><p lang="it"><code>Rocco</code> è sopra la R e <code>Casadei</code> è sotto la T, tutti e due in Archivo. Il testo alternativo dice il nome completo: Rocco 'Roccobot' Casadei.</p><p lang="en"><code>Rocco</code> sits above the R and <code>Casadei</code> below the T, both in Archivo. The alternative text gives the full name: Rocco 'Roccobot' Casadei.</p></div>
+        <div class="rule"><h3><span lang="it">Il contrasto</span><span lang="en">Contrast</span></h3><p lang="it">Le lettere hanno 6,48 nel tema chiaro e 12,05 nel tema scuro. Le tre O nel tema chiaro restano sotto 3 (1,19, 2,43 e 2,26): un logotipo non ha una soglia (WCAG 1.4.3), ma per questo il testo alternativo non manca mai.</p><p lang="en">The letters have 6.48 in the light theme and 12.05 in the dark one. In the light theme the three O's stay below 3 (1.19, 2.43 and 2.26): a logotype has no threshold (WCAG 1.4.3), and this is why the alternative text is never missing.</p></div>
+        <div class="rule"><h3><span lang="it">Dove va</span><span lang="en">Where it goes</span></h3><p lang="it">Una volta per pagina, in testa. Nella pagina di presentazione riempie la finestra; in RoccoHub è largo al massimo 920 px.</p><p lang="en">Once per page, at the top. On the presentation page it fills the window; in RoccoHub it is at most 920 px wide.</p></div>
+        <div class="rule"><h3><span lang="it">Il marchio resta il segno</span><span lang="en">The sign is still the mark</span></h3><p lang="it">Favicon, icone, firme e filigrane usano il segno o il logotipo: il nome gigante vive solo nelle testate.</p><p lang="en">Favicons, icons, signatures and watermarks use the sign or the wordmark: the giant name lives only in headers.</p></div>
+        <div class="rule"><h3><span lang="it">I file</span><span lang="en">The files</span></h3><p lang="it">In <code>design/assets/letters/</code>: <a href="assets/letters/roccobot-letters.svg"><code>roccobot-letters.svg</code></a> per il fondo turchese e <a href="assets/letters/roccobot-letters-dark.svg"><code>roccobot-letters-dark.svg</code></a> per il tema scuro. Contengono i tredici pezzi, senza le due parole piccole.</p><p lang="en">In <code>design/assets/letters/</code>: <a href="assets/letters/roccobot-letters.svg"><code>roccobot-letters.svg</code></a> for the turquoise background and <a href="assets/letters/roccobot-letters-dark.svg"><code>roccobot-letters-dark.svg</code></a> for the dark theme. They hold the thirteen pieces, without the two small words.</p></div>
+      </div>
+    </section>
+
     <section id="filigrana" aria-labelledby="h-fil">
       <p class="eyebrow"><span lang="it">Filigrana</span><span lang="en">Watermark</span></p>
       <h2 id="h-fil"><span lang="it">La filigrana</span><span lang="en">The watermark</span></h2>
@@ -627,13 +714,15 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
         <h3><span lang="it">Dove va ogni colore</span><span lang="en">Where each color goes</span></h3>
         <ul class="steps" lang="it">
           <li><strong>Le superfici delle app</strong>: le schede dal basso, le finestre, i pannelli e gli editor hanno <code>superficie-scheda</code>, che è anche il fondo di serie delle finestre di Material&nbsp;3; <code>superficie</code> resta per le schede delle pagine web.</li>
-          <li><strong>L'errore non è l'accento</strong>: gli errori e il tasto che fa ciò che non si disfa (<code>Elimina</code>, <code>Scarta</code>) hanno <code>errore</code>, e l'accento resta per le azioni. Nelle pagine di servizio il rosso delle quote consumate resta <code>soglia-rosso-intenso</code>.</li>
+          <li><strong>L'errore non è l'accento</strong>: gli errori e il tasto che fa ciò che non si disfa (<code>Elimina</code>, <code>Scarta</code>) hanno <code>errore</code>, e l'accento resta per le azioni. In RoccoHub il rosso delle quote consumate resta <code>soglia-rosso-intenso</code>.</li>
+          <li><strong>Il corallo è delle pagine a mosaico</strong>: riempie i riquadri e la prima O del nome gigante, e non segnala mai un errore.</li>
           <li><strong>Il binario di un cursore regge 3:1 sul fondo su cui si trova</strong>: sopra <code>superficie-scheda</code> prende <code>contorno</code>, e un cursore su un fondo nuovo riceve il suo colore, misurato.</li>
           <li><strong>Uno sfondo col suo tema</strong> (il nero del visualizzatore, la scacchiera) dà i suoi colori ai testi e ai segni scritti sopra di lui, non quelli dell'app: col tema chiaro dell'app e lo sfondo scuro, un messaggio scuro non si leggerebbe.</li>
         </ul>
         <ul class="steps" lang="en">
           <li><strong>App surfaces</strong>: bottom sheets, windows, panels and editors use <code>superficie-scheda</code>, which is also Material&nbsp;3's default window background; <code>superficie</code> stays for the cards of web pages.</li>
-          <li><strong>Error isn't the accent</strong>: errors and the button that does what can't be undone (<code>Delete</code>, <code>Discard</code>) use <code>errore</code>, and the accent stays for actions. On service pages the red of used-up quotas stays <code>soglia-rosso-intenso</code>.</li>
+          <li><strong>Error isn't the accent</strong>: errors and the button that does what can't be undone (<code>Delete</code>, <code>Discard</code>) use <code>errore</code>, and the accent stays for actions. In RoccoHub the red of used-up quotas stays <code>soglia-rosso-intenso</code>.</li>
+          <li><strong>Coral belongs to the mosaic pages</strong>: it fills the tiles and the first O of the giant name, and never marks an error.</li>
           <li><strong>A slider's rail holds 3:1 on the background it sits on</strong>: on <code>superficie-scheda</code> it is <code>contorno</code>, and a slider on a new background gets its own color, measured.</li>
           <li><strong>A background with its own theme</strong> (the viewer's black, the checkerboard) gives its colors to the text and marks drawn on it, not the app's: with the app's light theme and a dark background, a dark message would be unreadable.</li>
         </ul>
@@ -966,6 +1055,37 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       </div>
     </section>
 
+    <section id="mosaico" aria-labelledby="h-mos">
+      <p class="eyebrow"><span lang="it">Mosaico</span><span lang="en">Mosaic</span></p>
+      <h2 id="h-mos"><span lang="it">Lo stile a mosaico</span><span lang="en">The mosaic style</span></h2>
+      <p class="lead" lang="it">Riquadri di colore pieno, uno accanto all'altro senza spazi. È lo stile della pagina di presentazione e di RoccoHub: serve alle pagine che presentano o raccolgono, mentre le app seguono le loro regole.</p>
+      <p class="lead" lang="en">Solid color tiles, side by side with no gaps. It is the style of the presentation page and of RoccoHub: it suits pages that present or collect, while the apps follow their own rules.</p>
+      <div class="mz" id="mz">
+        <button class="mz-t mz-w mz-title c-coral" id="mz-open" type="button" aria-haspopup="dialog"><b><span lang="it">Tutto in vista</span><span lang="en">All in view</span></b><span lang="it">Un titolo, una frase, e il resto si apre.</span><span lang="en">A title, a sentence, and the rest opens up.</span><span class="mz-plus"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></span></button>
+        <div class="mz-t mz-ph mz-w c-teal" data-full="../photos/05-penguins.jpg"><img src="../mosaic/penguins.webp" width="1000" height="667" loading="lazy" decoding="async" alt="Due pinguini reali di profilo" aria-label="Due pinguini reali di profilo" data-label-en="Two king penguins in profile"><span class="mz-lb"><span lang="it">Atlantico del Sud</span><span lang="en">South Atlantic</span></span></div>
+        <a class="mz-t mz-s c-mint" href="../"><b><span lang="it">Chi sono</span><span lang="en">About me</span></b><span lang="it">La pagina di&nbsp;presentazione</span><span lang="en">Who I am and what I do</span><svg class="mz-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M5 3h10v10" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></a>
+        <a class="mz-t mz-s c-teal" href="../hub/"><b><span lang="it">RoccoHub</span><span lang="en">RoccoHub</span></b><span lang="it">I collegamenti di ogni giorno</span><span lang="en">My everyday links</span><svg class="mz-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M5 3h10v10" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></a>
+        <a class="mz-t mz-s c-paper" href="../AIV/"><b><span lang="it">AIV</span><span lang="en">AIV</span></b><span lang="it">Le immagini su Android</span><span lang="en">Images on Android</span><svg class="mz-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M5 3h10v10" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></a>
+        <a class="mz-t mz-s c-blush" href="../ruias/"><b><span lang="it">Animazioni</span><span lang="en">Animations</span></b><span lang="it">Molle e curve da provare</span><span lang="en">Springs and curves to try</span><svg class="mz-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M5 3h10v10" fill="none" stroke="currentColor" stroke-width="2.8"/></svg></a>
+        <div class="mz-t mz-ph mz-w c-coral" data-full="../photos/07-new-york.jpg"><img src="../mosaic/new-york.webp" width="1000" height="667" loading="lazy" decoding="async" alt="Un'auto della polizia di traverso su un viale fra i palazzi" aria-label="Un'auto della polizia di traverso su un viale fra i palazzi" data-label-en="A police car sideways across an avenue lined with buildings"><span class="mz-lb"><span lang="it">New York</span><span lang="en">New York</span></span></div>
+        <div class="mz-t mz-w mz-app c-deep"><b>Nami</b><span lang="it">Immagini e video per&nbsp;macOS</span><span lang="en">Images and videos for&nbsp;macOS</span><a class="mz-pill" href="../Nami/">Homepage</a><img src="../mosaic/nami.webp" width="1700" height="1052" loading="lazy" decoding="async" alt="La finestra di Nami con le foto di un viaggio in Giappone" aria-label="La finestra di Nami con le foto di un viaggio in Giappone" data-label-en="The Nami window with the photos of a trip to Japan"></div>
+      </div>
+      <dialog class="mz-dlg c-coral" id="mz-dlg" aria-labelledby="mz-dlg-t">
+        <button class="mz-pill mz-close" id="mz-close" type="button"><span lang="it">Chiudi</span><span lang="en">Close</span></button>
+        <h3 id="mz-dlg-t"><span lang="it">Il riquadro aperto</span><span lang="en">The open tile</span></h3>
+        <p lang="it">Cresce dal suo posto fino a riempire la finestra, con lo stesso colore, e quando si chiude ci ritorna. Qui trova posto tutto quello che nel mosaico sarebbe di troppo.</p>
+        <p lang="en">It grows from its place until it fills the window, in the same color, and goes back there when it closes. This is where everything that would be too much for the mosaic belongs.</p>
+      </dialog>
+      <div class="mark-rules">
+        <div class="rule"><h3><span lang="it">La griglia</span><span lang="en">The grid</span></h3><p lang="it">Sei colonne sul computer e due sul telefono; in RoccoHub ogni gruppo è una striscia col suo titolo. Fra i riquadri non ci sono spazi, bordi, angoli tondi né ombre, e nessuna riga ha un buco: l'ultimo riquadro prende il posto che resta.</p><p lang="en">Six columns on a computer and two on a phone; in RoccoHub each group is a strip with its title. Between tiles there are no gaps, borders, rounded corners or shadows, and no row has a hole: the last tile takes the space left.</p></div>
+        <div class="rule"><h3><span lang="it">I colori</span><span lang="en">Colors</span></h3><p lang="it">Due riquadri vicini non hanno mai lo stesso colore, e ogni fondo ha il suo colore del testo. I token sono quelli del gruppo 'Pagine a mosaico'.</p><p lang="en">Two neighboring tiles never share a color, and each background has its own text color. The tokens are the ones in the 'Mosaic pages' group.</p></div>
+        <div class="rule"><h3><span lang="it">I testi</span><span lang="en">Copy</span></h3><p lang="it">Un titolo e una frase. Quello che resta va nel riquadro aperto, o nella pagina a cui il riquadro rimanda.</p><p lang="en">A title and a sentence. What is left goes in the open tile, or on the page the tile links to.</p></div>
+        <div class="rule"><h3><span lang="it">Le immagini</span><span lang="en">Images</span></h3><p lang="it">Le foto hanno due tinte, e tornano a colori sotto il mouse o da aperte. Nel tema scuro le due tinte sono all'80% di luminosità. Le schermate restano a colori, tagliate dal bordo del riquadro.</p><p lang="en">Photos have two tones, and turn to full color under the mouse or when open. In the dark theme the two tones are at 80% brightness. Screenshots stay in color, cut by the edge of the tile.</p></div>
+        <div class="rule"><h3><span lang="it">I comandi</span><span lang="en">Controls</span></h3><p lang="it">Il segno + in basso a destra apre il riquadro; la freccia in alto a destra porta a un'altra pagina; la pillola ha i colori del riquadro scambiati. L'etichetta chiara in basso a sinistra dice il luogo di una foto.</p><p lang="en">The plus sign at the bottom right opens the tile; the arrow at the top right leads to another page; the pill swaps the colors of its tile. The light label at the bottom left names the place in a photo.</p></div>
+        <div class="rule"><h3><span lang="it">Il movimento</span><span lang="en">Motion</span></h3><p lang="it">Sotto il puntatore un foglio di colore sale nel riquadro. Le curve sono due: <code>mosaico-corsa</code> parte piano, accelera e rallenta; <code>mosaico-arrivo</code> rallenta soltanto. Se il sistema chiede meno movimento, tutto resta fermo.</p><p lang="en">Under the pointer a sheet of color climbs the tile. There are two curves: <code>mosaico-corsa</code> starts slow, speeds up and slows down; <code>mosaico-arrivo</code> only slows down. When the system asks for less motion, everything stays still.</p></div>
+      </div>
+    </section>
+
     <section id="voce" aria-labelledby="h-voce">
       <p class="eyebrow"><span lang="it">Scrittura</span><span lang="en">Writing</span></p>
       <h2 id="h-voce"><span lang="it">Voce e testi</span><span lang="en">Voice and copy</span></h2>
@@ -1284,6 +1404,113 @@ button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: no
       }
     });
   });
+
+  // The giant name, as on RoccoHub: still at rest; under the mouse a wave starts from the letter
+  // closest to the pointer, each piece moves away from it and the two C's spin. A tap plays it for
+  // a moment. With reduced motion nothing moves.
+  (function () {
+    var band = document.getElementById('lt'), svg = band.querySelector('svg');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var parts = Array.prototype.map.call(svg.querySelectorAll('[data-l]'), function (n) {
+      var at = n.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+      return { n: n, x: at[0], y: at[1], l: Number(n.getAttribute('data-l')), turn: Number(n.getAttribute('data-turn')) || 0, dx: 0, dy: 0 };
+    });
+    var RISE = 40, SPIN = 1300, REST = 5200, REACH = 230, PUSH = 70;   // units of the drawing, and milliseconds
+    var raf = 0, over = false, amp = 0, start = 0, spin = 0, first = 0, last = 0, px = 1e6, py = 1e6, timer = 0;
+    // cubic-bezier(.78, 0, .14, 1), the token mosaico-corsa, solved by bisection
+    function run(u) {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      var lo = 0, hi = 1, t = u;
+      for (var i = 0; i < 20; i++) {
+        t = (lo + hi) / 2;
+        if (3 * (1 - t) * (1 - t) * t * .78 + 3 * (1 - t) * t * t * .14 + t * t * t < u) lo = t; else hi = t;
+      }
+      return 3 * (1 - t) * t * t + t * t * t;
+    }
+    function point(e) {
+      var r = svg.getBoundingClientRect(), k = 2170 / r.width;
+      px = (e.clientX - r.left) * k;
+      py = (e.clientY - r.top) * k - 254;
+    }
+    function frame(now) {
+      var dt = Math.min(50, now - last), t = (now - start) / 1000, k = 1 - Math.exp(-dt / 125);
+      last = now;
+      amp += ((over ? 1 : 0) - amp) * (1 - Math.exp(-dt / 170));
+      if (over && now - spin > REST) spin = now;
+      var busy = over || amp > .004 || now - spin < SPIN + 200;
+      parts.forEach(function (p) {
+        var w = (t * .55 - Math.abs(p.l - first) * .075 + .16) % 1.9;
+        var rise = w > 0 && w < 1 ? Math.sin(Math.PI * run(w)) * RISE * amp : 0;
+        var vx = p.x - px, vy = p.y - py, d = Math.sqrt(vx * vx + vy * vy) || 1;
+        var f = over ? Math.pow(Math.max(0, 1 - d / REACH), 2) * PUSH : 0;
+        p.dx += (vx / d * f - p.dx) * k;
+        p.dy += (vy / d * f - p.dy) * k;
+        if (Math.abs(p.dx) + Math.abs(p.dy) > .1) busy = true;
+        var a = p.turn ? p.turn * 360 * run((now - spin - (p.turn < 0 ? 200 : 0)) / SPIN) : 0;
+        p.n.setAttribute('transform', 'translate(' + (p.x + p.dx).toFixed(2) + ' ' + (p.y + p.dy - rise).toFixed(2) + ')' + (a ? ' rotate(' + a.toFixed(2) + ')' : ''));
+      });
+      if (busy) { raf = requestAnimationFrame(frame); return; }
+      raf = 0;
+      amp = 0;
+      parts.forEach(function (p) { p.dx = p.dy = 0; p.n.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')'); });
+    }
+    function play() {
+      if (calm.matches) return;
+      over = true;
+      if (raf) return;
+      first = parts.reduce(function (a, b) { return Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a; }).l;
+      start = last = performance.now();
+      spin = start + 100;
+      raf = requestAnimationFrame(frame);
+    }
+    band.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { point(e); play(); } });
+    band.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') point(e); });
+    band.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { over = false; px = py = 1e6; } });
+    band.addEventListener('click', function (e) {
+      if (e.pointerType !== 'touch') return;
+      point(e);
+      play();
+      clearTimeout(timer);
+      timer = setTimeout(function () { over = false; }, 2200);
+    });
+  })();
+
+  // The mosaic sample. A photo loads its color version the first time the pointer enters it, and the
+  // tile with the plus sign opens into the whole window from its own place, and closes back into it.
+  document.querySelectorAll('.mz-ph').forEach(function (t) {
+    t.addEventListener('pointerenter', function () {
+      var full = document.createElement('img');
+      full.className = 'mz-full';
+      full.alt = '';
+      full.onload = function () { t.insertBefore(full, t.querySelector('.mz-lb')); full.getBoundingClientRect(); full.setAttribute('data-on', ''); };
+      full.src = t.getAttribute('data-full');
+    }, { once: true });
+  });
+  (function () {
+    var tile = document.getElementById('mz-open'), dlg = document.getElementById('mz-dlg'), closing = 0;
+    function place() {
+      var r = tile.getBoundingClientRect(), W = root.clientWidth, H = window.innerHeight;
+      dlg.style.setProperty('--c', [r.top, W - r.right, H - r.bottom, r.left].map(function (v) { return Math.max(0, v) + 'px'; }).join(' '));
+    }
+    function shut() {
+      if (!dlg.open || closing) return;
+      place();
+      dlg.removeAttribute('data-full');
+      closing = setTimeout(function () { closing = 0; dlg.close(); root.style.overflow = ''; }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750);
+    }
+    tile.addEventListener('click', function () {
+      place();
+      root.style.overflow = 'hidden';
+      dlg.showModal();
+      dlg.getBoundingClientRect();
+      dlg.setAttribute('data-full', '');
+    });
+    document.getElementById('mz-close').addEventListener('click', shut);
+    dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); shut(); });
+    // a second Escape closes a dialog without asking: the page must scroll again all the same
+    dlg.addEventListener('close', function () { clearTimeout(closing); closing = 0; dlg.removeAttribute('data-full'); root.style.overflow = ''; });
+  })();
 
   // The motion charts: in each, a playhead runs along time with one dot per curve, at that curve's
   // speed, and under a chart with a track a block crosses it with the first curve; slowed down 5
