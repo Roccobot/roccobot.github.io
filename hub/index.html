@@ -2,296 +2,385 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>RoccoHub</title>
+<meta name="theme-color" content="#43b59e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d3a33" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
 <!--
-  RoccoHub, a service page: the apps first (their site and the feedback documents, DF), then the links in daily use. Two
-  themes, light and dark: the system's on loading, and the T key turns it over for the open page
-  only, with nothing stored. Every colour and the type come from the Roccobot Design System
-  (design/tokens.json: the servizio- family, the three soglia- and testo-accento; the font stack is
-  marchio); the mark is its 天.
+  RoccoHub, a service page: the apps first (their site and the feedback documents, DF), then the
+  links in daily use. It wears the style of the presentation page (index.html of the root): a
+  seamless mosaic of flat tiles in turquoise and coral, under the ROCCOBOT name in giant letters,
+  which plays under the pointer. Two themes, light and dark: the system's on loading, and the T key
+  turns it over for the open page only, with nothing stored.
   Author: Rocco Casadei, a.k.a. Roccobot
 -->
 <style>
   /* Each colour is written once with its two values, light and dark: light-dark() picks one by the
-     colour scheme in use, the system's or the one the T key sets on the root. The light theme is the
-     light counterpart of the dark one, a pale green-grey page with almost white cards, so the two
-     themes read as the same page; the dark one is the deep green-grey between light and dark, so
-     that the brand green of the mark and of the buttons stands out. Contrasts in the tokens. */
+     colour scheme in use, the system's or the one the T key sets on the root. They are the colours
+     of the presentation page; the last four belong to this page only. */
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#E3EAE7, #2E3836);           /* servizio-fondo */
-    --card: light-dark(#F7FAF9, #3B4744);         /* servizio-scheda: the cards lift off the page */
-    --line: light-dark(#C9D4D0, #4E5B57);         /* servizio-linea */
-    --ink: light-dark(#1A1C1B, #F3F6F5);          /* servizio-testo */
-    --ink-muted: light-dark(#4D5956, #C2CDC9);    /* servizio-testo-secondario */
-    /* The buttons: the accent reversed from accento, petrolio with white text in the light theme
-       (white on turquoise would be 2.52), turchese with dark text in the dark one */
-    --accent: light-dark(#00727B, #43B59E);       /* servizio-accento */
-    --on-accent: light-dark(#FFFFFF, #00382F);    /* servizio-su-accento */
-    --accent-hover: light-dark(#008577, #4FD9BE); /* servizio-accento-attivo */
-    --label: light-dark(#0B6B5B, #43B59E);        /* servizio-etichetta */
-    --link: light-dark(#0B6B5B, #4FD9BE);         /* testo-accento */
-    --switched: light-dark(#1A5FD0, #8CB8FF);     /* only here, not in the design system */
-    /* The shares used up of the Actions tile */
-    --warn: light-dark(#9A5800, #F0B060);         /* soglia-arancio, from 50% */
-    --alert: light-dark(#9B4A45, #FA98A8);        /* soglia-rosso, from 70% */
-    --alarm: light-dark(#B3261E, #FF9A90);        /* soglia-rosso-intenso, from 90% */
-    --font: Archivo, "Helvetica Neue", Arial, sans-serif;
+    --paper: light-dark(#fcfbf8, #151b1a);
+    --ink: light-dark(#151b1a, #f3f1ee);
+    --teal: light-dark(#43b59e, #14594d);
+    --mint: light-dark(#a3ddd0, #1f6f61);
+    --deep: light-dark(#00727b, #063d43);
+    --coral: light-dark(#ff7a66, #8f2f20);
+    --blush: light-dark(#ffc6bc, #5a1f15);
+    --on-teal: light-dark(#0b2420, #e9fff8);
+    --on-coral: light-dark(#2a0d08, #ffe7e2);
+    --on-deep: light-dark(#fcfbf8, #eafcff);
+    /* the opening: the band and the letters of the name */
+    --stage: light-dark(#43b59e, #0d3a33);
+    --stage-ink: light-dark(#0b2420, #e9fff8);
+    --stage-a: light-dark(#fcfbf8, #43b59e);
+    --stage-b: light-dark(#ff5f4a, #ff6c57);
+    --stage-c: light-dark(#00727b, #1d8a92);
+    /* The switch of the memory tile, and the shares used up of the Actions tile */
+    --switched: light-dark(#1a5fd0, #8cb8ff);
+    --warn: light-dark(#9a5800, #f0b060);         /* from 50% */
+    --alert: light-dark(#9b4a45, #fa98a8);        /* from 70% */
+    --alarm: light-dark(#b3261e, #ff9a90);        /* from 90% */
+    --gut: clamp(20px, 1.9vw, 34px);
+    --out: cubic-bezier(.16, 1, .3, 1);
   }
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"] { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--font); }
-  main { max-width: 40rem; margin: 0 auto; padding: 2.75rem 1rem 3rem; }
-  header { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 2.2rem; }
-  header svg { width: 3rem; height: auto; flex: none; }
-  h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; margin: 0; line-height: 1.15; }
-  .meta { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--label); margin: .1rem 0 0; }
-  /* Section titles: a quiet label, so the cards and the tiles stay the protagonists, centred over
-     them (Rocco's request of 2026-11-24, for the section titles and the groups alike) */
-  section + section { margin-top: 2.4rem; }
-  h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding-left: .08em;
-       color: var(--ink-muted); margin: 0 0 .8rem; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+  html { background: var(--stage); }
+  body { margin: 0; color: var(--ink); font: 500 16px/1.35 Archivo, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased;
+         padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+  h2, h3, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; display: grid; }
+  a { color: inherit; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Apps: one card per app, all built the same. Above, the name, what the app is and the button to its
-     site; below a line, one entry per version (platform), with its mark and the link to that
-     version's feedback document (DF). */
-  .apps > ul > li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
-  .top { display: flex; align-items: center; gap: 1rem; }
-  .txt { flex: 1 1 auto; min-width: 0; }
-  h3 { font-size: 1.2rem; font-weight: 600; margin: 0; }
-  .txt p { margin: .2rem 0 0; color: var(--ink-muted); font-size: 1rem; text-wrap: pretty; }
-  a.open { flex: none; text-decoration: none; font-size: .9em; font-weight: 600; background: var(--accent); color: var(--on-accent);
-           border-radius: 999px; padding: 0 1.25rem; min-height: 44px; display: inline-flex; align-items: center; }
-  a.open:hover { background: var(--accent-hover); }
-  /* On a very narrow screen the button would leave the text about 7 em: it goes under it instead */
-  @media (max-width: 22rem) { .top { flex-wrap: wrap; } .txt { flex-basis: 100%; } }
-  .plats { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.8rem; margin-top: .95rem;
-           padding-top: .7rem; border-top: 1px solid var(--line); }
+  /* The name, still until the pointer enters its band */
+  .head { background: var(--stage); overflow: clip; padding: calc(env(safe-area-inset-top, 0px) + var(--gut)) var(--gut) var(--gut); touch-action: manipulation; }
+  .logo { display: block; width: 100%; max-width: 920px; height: auto; margin: 0 auto; overflow: visible; fill: var(--stage-ink); }
+  .logo .ar { fill: none; stroke-width: 64; stroke: var(--stage-ink); }
+  .logo .a { stroke: var(--stage-a); }
+  .logo .b { stroke: var(--stage-b); }
+  .logo .c { stroke: var(--stage-c); }
+  .logo text { font: 700 86px/1 Archivo, "Helvetica Neue", Arial, sans-serif; font-stretch: 108%; letter-spacing: -.025em; }
+
+  /* Each section is a strip of the mosaic: a tile with its title, then its tiles, with no gaps */
+  .strip { display: grid; }
+  .t { position: relative; background: var(--bg); color: var(--fg); padding: calc(var(--gut) * .8) var(--gut); min-width: 0; }
+  .c-teal { --bg: var(--teal); --fg: var(--on-teal); }
+  .c-mint { --bg: var(--mint); --fg: var(--on-teal); }
+  .c-deep { --bg: var(--deep); --fg: var(--on-deep); }
+  .c-coral { --bg: var(--coral); --fg: var(--on-coral); }
+  .c-blush { --bg: var(--blush); --fg: var(--on-coral); }
+  /* The small tiles alternate the two tints of their group in a chequerboard, at every number of
+     columns; --hv is the tint that climbs the tile under the pointer. The second tile and the sixth
+     of the pink group are always white: their texts have colours of their own (the shares of the
+     Actions tile, the blue of the memory tile). */
+  .sea { --a: var(--mint); --ah: light-dark(#7fd0be, #237a6b); --b: var(--teal); --bh: light-dark(#66cbb6, #1b6c5e); --af: var(--on-teal); --bf: var(--on-teal); }
+  .rose { --a: var(--blush); --ah: light-dark(#ffaea1, #71291d); --b: var(--paper); --bh: light-dark(#ecebe6, #26302e); --af: var(--on-coral); --bf: var(--ink); }
+  .tiles > li { --bg: var(--b); --hv: var(--bh); --fg: var(--bf); }
+  .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; }
+  h2 { font-size: clamp(32px, 2.7vw, 56px); line-height: .95; font-weight: 800; letter-spacing: -.045em; font-stretch: 104%; text-wrap: balance; }
+
+  /* Links inside a tile: underlined, and with a 44 px touch area that does not move the layout */
+  .lk { position: relative; z-index: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  .lk::after { content: ""; position: absolute; inset: -.86rem -.35rem; }
+  .lk:hover, .lk:focus-visible { text-decoration-color: currentColor; }
+  /* The two consoles of the stores serve the apps but no app in particular: they are in the title's tile */
+  .cons { display: flex; flex-wrap: wrap; gap: 6px 24px; font-weight: 700; }
+
+  /* Apps: one tile per app, all built the same: the name, what the app is, the button to its site,
+     then one entry per version (platform), with its mark and the link to that version's feedback
+     document (DF); on the right a screenshot that runs out of the tile */
+  .app { overflow: clip; container-type: inline-size; }
+  .app h3 { font-size: clamp(30px, 2.5vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+  .app p { margin-top: 6px; text-wrap: pretty; }
+  .pill { display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px; padding: 0 20px; border-radius: 20px; background: var(--fg); color: var(--bg); font-weight: 700; text-decoration: none; }
+  .pill:hover, .pill:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .plats { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; margin-top: 12px; font-weight: 700; }
   .plat { display: inline-flex; align-items: center; gap: .6rem; }
-  /* The platform beside its link, with the marks of the DFs' titles: Apple's two marks at 0.62em,
-     and Android's head alone, 1.5227 times bigger because it is alone. Each mark is centred on the
-     capital F of 'Feedback', measured on the ink at 4x (the apple's body, from 5.791 to 24 of its
-     24-unit grid; the laptop; the dome of Android's head, antennas excluded): the dome is on the
-     centre, the other two within 0.2 px. */
-  .marks { flex: none; display: inline-flex; align-items: center; gap: .12em; font-size: 1.7rem; color: var(--ink-muted); }
+  /* The platform beside its link: Apple's two marks at 0.62em, and Android's head alone, 1.5227 times
+     bigger because it is alone. Each mark is centred on the capital F of 'Feedback', on its ink (the
+     apple's body, the laptop, the dome of Android's head, antennas excluded). */
+  .marks { flex: none; display: inline-flex; align-items: center; gap: .12em; font-size: 1.89rem; }
   .mark { --size: calc(.62em * var(--scale, 1)); width: var(--size); height: var(--size); fill: currentColor;
           transform: translateY(calc(var(--shift, 0) * var(--size) / 24)); }
   .apple { --shift: -3.6; }
-  .laptop { --shift: 0; }
   .android { --scale: 1.5227; --shift: -2.5; }
-  /* The text links under the line: underlined, and with a 44 px touch area that does not move the
-     layout (a text link is only about 22 px tall) */
-  a.fb { position: relative; color: var(--link); font-size: .9rem; font-weight: 600; text-decoration: underline;
-         text-underline-offset: .2em; text-decoration-thickness: 1px; }
-  a.fb::after { content: ""; position: absolute; inset: -.7rem -.35rem; }
-  a.fb:hover { text-decoration-thickness: 2px; }
-  /* The register of Flex is not a version of the app: on the right of the line, apart from the DFs;
-     on a phone the two DFs come closer and the register follows them on the same line, as a single
-     word (Rocco's request of 2026-11-30). Below 21.75 rem (348 px, measured with Archivo loaded:
-     the line is single from 349 px) the register does not fit any more: it disappears and the two
-     DFs fill the line, one at each edge, as the title and the button do above them. */
-  a.reg { margin-left: auto; }
-  @media (max-width: 30rem) { .plats { column-gap: 1.1rem; } a.reg { margin-left: 0; } }
-  @media (max-width: 21.75rem) { .plats { justify-content: space-between; } a.reg { display: none; } }
-  /* The two consoles of the stores, under the section title: they serve the apps but no app in
-     particular, so they are a quiet line of their own, centred, before the cards (Rocco's request
-     of 2026-11-27). Underlined like the second links of the tiles, with a 44 px touch area that
-     does not move the layout. */
-  .consoles { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.6rem; margin: -.3rem 0 .9rem; }
-  .consoles a { position: relative; color: var(--ink-muted); font-size: .9rem; text-decoration: underline;
-                text-underline-offset: .2em; text-decoration-thickness: 1px; }
-  .consoles a::after { content: ""; position: absolute; inset: -.7rem -.35rem; }
-  .consoles a:hover, .consoles a:focus-visible { color: var(--link); text-decoration-thickness: 2px; }
+  .shot { display: none; }
+  /* A narrow tile has no screenshot, and the button moves beside the name */
+  @container (max-width: 479.98px) {
+    .pill { position: absolute; right: var(--gut); top: calc(var(--gut) * .8 - 5px); margin: 0; }
+    .app p { margin-top: 9px; }
+  }
+  @container (min-width: 480px) {
+    .shot { display: block; position: absolute; left: max(384px, 62%); top: 16%; width: 62cqi; max-width: none; height: auto; border-radius: 10px 0 0 0; }
+    .shot.tall { left: max(384px, 68%); top: 13%; width: max(27cqi, 120px); border-radius: 18px 18px 0 0; }
+  }
 
-  /* Useful links: tiles, two per row where there is room. The whole tile is the link. */
-  .tiles { grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: .7rem; }
-  /* A last tile alone on the left of its row takes the whole row, so no tile is left isolated, in
-     every section (Rocco's rule of 2026-11-27). There are two columns at most: the page is 40 rem
-     wide, and three tiles of 15.5 rem do not fit. */
-  .tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .tiles > li > a, .tile { display: block; height: 100%; text-decoration: none; color: inherit; background: var(--card);
-             border: 1px solid var(--line); border-radius: 14px; padding: .85rem 1rem; }
-  .tiles > li > a:hover, .tile:hover { border-color: var(--link); }
-  .name { display: block; color: var(--link); font-weight: 600; text-decoration: none; }
-  /* A tile with a second link: the main link covers the whole tile with ::before,
-     and the second one sits above it, so neither link is nested in the other */
-  .tile { position: relative; }
-  .tile .name::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  /* The second link is a line of its own under the note, plain text with an underline, above
-     the main link's ::before so it stays clickable */
-  a.sub { position: relative; z-index: 1; display: block; width: fit-content; margin-top: .1rem;
-          color: var(--ink-muted); font-size: .9rem; text-decoration: underline;
-          text-underline-offset: .2em; text-decoration-thickness: 1px; }
-  /* Its touch area is 44 px tall too: down to the tile's edge, and the rest upwards, over the
-     space under the note's letters */
-  a.sub::after { content: ""; position: absolute; inset: -.55rem -.35rem -.85rem; }
-  /* Two second links on one line (Monochrome New Tab: the two stores' consoles), two spaces apart
-     (a no-break space and a space, which do not collapse into one): their touch areas keep the 44 px height but not the side margins, which would
-     overlap, so a tap on the space opens the tile's main link */
-  .subs { display: block; margin-top: .1rem; font-size: .9rem; }
-  .subs a.sub { display: inline; margin-top: 0; font-size: inherit; }
-  .subs a.sub::after { left: 0; right: 0; }
-  a.sub:hover { color: var(--link); text-decoration-thickness: 2px; }
-  /* The north-east arrow (opens elsewhere) is drawn, in the text colour: Archivo has no U+2197, so
-     another font drew it, and a phone may draw it as a colour emoji. Its box is as tall as Archivo's
-     capitals (0.706 em) and sits on the baseline, so the arrow is centred on the cap height. */
-  .name::after { content: ""; display: inline-block; width: .72em; height: .72em; margin-left: .25em;
-    background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 9.5 9.5 2.5M4 2.5h5.5V8' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 9.5 9.5 2.5M4 2.5h5.5V8' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .note { display: block; margin-top: .1rem; color: var(--ink-muted); font-size: .9rem; text-wrap: pretty; }
-  /* A link inside a tile's note (Design System's 'Animazioni', to RUIAS): above the main link's
-     ::before like a.sub, underlined, with a 44 px touch area that does not move the layout */
-  a.inl { position: relative; z-index: 1; color: inherit; text-decoration: underline;
-          text-underline-offset: .2em; text-decoration-thickness: 1px; }
-  a.inl::after { content: ""; position: absolute; inset: -.7rem -.35rem; }
-  a.inl:hover { color: var(--link); text-decoration-thickness: 2px; }
+  /* The other tiles: the whole tile is the link. The main link covers it with ::before, and the
+     second links sit above it, so no link is nested in another. */
+  .name { display: block; font-size: clamp(21px, 1.6vw, 30px); line-height: 1.1; font-weight: 800; letter-spacing: -.03em; text-decoration: none; padding-right: 26px; text-wrap: balance; }
+  .name::before { content: ""; position: absolute; inset: 0; }
+  /* The north-east arrow (opens elsewhere) is drawn, in the text colour: Archivo has no U+2197 */
+  .name::after { content: ""; position: absolute; right: calc(var(--gut) - 3px); top: calc(var(--gut) * .8 + 3px); width: 19px; height: 19px; background: currentColor;
+    -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3 15 15 3M5 3h10v10' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3C/svg%3E"); }
+  .note { display: block; margin-top: 5px; text-wrap: pretty; }
+  .more { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 5px; }
+  .more .lk::after { inset: -.3rem -.35rem -1.42rem; }
+  /* Under the pointer a sheet of colour climbs the tile and the arrow leaves for its corner */
+  .tiles .t { isolation: isolate; overflow: clip; }
+  .tiles .t::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--hv); transform: scaleY(0); transform-origin: 50% 100%; }
+  .tiles .t:hover::before, .tiles .t:has(.name:focus-visible)::before { transform: none; }
+  .tiles .t:hover .name::after, .name:focus-visible::after { transform: translate(4px, -4px); }
   /* The switch after the three texts to paste: a small bullet at the far right of the line, not a
-     link to look at. Pressed, the three links turn blue, far from the green of the other links,
-     and open their notes instead of copying the text. */
-  button.modo { float: right; position: relative; z-index: 1; margin-left: .6em; padding: 0; border: 0;
+     link to look at. Pressed, the three links turn blue, far from the colours of the page, and open
+     their notes instead of copying the text. */
+  .note:has(.modo) { position: relative; pointer-events: none; }
+  .note:has(.modo) > * { pointer-events: auto; }
+  button.modo { position: absolute; right: 0; top: 0; z-index: 1; padding: 0; border: 0;
                 background: none; color: inherit; font: inherit; cursor: pointer; }
   button.modo::after { content: ""; position: absolute; inset: -.7rem -.5rem; }
-  button.modo:hover, button.modo:focus-visible { outline: none; color: var(--link); }
+  button.modo:hover, button.modo:focus-visible { outline: none; color: light-dark(#00727b, #43b59e); }
   button.modo[aria-pressed="true"] { color: var(--switched); font-weight: 700; }
   .note.apri a[data-testo] { color: var(--switched); }
   /* The line of the latest run holds its place from the start, with an invisible character, so it is
      as tall as a line of text and nothing below moves when the run arrives */
+  #actions-last { margin-top: 0; }
   #actions-last:empty::before { content: "\200B"; }
   /* A share of the quota or of the budget used up: orange from 50%, red from 70%, deep red from 90% */
+  .note[data-level] { font-weight: 700; }
   .note[data-level="warn"] { color: var(--warn); }
   .note[data-level="alert"] { color: var(--alert); }
   .note[data-level="alarm"] { color: var(--alarm); }
-  /* Groups inside a section: same grey as the section titles, smaller and with more room above,
-     so size and position make the hierarchy, not colour */
-  h3.group { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding-left: .08em;
-             color: var(--ink-muted); margin: 1.8rem 0 .6rem; }
-  /* Keyboard navigation shows no ring (Rocco's rule, Roccobot.md, the keyboard navigation does not
-     show): what Tab reaches changes as it does under the pointer */
-  a:focus-visible { outline: none; }
-  a.open:focus-visible { background: var(--accent-hover); }
-  a.fb:focus-visible, a.sub:focus-visible, a.inl:focus-visible { text-decoration-thickness: 2px; }
-  a.sub:focus-visible, a.inl:focus-visible { color: var(--link); }
-  .tiles > li > a:focus-visible, .tile:has(.name:focus-visible) { border-color: var(--link); }
-  /* Colours and borders under the pointer change in 160 ms (web-hover), and at once with the
-     system's reduced motion */
+  /* Keyboard navigation shows no ring (Rocco's rule): what Tab reaches changes as under the pointer */
+  :focus-visible { outline: none; }
+
+  /* The mosaic. A last tile that would stay alone, or leave a hole at the end of its row, takes the
+     rest of the row: no tile is left isolated, in every section and at every width. */
+  @media (max-width: 619.98px) {
+    .tiles:not(.duo) > li:nth-child(odd), .duo > li:is(:nth-child(4n + 1), :nth-child(4n)) { --bg: var(--a); --hv: var(--ah); --fg: var(--af); }
+  }
+  @media (min-width: 620px) and (max-width: 1199.98px) {
+    .tiles > li:is(:nth-child(4n + 1), :nth-child(4n)) { --bg: var(--a); --hv: var(--ah); --fg: var(--af); }
+  }
+  @media (min-width: 620px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tiles > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 619.98px) {
+    .duo { grid-template-columns: 1fr 1fr; }
+    .duo > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .duo .t { padding-right: 10px; }
+    .duo .note { font-size: 15px; }
+    .duo .name::after { right: 13px; }
+  }
+  @media (min-width: 960px) { .apps { grid-template-columns: 1fr 1fr; } .apps > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 1200px) {
+    .strip { grid-template-columns: 1fr 4fr; }
+    .tiles > li:nth-child(odd) { --bg: var(--a); --hv: var(--ah); --fg: var(--af); }
+    .hd { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+    .cons { flex-direction: column; gap: 10px; }
+    .tiles:has(> li:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+    .tiles:has(> li:nth-child(3)) > li:last-child:nth-child(3n + 1) { grid-column: span 3; }
+    .tiles:has(> li:nth-child(3)) > li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+    .tiles:has(> li:nth-child(3)) > li:last-child:nth-child(3n) { grid-column: auto; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    a { transition: color .16s, background-color .16s, border-color .16s, text-decoration-thickness .16s; }
-    .tile { transition: border-color .16s; }
+    .lk { transition: text-decoration-color .16s; }
+    .tiles .t::before { transition: transform .5s var(--out); }
+    .name::after { transition: transform .5s var(--out); }
+    .shot { transition: transform .9s var(--out); }
+    .app:hover .shot { transform: translateY(-5%); }
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m-apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <symbol id="m-laptop" viewBox="0 -960 960 960"><path d="M57-160q-24 0-40.5-17.5T0-220h141q-24 0-42-18t-18-42v-500q0-24 18-42t42-18h678q24 0 42 18t18 42v500q0 24-18 42t-42 18h141q0 25-17.5 42.5T900-160H57Zm423-22q14 0 24-10t10-24q0-14-10-24t-24-10q-14 0-24 10t-10 24q0 14 10 24t24 10Z"/></symbol>
+  <symbol id="m-android" viewBox="0 0 24 24"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></symbol>
+</svg>
 <main>
-  <header>
-    <svg viewBox="10 8 160 145" aria-hidden="true"><path d="M103.08,73.5h57.41l-4.92-61.87H24.67v15.55h57.09c-.82,11.19-1.97,21.3-3.61,30.62H20.24l4.43,15.7h49.7c-2.46,8.39-5.41,15.55-9.02,21.3-10.01,15.86-26.9,29.69-50.85,41.35l10.99,13.37c26.25-13.68,44.95-29.69,55.94-48.19,3.28-5.6,6.07-12.28,8.69-20.05,12.14,29.23,33.79,51.92,65.12,68.24l10.83-13.37c-30.51-14.77-51.51-35.6-62.99-62.65ZM99.14,27.18h42.71l1.34,30.62h-47.67c1.48-9.02,2.62-19.28,3.61-30.62Z" fill="#43b59e" fill-rule="evenodd"/></svg>
-    <div>
-      <h1>RoccoHub</h1>
-      <p class="meta">Pagina di servizio</p>
-    </div>
+  <header class="head" id="head">
+    <h1 class="vh">RoccoHub</h1>
+    <!-- The drawing of the presentation page, at rest: x and y of each piece are the centre the script moves -->
+    <svg class="logo" viewBox="0 -254 2170 508" role="img" aria-label="Rocco 'Roccobot' Casadei">
+      <path class="ar b" data-l="1" data-x="368" data-y="0" transform="translate(368 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <path class="ink" data-l="7" data-x="2055" data-y="0" transform="translate(2055 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+      <path class="ink" data-l="0" data-x="170" data-y="81" transform="translate(170 81)" d="M-32 -61L-26 -61A58 58 0 0 1 32 -3L32 61L-32 61Z"/>
+      <path class="ink" data-l="5" data-x="1448" data-y="0" transform="translate(1448 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+      <path class="ink" data-l="0" data-x="32" data-y="0" transform="translate(32 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+      <path class="ink" data-l="7" data-x="2055" data-y="-110" transform="translate(2055 -110)" d="M-115 -32L115 -32L115 32L-115 32Z"/>
+      <path class="ar ink" data-l="2" data-turn="1" data-x="672" data-y="0" transform="translate(672 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+      <path class="ar ink" data-l="3" data-turn="-1" data-x="958" data-y="0" transform="translate(958 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+      <path class="ar c" data-l="6" data-x="1784" data-y="0" transform="translate(1784 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <path class="ar ink" data-l="0" data-x="110" data-y="-50" transform="translate(110 -50)" d="M-62 -60L0 -60A60 60 0 0 1 0 60L-62 60"/>
+      <path class="ar ink" data-l="5" data-x="1526" data-y="-55" transform="translate(1526 -55)" d="M-62 -55L0 -55A55 55 0 0 1 0 55L-62 55"/>
+      <path class="ar ink" data-l="5" data-x="1534" data-y="55" transform="translate(1534 55)" d="M-70 -55L0 -55A55 55 0 0 1 0 55L-70 55"/>
+      <path class="ar a" data-l="4" data-x="1248" data-y="0" transform="translate(1248 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <text x="-4" y="-192">Rocco</text>
+      <text x="2172" y="252" text-anchor="end">Casadei</text>
+    </svg>
   </header>
 
-  <section class="apps" aria-labelledby="t-app">
-    <h2 id="t-app">Applicazioni</h2>
-    <p class="consoles"><a href="https://play.google.com/console/" target="_blank" rel="noopener">Google Dev Console</a><a href="https://appstoreconnect.apple.com/" target="_blank" rel="noopener">App Store Connect</a></p>
-    <ul>
-      <li>
-        <div class="top">
-          <div class="txt">
-            <h3>Nami</h3>
-            <p>Visualizzatore di immagini e video per macOS</p>
-          </div>
-          <a class="open" href="https://roccobot.github.io/Nami/" target="_blank" rel="noopener" aria-label="Homepage di Nami">Homepage</a>
-        </div>
-        <div class="plats">
-        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg class="mark laptop" viewBox="0 -960 960 960" aria-hidden="true"><path d="M57-160q-24 0-40.5-17.5T0-220h141q-24 0-42-18t-18-42v-500q0-24 18-42t42-18h678q24 0 42 18t18 42v500q0 24-18 42t-42 18h141q0 25-17.5 42.5T900-160H57Zm423-22q14 0 24-10t10-24q0-14-10-24t-24-10q-14 0-24 10t-10 24q0 14 10 24t24 10Z"/></svg></span><a class="fb" href="https://nami-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Nami per macOS">Feedback</a></span>
-        </div>
-      </li>
-      <li>
-        <div class="top">
-          <div class="txt">
-            <h3>Difform</h3>
-            <p>Comparatore di file e cartelle per macOS</p>
-          </div>
-          <a class="open" href="https://roccobot.github.io/Difform/" target="_blank" rel="noopener" aria-label="Homepage di Difform">Homepage</a>
-        </div>
-        <div class="plats">
-        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg class="mark laptop" viewBox="0 -960 960 960" aria-hidden="true"><path d="M57-160q-24 0-40.5-17.5T0-220h141q-24 0-42-18t-18-42v-500q0-24 18-42t42-18h678q24 0 42 18t18 42v500q0 24-18 42t-42 18h141q0 25-17.5 42.5T900-160H57Zm423-22q14 0 24-10t10-24q0-14-10-24t-24-10q-14 0-24 10t-10 24q0 14 10 24t24 10Z"/></svg></span><a class="fb" href="https://difform-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Difform per macOS">Feedback</a></span>
-        </div>
-      </li>
-      <li>
-        <div class="top">
-          <div class="txt">
-            <h3>AIV</h3>
-            <p>Gestore di immagini avanzato per Android</p>
-          </div>
-          <a class="open" href="https://roccobot.github.io/AIV/" target="_blank" rel="noopener" aria-label="Homepage di AIV">Homepage</a>
-        </div>
-        <div class="plats">
-        <span class="plat"><span class="marks" role="img" aria-label="Android"><svg class="mark android" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></span><a class="fb" href="https://aiv-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di AIV per Android">Feedback</a></span>
-        </div>
-      </li>
-      <li>
-        <div class="top">
-          <div class="txt">
-            <h3>Aomidori</h3>
-            <p>Lettore di EPUB, fumetti e&nbsp;Markdown</p>
-          </div>
-          <a class="open" href="https://roccobot.github.io/Aomidori/" target="_blank" rel="noopener" aria-label="Homepage di Aomidori">Homepage</a>
-        </div>
-        <div class="plats">
-        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg class="mark laptop" viewBox="0 -960 960 960" aria-hidden="true"><path d="M57-160q-24 0-40.5-17.5T0-220h141q-24 0-42-18t-18-42v-500q0-24 18-42t42-18h678q24 0 42 18t18 42v500q0 24-18 42t-42 18h141q0 25-17.5 42.5T900-160H57Zm423-22q14 0 24-10t10-24q0-14-10-24t-24-10q-14 0-24 10t-10 24q0 14 10 24t24 10Z"/></svg></span><a class="fb" href="https://aomidori-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Aomidori per macOS">Feedback</a></span>
-        <span class="plat"><span class="marks" role="img" aria-label="Android"><svg class="mark android" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></span><a class="fb" href="https://aomidori-android-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Aomidori per Android">Feedback</a></span>
-        <a class="fb reg" href="https://roccobot.github.io/styles/aomidori_flex_changelog.html" target="_blank" rel="noopener" aria-label="Registro dello stile Aomidori Flex">Flex</a>
-        </div>
-      </li>
+  <section class="strip" aria-labelledby="t-app">
+    <div class="t hd c-coral"><h2 id="t-app">Applicazioni</h2><p class="cons"><a class="lk" href="https://play.google.com/console/" target="_blank" rel="noopener">Google Dev Console</a><a class="lk" href="https://appstoreconnect.apple.com/" target="_blank" rel="noopener">App Store Connect</a></p></div>
+    <ul class="apps">
+    <li class="t app c-deep">
+      <h3>Nami</h3>
+      <p>Visualizzatore di&nbsp;immagini e&nbsp;video per&nbsp;macOS</p>
+      <a class="pill" href="https://roccobot.github.io/Nami/" target="_blank" rel="noopener" aria-label="Homepage di Nami">Homepage</a>
+      <div class="plats">
+        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" aria-hidden="true"><use href="#m-apple"/></svg><svg class="mark laptop" aria-hidden="true"><use href="#m-laptop"/></svg></span><a class="lk" href="https://nami-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Nami per macOS">Feedback</a></span>
+      </div>
+      <img class="shot" src="../mosaic/nami.webp" width="1700" height="1052" alt="" loading="lazy" decoding="async">
+    </li>
+    <li class="t app c-blush">
+      <h3>Difform</h3>
+      <p>Comparatore di&nbsp;file e&nbsp;cartelle per&nbsp;macOS</p>
+      <a class="pill" href="https://roccobot.github.io/Difform/" target="_blank" rel="noopener" aria-label="Homepage di Difform">Homepage</a>
+      <div class="plats">
+        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" aria-hidden="true"><use href="#m-apple"/></svg><svg class="mark laptop" aria-hidden="true"><use href="#m-laptop"/></svg></span><a class="lk" href="https://difform-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Difform per macOS">Feedback</a></span>
+      </div>
+      <img class="shot" src="../mosaic/difform.webp" width="1600" height="929" alt="" loading="lazy" decoding="async">
+    </li>
+    <li class="t app c-teal">
+      <h3>AIV</h3>
+      <p>Gestore di&nbsp;immagini avanzato per&nbsp;Android</p>
+      <a class="pill" href="https://roccobot.github.io/AIV/" target="_blank" rel="noopener" aria-label="Homepage di AIV">Homepage</a>
+      <div class="plats">
+        <span class="plat"><span class="marks" role="img" aria-label="Android"><svg class="mark android" aria-hidden="true"><use href="#m-android"/></svg></span><a class="lk" href="https://aiv-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di AIV per Android">Feedback</a></span>
+      </div>
+      <img class="shot tall" src="../mosaic/aiv.webp" width="900" height="1898" alt="" loading="lazy" decoding="async">
+    </li>
+    <li class="t app c-mint">
+      <h3>Aomidori</h3>
+      <p>Lettore di&nbsp;EPUB, fumetti e&nbsp;Markdown</p>
+      <a class="pill" href="https://roccobot.github.io/Aomidori/" target="_blank" rel="noopener" aria-label="Homepage di Aomidori">Homepage</a>
+      <div class="plats">
+        <span class="plat"><span class="marks" role="img" aria-label="macOS"><svg class="mark apple" aria-hidden="true"><use href="#m-apple"/></svg><svg class="mark laptop" aria-hidden="true"><use href="#m-laptop"/></svg></span><a class="lk" href="https://aomidori-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Aomidori per macOS">Feedback</a></span>
+        <span class="plat"><span class="marks" role="img" aria-label="Android"><svg class="mark android" aria-hidden="true"><use href="#m-android"/></svg></span><a class="lk" href="https://aomidori-android-feedback.roccobot-b90.workers.dev/feedback" target="_blank" rel="noopener" aria-label="Documento di feedback di Aomidori per Android">Feedback</a></span>
+        <a class="lk" href="https://roccobot.github.io/styles/aomidori_flex_changelog.html" target="_blank" rel="noopener" aria-label="Registro dello stile Aomidori Flex">Flex</a>
+      </div>
+      <img class="shot" src="../mosaic/aomidori.webp" width="1521" height="1034" alt="" loading="lazy" decoding="async">
+    </li>
     </ul>
   </section>
 
-  <section aria-labelledby="t-add">
-    <h2 id="t-add">Componenti aggiuntivi</h2>
-    <ul class="tiles">
-      <li><div class="tile"><a class="name" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Monochrome New Tab</a><span class="note">Estensione per <a class="inl" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Chromium</a> e <a class="inl" href="https://addons.mozilla.org/firefox/addon/monochrome-new-tab/" target="_blank" rel="noopener">Firefox</a></span><span class="subs"><a class="sub" href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener">Dev Console</a>&nbsp; <a class="sub" href="https://addons.mozilla.org/it/developers/" target="_blank" rel="noopener">Firefox Addons</a></span></div></li>
-      <li><a href="https://roccobot.github.io/userscripts/" target="_blank" rel="noopener"><span class="name">Userscript</span><span class="note">Collezione di script utente<br>per Violentmonkey</span></a></li>
+  <section class="strip" aria-labelledby="t-add">
+    <div class="t hd c-deep"><h2 id="t-add">Componenti aggiuntivi</h2></div>
+    <ul class="tiles sea">
+    <li class="t"><a class="name" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Monochrome New Tab</a><span class="note">Estensione per <a class="lk" href="https://chromewebstore.google.com/detail/monochrome-new-tab/fgpdbjjnjeolmenkhkoppmmaegjnegjd" target="_blank" rel="noopener">Chromium</a> e&nbsp;<a class="lk" href="https://addons.mozilla.org/firefox/addon/monochrome-new-tab/" target="_blank" rel="noopener">Firefox</a></span><span class="more"><a class="lk" href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener">Dev Console</a><a class="lk" href="https://addons.mozilla.org/it/developers/" target="_blank" rel="noopener">Firefox Addons</a></span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/userscripts/" target="_blank" rel="noopener">Userscript</a><span class="note">Collezione di&nbsp;script utente per&nbsp;Violentmonkey</span></li>
     </ul>
   </section>
 
-  <section aria-labelledby="t-link">
-    <h2 id="t-link">Riferimenti e utility</h2>
-    <ul class="tiles">
-      <li><div class="tile"><a class="name" href="https://github.com/Roccobot?tab=repositories" target="_blank" rel="noopener">GitHub</a><span class="note">Progetti e repo di Roccobot</span><a class="sub" href="https://github.com/Roccobot/tools/blob/main/Repos.md" target="_blank" rel="noopener">Repo principali</a></div></li>
-      <li><a href="https://github.com/settings/billing/usage" target="_blank" rel="noopener"><span class="name">GitHub Actions</span><span class="note" id="actions-note">Minuti del mese: lettura in corso...</span><span class="note" id="actions-last"></span></a></li>
-      <li><a href="https://trello.com/b/QqbH70M5" target="_blank" rel="noopener"><span class="name">Trello</span><span class="note">Bacheca di lavoro degli agenti</span></a></li>
-      <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener"><span class="name">Cloudflare</span><span class="note">I worker dei DF e delle regole condivise</span></a></li>
-      <li><div class="tile"><a class="name" href="../design/" target="_blank" rel="noopener">Design System</a><span class="note">Riferimento UI/UX · <a class="inl" href="../ruias/" target="_blank" rel="noopener">Animazioni</a></span></div></li>
-      <li><div class="tile"><a class="name" href="https://one-ai-memory.roccobot-b90.workers.dev" target="_blank" rel="noopener">Memoria AI unificata</a><span class="note"><a class="inl" href="https://github.com/AndrianLeah/one-ai-memory" target="_blank" rel="noopener">Autore</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/onboarding.md" target="_blank" rel="noopener" data-testo="repo" title="Copia il testo per un repo nuovo">+Repo</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/avvio-sessione.md" target="_blank" rel="noopener" data-testo="sessione" title="Copia il testo per una sessione nuova">+Sessione</a> · <a class="inl" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/ripresa-sessione.md" target="_blank" rel="noopener" data-testo="clear" title="Copia il testo per riprendere dopo /clear">&gt;Clear</a><button class="modo" type="button" aria-pressed="false" title="Apri le note invece di copiare i testi">&bull;</button></span></div></li>
+  <section class="strip" aria-labelledby="t-link">
+    <div class="t hd c-coral"><h2 id="t-link">Riferimenti e&nbsp;utility</h2></div>
+    <ul class="tiles rose">
+    <li class="t"><a class="name" href="https://github.com/Roccobot?tab=repositories" target="_blank" rel="noopener">GitHub</a><span class="note">Progetti e&nbsp;repo di&nbsp;Roccobot</span><span class="more"><a class="lk" href="https://github.com/Roccobot/tools/blob/main/Repos.md" target="_blank" rel="noopener">Repo principali</a></span></li>
+    <li class="t"><a class="name" href="https://github.com/settings/billing/usage" target="_blank" rel="noopener">GitHub Actions</a><span class="note" id="actions-note">Minuti del mese: lettura in&nbsp;corso...</span><span class="note" id="actions-last"></span></li>
+    <li class="t"><a class="name" href="https://trello.com/b/QqbH70M5" target="_blank" rel="noopener">Trello</a><span class="note">Bacheca di&nbsp;lavoro degli&nbsp;agenti</span></li>
+    <li class="t"><a class="name" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a><span class="note">I&nbsp;worker dei&nbsp;DF e&nbsp;delle&nbsp;regole condivise</span></li>
+    <li class="t"><a class="name" href="../design/" target="_blank" rel="noopener">Design System</a><span class="note">Riferimento UI/UX · <a class="lk" href="../ruias/" target="_blank" rel="noopener">Animazioni</a></span></li>
+    <li class="t"><a class="name" href="https://one-ai-memory.roccobot-b90.workers.dev" target="_blank" rel="noopener">Memoria AI unificata</a><span class="note"><a class="lk" href="https://github.com/AndrianLeah/one-ai-memory" target="_blank" rel="noopener">Autore</a> · <a class="lk" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/regole-condivise/onboarding.md" target="_blank" rel="noopener" data-testo="repo" title="Copia il testo per un repo nuovo">+Repo</a> · <a class="lk" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/avvio-sessione.md" target="_blank" rel="noopener" data-testo="sessione" title="Copia il testo per una sessione nuova">+Sessione</a> · <a class="lk" href="https://one-ai-memory.roccobot-b90.workers.dev/memory/avvio-dei-progetti/ripresa-sessione.md" target="_blank" rel="noopener" data-testo="clear" title="Copia il testo per riprendere dopo /clear">&gt;Clear</a><button class="modo" type="button" aria-pressed="false" title="Apri le note invece di copiare i testi">&bull;</button></span></li>
     </ul>
-    <h3 class="group">Siti e strumenti</h3>
-    <ul class="tiles">
-      <li><a href="https://roccobot.github.io/arda/" target="_blank" rel="noopener"><span class="name">I Grandi di Arda</span><span class="note">Personaggi del Legendarium di JRRT</span></a></li>
-      <li><a href="https://roccobot.github.io/earthsea/" target="_blank" rel="noopener"><span class="name">Il mondo di Terramare</span><span class="note">Il mondo oceanico di Ursula K. Le Guin</span></a></li>
-      <li><a href="https://roccobot.github.io/RoccobotOS/" target="_blank" rel="noopener"><span class="name">RoccobotOS</span><span class="note">Scorciatoie, formati, caratteri e DNS</span></a></li>
-      <li><a href="https://roccobot.github.io/cheparolae/" target="_blank" rel="noopener"><span class="name">Ma che parola è</span><span class="note">Pomello o frangiflutti?</span></a></li>
-      <li><a href="https://roccobot.github.io/CleanSVG/" target="_blank" rel="noopener"><span class="name">CleanSVG</span><span class="note">Ripulisce gli SVG</span></a></li>
-      <li><a href="https://roccobot.github.io/ratiolab/" target="_blank" rel="noopener"><span class="name">RatioLab</span><span class="note">Calcolatore di proporzioni</span></a></li>
+  </section>
+
+  <section class="strip" aria-labelledby="t-siti">
+    <div class="t hd c-deep"><h2 id="t-siti">Siti e&nbsp;strumenti</h2></div>
+    <ul class="tiles sea duo">
+    <li class="t"><a class="name" href="https://roccobot.github.io/arda/" target="_blank" rel="noopener">I&nbsp;Grandi di&nbsp;Arda</a><span class="note">Personaggi del Legendarium di&nbsp;JRRT</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/earthsea/" target="_blank" rel="noopener">Il&nbsp;mondo di&nbsp;Terramare</a><span class="note">Il&nbsp;mondo oceanico di&nbsp;Ursula K.&nbsp;Le&nbsp;Guin</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/RoccobotOS/" target="_blank" rel="noopener">RoccobotOS</a><span class="note">Scorciatoie, formati, caratteri e&nbsp;DNS</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/cheparolae/" target="_blank" rel="noopener">Ma&nbsp;che parola&nbsp;è</a><span class="note">Pomello o&nbsp;frangiflutti?</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/CleanSVG/" target="_blank" rel="noopener">CleanSVG</a><span class="note">Ripulisce gli&nbsp;SVG</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/ratiolab/" target="_blank" rel="noopener">RatioLab</a><span class="note">Calcolatore di&nbsp;proporzioni</span></li>
     </ul>
-    <h3 class="group">Liste per uBlock / AdGuard</h3>
-    <ul class="tiles">
-      <li><a href="https://roccobot.github.io/ABP/RoccobotFilters.txt" target="_blank" rel="noopener"><span class="name">Lista di blocco</span><span class="note">RoccobotFilters.txt</span></a></li>
-      <li><a href="https://roccobot.github.io/ABP/RoccobotWhitelist.txt" target="_blank" rel="noopener"><span class="name">Lista delle eccezioni</span><span class="note">RoccobotWhitelist.txt</span></a></li>
+  </section>
+
+  <section class="strip" aria-labelledby="t-liste">
+    <div class="t hd c-coral"><h2 id="t-liste">Liste per uBlock&nbsp;/ AdGuard</h2></div>
+    <ul class="tiles rose">
+    <li class="t"><a class="name" href="https://roccobot.github.io/ABP/RoccobotFilters.txt" target="_blank" rel="noopener">Lista di&nbsp;blocco</a><span class="note">RoccobotFilters.txt</span></li>
+    <li class="t"><a class="name" href="https://roccobot.github.io/ABP/RoccobotWhitelist.txt" target="_blank" rel="noopener">Lista delle&nbsp;eccezioni</a><span class="note">RoccobotWhitelist.txt</span></li>
     </ul>
   </section>
 </main>
 <script>
+  // The name plays only while the pointer is in its band: the letters rise in a wave that starts
+  // from the one nearest to the pointer, the two C's turn once, and every piece moves away from the
+  // pointer. When the pointer leaves, everything goes back to its place and the drawing stops. A
+  // finger plays the wave once. With the system's reduced motion the name stays still.
+  (() => {
+    const head = document.getElementById('head'), svg = head.querySelector('.logo');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const parts = [...svg.querySelectorAll('path')].map(n => ({ n, x: +n.dataset.x, y: +n.dataset.y, l: +n.dataset.l, turn: +n.dataset.turn || 0, dx: 0, dy: 0 }));
+    // the curve of the presentation page: a slow start, a fast middle and a slow end
+    const ease = (() => {
+      const f = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+      return p => {
+        if (p <= 0) return 0;
+        if (p >= 1) return 1;
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 20; i++) { const t = (lo + hi) / 2; if (f(t, .78, .14) < p) lo = t; else hi = t; }
+        return f(lo, 0, 1);
+      };
+    })();
+    const RISE = 40, SPIN = 1300, REST = 5200;       // units of the drawing, then milliseconds
+    let raf = 0, over = false, amp = 0, start = 0, spin = 0, first = 0, last = 0, px = 1e6, py = 1e6, timer = 0;
+    const at = e => { const r = svg.getBoundingClientRect(), k = 2170 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k - 254]; };
+    function frame(now) {
+      const dt = Math.min(50, now - last), t = (now - start) / 1000;
+      last = now;
+      amp += ((over ? 1 : 0) - amp) * (1 - Math.exp(-dt / 170));
+      if (over && now - spin > REST) spin = now;
+      const k = 1 - Math.exp(-dt / 125);
+      let busy = over || amp > .004 || now - spin < SPIN + 200;
+      for (const p of parts) {
+        const w = (t * .55 - Math.abs(p.l - first) * .075 + .16) % 1.9;
+        const rise = w > 0 && w < 1 ? Math.sin(Math.PI * ease(w)) * RISE * amp : 0;
+        const vx = p.x - px, vy = p.y - py, d = Math.hypot(vx, vy) || 1, f = over ? Math.max(0, 1 - d / 230) ** 2 * 70 : 0;
+        p.dx += (vx / d * f - p.dx) * k;
+        p.dy += (vy / d * f - p.dy) * k;
+        if (Math.abs(p.dx) + Math.abs(p.dy) > .1) busy = true;
+        const a = p.turn ? p.turn * 360 * ease((now - spin - (p.turn < 0 ? 200 : 0)) / SPIN) : 0;
+        p.n.setAttribute('transform', `translate(${(p.x + p.dx).toFixed(2)} ${(p.y + p.dy - rise).toFixed(2)})${a ? ` rotate(${a.toFixed(2)})` : ''}`);
+      }
+      if (busy) { raf = requestAnimationFrame(frame); return; }
+      raf = 0;
+      amp = 0;
+      for (const p of parts) { p.dx = p.dy = 0; p.n.setAttribute('transform', `translate(${p.x} ${p.y})`); }
+    }
+    function play(x) {
+      if (still.matches) return;
+      over = true;
+      if (raf) return;
+      first = parts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a).l;
+      start = last = performance.now();
+      spin = start + 100;
+      raf = requestAnimationFrame(frame);
+    }
+    head.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { [px, py] = at(e); play(px); } });
+    head.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') [px, py] = at(e); });
+    head.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { over = false; px = py = 1e6; } });
+    head.addEventListener('click', e => {
+      if (e.pointerType !== 'touch') return;
+      play(at(e)[0]);
+      clearTimeout(timer);
+      timer = setTimeout(() => { over = false; }, 2200);
+    });
+  })();
   // T turns the theme over for the open page only: nothing is stored, and a reload brings back the
   // system's. Not while typing, and not with a modifier, so the browser's own shortcuts stay.
   document.addEventListener('keydown', e => {
