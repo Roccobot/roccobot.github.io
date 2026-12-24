@@ -131,9 +131,9 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   - `roccobot-letters.svg` is the original, for the turquoise background; `assets.py` writes
     `roccobot-letters-dark.svg`, for the dark theme. They hold the thirteen pieces, without the two
     words.
-- **The sign before the giant name** (`design/assets/letters/`): the thicker sign, which lives only
-  before ROCCOBOT in giant letters, as in the header of roccobot.me. Everywhere else the original
-  sign is used.
+- **The sign before the giant name** (`design/assets/letters/`): the thicker sign, which lives
+  before ROCCOBOT in giant letters, as in the header of roccobot.me, and in that site's icon.
+  Everywhere else the original sign is used.
   - **The shape doesn't change**: every edge of the original path moves outward by the same amount,
     so angles, curves and cuts stay the same. The thickness gives the sign the same visual weight as
     the letters, that is the same share of its box covered; at the full thickness of the letters the
@@ -147,6 +147,9 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     for turquoise, and `assets.py`, which runs next, writes their `-dark` versions for dark
     backgrounds. `brandcheck.py` computes the sign again from the original and compares it with the
     files.
+  - `roccobot-me-icon.svg` is the icon of roccobot.me (browser tab and installed app): the sign in
+    white on a full `#43B59E` square, with no shape, because the system does the masking; `bold.py`
+    writes it. `roccobot-me-icon.png`, 300 px, is the same drawing for Squarespace.
   - `roccobot-lockup-dark.png` is the sign with the name as a transparent PNG, 2500 px wide, for the
     services that don't take SVG: it is the logo in the header of roccobot.me, on Squarespace. No
     script writes it: if the drawing changes, it is made again at the same size and uploaded again.

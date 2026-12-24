@@ -4,7 +4,8 @@ The shape of the mark never changes: every edge of the original path moves outwa
 STEP, so angles, curves and cuts stay the owner's, and the result is scaled to the height of the
 giant letters. The name comes from letters/roccobot-outline.svg, the thirteen pieces of
 roccobot-letters.svg as closed outlines. Both files are drawn for turquoise: assets.py writes the
-cuts for the dark theme. brandcheck.py computes the sign again and compares it with the files.
+cuts for the dark theme. The third file is the icon of roccobot.me: the sign in white, its box centered on a
+full turquoise square, with no shape of its own because the system cuts it. brandcheck.py computes the sign again and compares it with the files.
 Author: Rocco Casadei, a.k.a. Roccobot"""
 import math
 import re
@@ -17,6 +18,7 @@ STEP = 6.5          # in the units of the original mark
 TOP, HEIGHT = -142, 284  # the giant letters, in the units of their drawing
 GAP = 52            # between the sign and the R: about half a word space
 COLOR = '#fcfbf8'   # mosaico-lettera-chiara, the paint of the second O
+ICON, SHARE = 300, .62  # roccobot.me's icon: its side, and the part of it as wide as the sign
 
 
 def parse(d):
@@ -182,20 +184,29 @@ def bold_sign():
 
 
 def files():
-    """The text of the two files, by name."""
+    """The text of the three files, by name."""
     width, write = bold_sign()
     name = re.search(r'<g id="roccobot">.*?</g>', (LETTERS / 'roccobot-outline.svg').read_text(encoding='utf-8'), re.S).group(0)
 
     def svg(left, right, title, body):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="{left:.2f} {TOP} {right - left:.2f} {HEIGHT}">\n'
                 f'  <title>{title}</title>\n'
-                '  <!-- The thicker sign, for the giant name only, on turquoise #43b59e. Written by build/bold.py from the\n'
+                '  <!-- The thicker sign, for the giant name, on turquoise #43b59e. Written by build/bold.py from the\n'
                 '       original mark. Author: Rocco Casadei, a.k.a. Roccobot -->\n'
                 f'  {body}\n</svg>\n')
 
     def sign(x):
         return f'<path id="sign" fill="{COLOR}" fill-rule="evenodd" d="{write(x)}"/>'
-    return {'tian-bold.svg': svg(0, width, 'Roccobot', sign(0)),
+    k = ICON * SHARE / width
+    icon = (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{ICON}" height="{ICON}" viewBox="0 0 {ICON} {ICON}">\n'
+            '  <title>Roccobot</title>\n'
+            '  <!-- The icon of roccobot.me: the thicker sign in white on a full #43b59e square. Written by\n'
+            '       build/bold.py from the original mark. Author: Rocco Casadei, a.k.a. Roccobot -->\n'
+            f'  <rect width="{ICON}" height="{ICON}" fill="#43b59e"/>\n'
+            f'  <path transform="translate({ICON // 2} {ICON // 2}) scale({k:.5f}) translate({-width / 2:.3f} 0)" '
+            f'fill="#ffffff" fill-rule="evenodd" d="{write(0)}"/>\n</svg>\n')
+    return {'roccobot-me-icon.svg': icon,
+            'tian-bold.svg': svg(0, width, 'Roccobot', sign(0)),
             'roccobot-lockup.svg': svg(-GAP - width, 2170, 'ROCCOBOT', f'{sign(-GAP - width)}\n  {name}')}
 
 

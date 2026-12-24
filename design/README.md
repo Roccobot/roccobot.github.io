@@ -133,9 +133,9 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     icone, firme e filigrane.
   - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
     il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
-- **Il segno davanti al nome gigante** (`design/assets/letters/`): il segno più spesso, che vive solo
-  davanti a ROCCOBOT a lettere giganti, come nella testata di roccobot.me. In ogni altro posto si usa
-  il segno originale.
+- **Il segno davanti al nome gigante** (`design/assets/letters/`): il segno più spesso, che vive
+  davanti a ROCCOBOT a lettere giganti, come nella testata di roccobot.me, e nell'icona di quel sito.
+  In ogni altro posto si usa il segno originale.
   - **La forma non cambia**: ogni bordo del tracciato originale si sposta in fuori della stessa
     misura, quindi angoli, curve e tagli restano gli stessi. Lo spessore dà al segno lo stesso peso
     visivo delle lettere, cioè la stessa parte di riquadro coperta; con lo spessore pieno delle
@@ -148,6 +148,9 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     `roccobot-outline.svg` è il nome in tracciati chiusi, per dove resta fermo. Sono per il
     turchese, e `assets.py`, che si lancia dopo, ne scrive le versioni `-dark` per i fondi scuri.
     `brandcheck.py` ricalcola il segno dall'originale e lo confronta coi file.
+  - `roccobot-me-icon.svg` è l'icona di roccobot.me (scheda del browser e app installata): il segno
+    bianco su un quadrato pieno `#43B59E`, senza forma, perché il ritaglio lo fa il sistema; la scrive
+    `bold.py`. `roccobot-me-icon.png`, 300 px, è lo stesso disegno per Squarespace.
   - `roccobot-lockup-dark.png` è il segno col nome in PNG trasparente, largo 2500 px, per i servizi
     che non accettano gli SVG: è il logo della testata di roccobot.me, su Squarespace. Nessuno script
     lo scrive: se cambia il disegno si rifà alla stessa misura e si carica di nuovo.
