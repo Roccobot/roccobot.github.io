@@ -54,12 +54,13 @@ const html=(k,d)=>`<!doctype html><html lang="${k}"><head><meta charset="utf-8">
 @page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}
 body{width:210mm;height:297mm;font:400 8.5pt/1.4 Archivo;color:#151b1a;background:#fcfbf8;display:flex;flex-direction:column;-webkit-print-color-adjust:exact}
 a{color:inherit;text-decoration:none}
-header{background:#43b59e;color:#0b2420;padding:9mm 14mm 7mm}
-h1{font-size:17pt;font-weight:700;font-stretch:108%;letter-spacing:-.025em;line-height:1}
-h1 span{display:block}h1 .c{text-align:right}h1 svg{display:block;width:100%;margin:2mm 0 2.4mm}
-.top{display:flex;align-items:center;gap:6mm;margin-top:-1mm}.face{width:27mm;height:27mm;flex:none;margin-top:-4mm}
-.top p{font-size:14pt;line-height:1.2;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
-.top ul{list-style:none;display:flex;gap:6mm;margin-top:2.4mm;font-weight:600;font-size:9pt}
+/* the full name leads, as large as the line allows; the nickname signs it below, in its own letters */
+header{background:#43b59e;color:#0b2420;padding:11mm 14mm 10mm;display:flex;align-items:center;gap:8mm}
+.face{width:41mm;height:41mm;flex:none}
+h1{font-size:50pt;font-weight:800;font-stretch:104%;letter-spacing:-.045em;line-height:.9;white-space:nowrap;margin-left:-.04em}
+header svg#w{display:block;width:58mm;margin:4.2mm 0 5mm}
+header p{font-size:13pt;line-height:1.2;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+header ul{list-style:none;display:flex;gap:6mm;margin-top:1.8mm;font-weight:600;font-size:9pt}
 main{flex:1;display:grid;grid-template-columns:54mm 1fr;gap:8mm;padding:7mm 14mm 8mm}
 main p,main li{text-wrap:pretty}
 h2{font-size:11.5pt;font-weight:700;letter-spacing:-.015em;line-height:1.1;color:#00727b;margin-bottom:1.6mm}
@@ -68,8 +69,7 @@ section+section{margin-top:4.4mm}aside p+p{margin-top:1mm}aside b{font-weight:65
 .x h3{font-size:9.4pt;font-weight:700;line-height:1.35;letter-spacing:-.005em}.x h3 i{font-style:normal;font-weight:400;color:#5b6360}
 .x ul{list-style:none;margin-top:.8mm}.x li a{font-weight:700;color:#00727b}
 #v p+p{margin-top:1.2mm}
-</style></head><body><header><h1><span>Rocco</span><svg id="w" role="img" aria-label="Roccobot"></svg><span class="c">Casadei</span></h1>
-<div class="top">${face.replace('class="face"','class="face"')}<div><p>${t(d.lead)}</p><ul>${d.areas.map(x=>`<li>${t(x)}</li>`).join('')}</ul></div></div></header>
+</style></head><body><header>${face}<div><h1>Rocco Casadei</h1><svg id="w" role="img" aria-label="Roccobot"></svg><p>${t(d.lead)}</p><ul>${d.areas.map(x=>`<li>${t(x)}</li>`).join('')}</ul></div></header>
 <main><aside><section><h2>${d.h.contact}</h2>${CONT.map(([a,u])=>`<div><a href="${u}">${a}</a></div>`).join('')}</section>
 <section><h2>${d.h.edu}</h2>${dl(d.edu)}</section><section><h2>${d.h.lang}</h2>${d.lang.map(([a,b])=>`<div><b>${t(a)}</b>: ${t(b)}</div>`).join('')}</section>
 <section><h2>${d.h.skills}</h2>${dl(d.skills)}</section><section><h2>${d.h.awards}</h2>${dl(d.awards)}</section></aside>
@@ -86,7 +86,7 @@ for(const k of ['it','en']){const p=await b.newPage({viewport:{width:794,height:
  await p.goto('file://'+process.cwd()+'/'+k+'.html',{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);
  console.log(k,await p.evaluate(()=>{const m=document.querySelector('main').getBoundingClientRect();const bot=[...document.querySelectorAll('aside,main>div')].map(e=>Math.round(e.lastElementChild.getBoundingClientRect().bottom));
   /* last lines made of one short word */
-  const lone=[];document.querySelectorAll('main p,main li,main h3,.top p,main div>a').forEach(e=>{const r=document.createRange(),w=document.createTreeWalker(e,4),L=new Map();let n;while(n=w.nextNode())for(let i=0;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q||!q.width)continue;const y=Math.round(q.bottom/4);L.set(y,(L.get(y)||'')+n.data[i]);}const v=[...L.values()];if(v.length>1&&v.at(-1).trim().length<10)lone.push(v.at(-1));v.slice(0,-1).forEach(x=>{const z=x.trim().split(/\s/).at(-1);if(z.length<3)lone.push('fine riga: '+x.slice(-20));});});
+  const lone=[];document.querySelectorAll('main p,main li,main h3,header p,main div>a').forEach(e=>{const r=document.createRange(),w=document.createTreeWalker(e,4),L=new Map();let n;while(n=w.nextNode())for(let i=0;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q||!q.width)continue;const y=Math.round(q.bottom/4);L.set(y,(L.get(y)||'')+n.data[i]);}const v=[...L.values()];if(v.length>1&&v.at(-1).trim().length<10)lone.push(v.at(-1));v.slice(0,-1).forEach(x=>{const z=x.trim().split(/\s/).at(-1);if(z.length<3)lone.push('fine riga: '+x.slice(-20));});});
   return JSON.stringify({page:innerHeight,main:Math.round(m.bottom),bot,font:document.fonts.check('700 12px Archivo'),lone});}));
  await p.pdf({path:T[k].file,preferCSSPageSize:true,printBackground:true,tagged:true});}
 await b.close();
