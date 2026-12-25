@@ -93,44 +93,70 @@ negli script degli altri repo.
   dall'indicizzazione i file `.md` e `.memo/`, che restano raggiungibili.
 - Le pagine di servizio qui sotto sono pubbliche ma `noindex` e fuori dalla mappa.
 
+### `index.html`: la pagina di presentazione del titolare
+
+Curriculum, vetrina dei progetti e ingresso a roccobot.me, in italiano e inglese, con le foto in
+`photos/`, le immagini dei riquadri in `mosaic/`, i due curriculum in PDF in `cv/`, le icone e
+l'anteprima dei link `preview.jpg` (1200 x 630). È nella mappa del sito e si indicizza.
+
+- **La pagina fa vedere più di quanto dice**: sotto la prima schermata c'è un mosaico di riquadri
+  piatti senza spazi, con poco testo e scorrimento breve; il resto dei testi compare aprendo un
+  riquadro a tutto schermo. Un testo nuovo va dentro un riquadro, non in un capitolo a sé.
+- **I riquadri riempiono sempre la griglia**, sei colonne e due sul telefono: chi ne aggiunge o ne
+  toglie uno controlla che non restino buchi in nessuna delle due.
+- **`mosaic/`** contiene le schermate delle app e le foto di `photos/` ristampate a due tinte,
+  turchese o corallo; una foto torna a colori sotto il mouse o aperta, e lì si vede intera. Una foto
+  cambiata in `photos/` si rifà anche qui.
+- **La versione** SlimVer è la costante `VERSION` di `index.html`, che la pagina mostra in fondo.
+- **I testi sono approvati dal titolare** in tutte e due le lingue: si cambiano solo con lui.
+- **Niente dati personali**: né età, residenza, telefono, date degli studi, né il nome
+  dell'azienda, in pagina e nei PDF.
+- **Niente robot**, né disegni né battute, e i colori sono solo turchese e corallo.
+- **Le foto** sono una sola per Paese o territorio, senza il suo segno e senza posizione nei dati
+  del file.
+- **La mappa** mostra i luoghi del suo elenco 'Paesi e Territori visitati' di Google Maps, un punto
+  per Paese; il numero scritto nel titolo, in pagina e nei PDF, è quello dell'elenco.
+- **Lingua e tema** sono quelli del browser e del sistema, coi tasti `L` e `T` e due pulsanti, e
+  niente si memorizza.
+- **I PDF** si rifanno con `.memo/scripts/resume.mjs`, che contiene i loro testi e legge lettere e
+  ritratto dalla pagina. Il titolo è 'Rocco Casadei', ROCCOBOT è più piccolo.
+
 ### `hub/`: RoccoHub
 
 La pagina di servizio coi link di uso comune, solo in italiano. `feedback/` è un rimando automatico
 a `hub/` per i segnalibri vecchi.
 
-- **Tre sezioni**: 'Applicazioni', una scheda per app costruita sempre allo stesso modo (nome, che
-  cos'è, il pulsante `Homepage` verso il mini-sito, poi una riga per ogni versione col segno della
-  piattaforma e il link `Feedback` al suo documento di feedback), con sopra i link alle console
-  degli store; 'Componenti aggiuntivi', tessere per ciò che non ha mini-sito né documento di
-  feedback; 'Riferimenti e utility', tessere raggruppate per tema.
+- **Cinque strisce di riquadri**, col titolo e i suoi link in un riquadro: 'Applicazioni', un
+  riquadro per app fatto sempre allo stesso modo (nome, che cos'è, `Homepage` verso il mini-sito,
+  una riga per ogni versione col segno della piattaforma e il link `Feedback`, e la schermata di
+  `mosaic/` dove c'è posto); 'Componenti aggiuntivi', per ciò che non ha mini-sito né documento di
+  feedback; 'Riferimenti e utility', 'Siti e strumenti' e le liste di filtri.
 - **Un documento di feedback nuovo entra nella pagina nello stesso giro in cui nasce**, come voce
   della sua versione nella scheda della sua app; uno tolto ne esce.
-- **Nessuna tessera resta isolata**: le tessere sono due per riga dove c'è posto, e l'ultima di un
-  gruppo, se resta sola, prende tutta la riga. Lo fa una regola CSS sola,
-  `.tiles > li:last-child:nth-child(odd)`, che vale anche per un gruppo nuovo.
+- **I riquadri riempiono sempre la griglia**: chi ne aggiunge o ne toglie uno controlla, a ogni
+  larghezza, che non restino buchi né due riquadri vicini dello stesso colore.
 - **Ogni segno di piattaforma si centra sulla maiuscola del link accanto**, a metà fra la riga di
   base e la cima della maiuscola: per la testa di Android conta la sola cupola, antenne escluse,
   per la mela il corpo, per il portatile il suo inchiostro. Si misura sull'inchiostro, mai a
   occhio, e si rimisura quando cambia il corpo del link o del segno.
-- **Colori e temi**: i colori sono quelli del design system (famiglie `servizio-` e `soglia-` di
-  `design/tokens.json`, scritti con `light-dark()`); il tema è quello del sistema, e il tasto `T`
-  lo inverte per la sola pagina aperta, senza pulsanti e senza memorizzare niente.
+- **Stile e temi**: lo stile è quello della pagina di presentazione (`design/README.md` § 'Lo stile
+  a mosaico'), col logo ROCCOBOT in testa, animato sotto il mouse e al tocco; il tema è quello del
+  sistema, e il tasto `T` lo inverte per la sola pagina aperta, senza memorizzare niente.
 - **La tessera `GitHub Actions`** legge `GET /actions` del Worker `rules-proxy`; testi, soglie dei
   colori e importi sono in `hub/index.html` e nel Worker.
 - **La tessera `Memoria AI unificata`** ha in una riga `Autore`, poi i tre testi da incollare:
   `+Repo`, `+Sessione` e `>Clear`. Un clic su uno dei tre copia il suo testo e lo dice sul link per
   un momento; con un tasto modificatore, o senza i testi, il link apre la sua nota in One AI
   Memory. Il pallino al margine destro della riga, il più lontano possibile da `>Clear`, è un
-  interruttore voluto semi-nascosto: acceso, i tre link
-  diventano blu (lontano dal verde degli altri link; per scelta del titolare il colore vive solo qui,
-  fuori dal design system) e aprono le loro note; si spegne con un altro clic o ricaricando, e
+  interruttore voluto semi-nascosto: attivo, i tre link diventano blu (per scelta del titolare il
+  colore vive solo qui, fuori dal design system) e aprono le loro note; si spegne con un altro clic o ricaricando, e
   non si memorizza. I testi li legge da `hub/testi-avvio.json`, una copia generata da `oamcopy.py` (One AI
   Memory vuole l'accesso, e la pagina non lo ha), e la copia avviene dentro il clic perché Safari
   lo chiede. La rigenera ogni ora il flusso `testi-avvio` dell'hub (`oamcopy.py --testi`), che
   gira qui perché un repo pubblico non consuma minuti, col token `AI_MEMORY_READ_TOKEN` che legge
   soltanto `ai-memory`; senza il token la corsa lo dice e resta verde. È l'unica a scriverla: la
   corsa giornaliera delle copie di `tools` la lascia fuori (`oamcopy.py --senza-testi`).
-- **Il marchio della pagina e della favicon** è centrato sul riquadro del disegno, non con la
+- **Il marchio della favicon** è centrato sul riquadro del disegno, non con la
   centratura ponderata, per scelta del titolare. La favicon è un tondo pieno `#43B59E` col segno in
   negativo, il tracciato di `design/assets/mark/tian-turchese.svg` senza modifiche; `favicon.png` e
   `apple-touch-icon.png` sono lo stesso SVG reso, e si rifanno tutti e due quando cambia.
