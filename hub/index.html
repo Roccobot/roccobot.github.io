@@ -100,7 +100,13 @@
   /* Apps: one tile per app, all built the same: the name, what the app is, the button to its site,
      then one entry per version (platform), with its mark and the link to that version's feedback
      document (DF); on the right a screenshot that runs out of the tile */
-  .app { overflow: clip; container-type: inline-size; }
+  .app { container-type: inline-size; }
+  /* --hv, the tint that climbs the tile, is the one the small tiles use for the same colour; the deep
+     one, which they do not have, is of this section only */
+  .app.c-deep { --hv: light-dark(#00606a, #0d5a62); }
+  .app.c-mint { --hv: light-dark(#7fd0be, #237a6b); }
+  .app.c-teal { --hv: light-dark(#66cbb6, #1b6c5e); }
+  .app.c-blush { --hv: light-dark(#ffaea1, #71291d); }
   .app h3 { font-size: clamp(30px, 2.5vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -.04em; }
   .app p { margin-top: 6px; text-wrap: pretty; }
   .pill { display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px; padding: 0 20px; border-radius: 20px; background: var(--fg); color: var(--bg); font-weight: 700; text-decoration: none; }
@@ -138,9 +144,9 @@
   .more { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 5px; }
   .more .lk::after { inset: -.3rem -.35rem -1.42rem; }
   /* Under the pointer a sheet of colour climbs the tile and the arrow leaves for its corner */
-  .tiles .t { isolation: isolate; overflow: clip; }
-  .tiles .t::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--hv); transform: scaleY(0); transform-origin: 50% 100%; }
-  .tiles .t:hover::before, .tiles .t:has(.name:focus-visible)::before { transform: none; }
+  .tiles .t, .app { isolation: isolate; overflow: clip; }
+  .tiles .t::before, .app::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--hv); transform: scaleY(0); transform-origin: 50% 100%; }
+  .tiles .t:hover::before, .tiles .t:has(.name:focus-visible)::before, .app:hover::before, .app:has(:focus-visible)::before { transform: none; }
   .tiles .t:hover .name::after, .name:focus-visible::after { transform: translate(4px, -4px); }
   /* The switch after the three texts to paste: a small bullet at the far right of the line, not a
      link to look at. Pressed, the three links turn blue, far from the colours of the page, and open
@@ -197,7 +203,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .lk { transition: text-decoration-color .16s; }
-    .tiles .t::before { transition: transform .5s var(--out); }
+    .tiles .t::before, .app::before { transition: transform .5s var(--out); }
     .name::after { transition: transform .5s var(--out); }
     .shot { transition: transform .9s var(--out); }
     .app:hover .shot { transform: translateY(-5%); }
