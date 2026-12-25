@@ -139,8 +139,8 @@ a `hub/` per i segnalibri vecchi.
   base e la cima della maiuscola: per la testa di Android conta la sola cupola, antenne escluse,
   per la mela il corpo, per il portatile il suo inchiostro. Si misura sull'inchiostro, mai a
   occhio, e si rimisura quando cambia il corpo del link o del segno.
-- **Stile e temi**: lo stile è quello della pagina di presentazione (`design/README.md` § 'Lo stile
-  a mosaico'), col logo ROCCOBOT in testa, animato sotto il mouse e al tocco; il tema è quello del
+- **Stile e temi**: lo stile è quello della pagina di presentazione (lo stile a mosaico di
+  `design/README.md`), col logo ROCCOBOT in testa, animato sotto il mouse e al tocco; il tema è quello del
   sistema, e il tasto `T` lo inverte per la sola pagina aperta, senza memorizzare niente.
 - **La tessera `GitHub Actions`** legge `GET /actions` del Worker `rules-proxy`; testi, soglie dei
   colori e importi sono in `hub/index.html` e nel Worker.
