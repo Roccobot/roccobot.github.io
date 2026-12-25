@@ -6,7 +6,8 @@ more than once (the mark in the favicon of RoccoHub, in the icon, in the wordmar
 sheet; the wordmark letters in the wordmark and in the sheet; the giant letters in their file and
 in the header of RoccoHub), so each copy is checked against
 another one, up to the scale and the shift between them. The thicker sign of the giant name is
-computed again from the mark. A number with a trailing zero after
+computed again from the mark, and the logo of roccobot.me from its measures; the letters of that
+logo, at the thickness of the giant ones, are compared with the giant ones. A number with a trailing zero after
 the decimal point is reported too: the owner's files never have one, and it was the typo that
 actually happened. Exit status 1 on any mismatch.
 Author: Rocco Casadei, a.k.a. Roccobot"""
@@ -15,6 +16,7 @@ import sys
 from pathlib import Path
 
 import bold
+import melogo
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parent / 'assets'
@@ -111,9 +113,15 @@ def main():
     if len(giant) != 13 or giant != re.findall(piece, (HUB / 'hub' / 'index.html').read_text(encoding='utf-8')):
         print('!! lettere giganti: il file e la testata di RoccoHub non hanno gli stessi pezzi')
         ok = False
-    for name, text in bold.files().items():
+    outline = paths((ASSETS / 'letters' / 'roccobot-outline.svg').read_text(encoding='utf-8'))
+    for k, (a, b) in enumerate(zip(outline, melogo.letters(melogo.GIANT, melogo.GIANT_SLOPE), strict=True)):
+        na, nb = ([float(v) for v in re.findall(NUM, d)] for d in (a, b))
+        if len(na) != len(nb) or max(abs(x - y) for x, y in zip(na, nb)) > TOL:
+            print(f'!! melogo.py: la lettera {k + 1} allo spessore delle giganti non è quella di roccobot-outline.svg')
+            ok = False
+    for name, text in {**bold.files(), **melogo.files()}.items():
         if (ASSETS / 'letters' / name).read_text(encoding='utf-8') != text:
-            print(f'!! {name}: non è quello che bold.py ricava dal segno originale')
+            print(f'!! {name}: non è quello che scrive il suo generatore (bold.py o melogo.py)')
             ok = False
     print('marchio, icona, logotipo, tavola e lettere: tracciati coerenti' if ok else 'brandcheck: DIFETTI')
     return 0 if ok else 1

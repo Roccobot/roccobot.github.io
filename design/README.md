@@ -136,7 +136,7 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
     il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
 - **Il segno davanti al nome gigante** (`design/assets/letters/`): il segno più spesso, che vive
-  davanti a ROCCOBOT a lettere giganti, come nella testata di roccobot.me, e nell'icona di quel sito.
+  davanti a ROCCOBOT a lettere giganti, e nell'icona di roccobot.me.
   In ogni altro posto si usa il segno originale.
   - **La forma non cambia**: ogni bordo del tracciato originale si sposta in fuori della stessa
     misura, quindi angoli, curve e tagli restano gli stessi. Lo spessore dà al segno lo stesso peso
@@ -153,9 +153,19 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   - `roccobot-me-icon.svg` è l'icona di roccobot.me (scheda del browser e app installata): il segno
     bianco su un quadrato pieno `#43B59E`, senza forma, perché il ritaglio lo fa il sistema; la scrive
     `bold.py`. `roccobot-me-icon.png`, 300 px, è lo stesso disegno per Squarespace.
-  - `roccobot-lockup-dark.png` è il segno col nome in PNG trasparente, largo 2500 px, per i servizi
-    che non accettano gli SVG: è il logo della testata di roccobot.me, su Squarespace. Nessuno script
-    lo scrive: se cambia il disegno si rifà alla stessa misura e si carica di nuovo.
+- **Il logo della testata di roccobot.me** (`design/assets/letters/`): il segno e ROCCOBOT in lettere
+  più sottili di quelle giganti, con Rocco sopra la R e Casadei sotto la T, per il fondo scuro. Vive
+  solo in quella testata.
+  - Le lettere conservano i bordi esterni di quelle giganti: cambia solo lo spessore, e la gamba
+    della R è un po' più inclinata. Il segno si assottiglia con loro, così il peso visivo resta lo
+    stesso. Le misure sono le costanti di `design/build/melogo.py`.
+  - I tagli sono due, perché su un telefono le parole del primo sarebbero alte 9 px:
+    `roccobot-me-logo.svg` e, con le parole più grandi, `roccobot-me-mobile.svg`. Sopra e sotto
+    il nome lo spazio è uguale, così il nome resta centrato sulle voci del menu.
+  - Li scrive `melogo.py`, coi tracciati delle due parole in `build/words.json` (Archivo Bold), e
+    `brandcheck.py` li ricalcola. I due PNG trasparenti accanto, larghi 2500 px, sono quelli caricati
+    su Squarespace, che non accetta gli SVG: se cambia il disegno si rifanno alla stessa misura e si
+    caricano di nuovo.
 - **La filigrana**: una fotografia la firma la filigrana, non il marchio. È il segno col nome e
   l'anno (`ROCCOBOT '25`) o col dominio (`ROCCOBOT.ME`), in grigio `#BABABA` al 60%, mai
   nell'accento. La tavola dell'identità (`design/assets/identity/`) mette insieme il segno,

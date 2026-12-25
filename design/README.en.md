@@ -133,7 +133,7 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     `roccobot-letters-dark.svg`, for the dark theme. They hold the thirteen pieces, without the two
     words.
 - **The sign before the giant name** (`design/assets/letters/`): the thicker sign, which lives
-  before ROCCOBOT in giant letters, as in the header of roccobot.me, and in that site's icon.
+  before ROCCOBOT in giant letters, and in the icon of roccobot.me.
   Everywhere else the original sign is used.
   - **The shape doesn't change**: every edge of the original path moves outward by the same amount,
     so angles, curves and cuts stay the same. The thickness gives the sign the same visual weight as
@@ -151,9 +151,19 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   - `roccobot-me-icon.svg` is the icon of roccobot.me (browser tab and installed app): the sign in
     white on a full `#43B59E` square, with no shape, because the system does the masking; `bold.py`
     writes it. `roccobot-me-icon.png`, 300 px, is the same drawing for Squarespace.
-  - `roccobot-lockup-dark.png` is the sign with the name as a transparent PNG, 2500 px wide, for the
-    services that don't take SVG: it is the logo in the header of roccobot.me, on Squarespace. No
-    script writes it: if the drawing changes, it is made again at the same size and uploaded again.
+- **The logo in the header of roccobot.me** (`design/assets/letters/`): the sign and ROCCOBOT in
+  letters thinner than the giant ones, with Rocco above the R and Casadei below the T, for the dark
+  background. It lives only in that header.
+  - The letters keep the outer edges of the giant ones: only the thickness changes, and the leg of
+    the R leans a little more. The sign gets thinner with them, so the visual weight stays the same.
+    The measures are the constants of `design/build/melogo.py`.
+  - There are two cuts, because on a phone the words of the first one would be 9 px tall:
+    `roccobot-me-logo.svg` and, with larger words, `roccobot-me-mobile.svg`. The space above
+    and below the name is the same, so the name stays centered on the menu items.
+  - `melogo.py` writes them, with the outlines of the two words in `build/words.json` (Archivo Bold),
+    and `brandcheck.py` computes them again. The two transparent PNG files next to them, 2500 px
+    wide, are the ones uploaded to Squarespace, which doesn't take SVG: if the drawing changes, they
+    are made again at the same size and uploaded again.
 - **The watermark**: a photograph is signed by the watermark, not by the mark. It is the sign
   with the name and the year (`ROCCOBOT '25`) or with the domain (`ROCCOBOT.ME`), in gray
   `#BABABA` at 60%, never in the accent. The identity sheet (`design/assets/identity/`) puts

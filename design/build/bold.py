@@ -163,10 +163,10 @@ def thicken(d, step):
     return out
 
 
-def bold_sign():
+def bold_sign(step=STEP):
     """The thicker sign as tall as the giant letters: (its width, a function that writes it at x)."""
     mark = re.search(r'<path [^>]*fill-rule="evenodd" d="([^"]+)"', FAVICON.read_text(encoding='utf-8')).group(1)
-    contours = thicken(mark, STEP)
+    contours = thicken(mark, step)
     pts = []
     for cur, path in contours:
         for _, *p in path:
