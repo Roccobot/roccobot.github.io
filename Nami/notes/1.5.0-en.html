@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Nami 1.5.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FAFBFC,#0F1622);--fg:light-dark(#172335,#EEF2F8);
+    --muted:light-dark(#626E7F,#A3AFC0);--code:light-dark(#F1F4F8,#1C2738)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Nami 1.5.0</h1>
+<ul>
+<li><strong>Batch conversion</strong>: select images or folders and press ⌘U, or choose 'Convert Images…' from the File menu or with a <span class="nw">right-click</span>. Nami converts them all together, with the settings you used last.</li>
+<li><strong>Formats</strong>: JPEG, PNG, WebP, AVIF, HEIC, TIFF, JPEG XL and GIF, each with its own options, or the format of each original.</li>
+<li><strong>Two versions of JPEG, PNG, AVIF and HEIC</strong>: the one from Apple is faster; the one from an <span class="nw">open-source</span> library (jpegli, libpng, libavif, libheif) has more options, such as chroma subsampling, bit depth, and lossless AVIF and HEIC.</li>
+<li><strong>Actions</strong>: resize, crop, rotate, colors, sharpness, noise, text, watermark, metadata and many more, in the order you choose, applied to every image.</li>
+<li><strong>Names and folders</strong>: name patterns with date, camera, dimensions and counter, subfolders, and presets you can save and open again.</li>
+<li><strong>Originals stay safe</strong>: a file is replaced only if you ask for it, and an interrupted conversion never leaves a <span class="nw">half-written</span> file.</li>
+<li><strong>Metadata</strong>: EXIF, IPTC and XMP data are kept, and you can remove the location only.</li>
+</ul>
+<p class="small">If you have version 1.2.1 or later, Nami offers this update on its own. Signed with a Developer ID and notarized by Apple. Requires macOS 12 or later on a Mac with Apple Silicon.</p>
+</body>
+</html>
