@@ -501,8 +501,8 @@ def letters():
     pieces = re.sub(r' fill="#\w+"', '', pieces)
     if pieces.count('<path') != 13 or '#' in pieces:
         sys.exit('lettere giganti: i pezzi del file non sono quelli attesi')
-    return ('<svg class="lt" viewBox="0 -254 2170 508" role="img" aria-label="Rocco \'Roccobot\' Casadei">'
-            f'{pieces}<text x="-4" y="-192">Rocco</text><text x="2172" y="252" text-anchor="end">Casadei</text></svg>')
+    return ('<svg class="lt" viewBox="0 -254 2097 508" role="img" aria-label="Rocco \'Roccobot\' Casadei">'
+            f'{pieces}<text x="-4" y="-192">Rocco</text><text x="2099" y="252" text-anchor="end">Casadei</text></svg>')
 
 
 # ── The Start menu spacing diagram ──

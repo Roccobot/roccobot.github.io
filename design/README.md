@@ -120,9 +120,11 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   fotogrammi al secondo, cioè 4,4 secondi.
 - **Il nome a lettere giganti** (`design/assets/letters/`): ROCCOBOT fatto di linee e cerchi, con
   'Rocco' sopra la R e 'Casadei' sotto la T in Archivo, per la testata di una pagina a mosaico.
-  - Sono tredici pezzi con un solo spessore. Le tre O sono colorate, nell'ordine corallo, chiara
-    e petrolio (nel tema scuro quella chiara è turchese), e il resto è del colore del testo. I
-    colori sono i token `mosaico-testata`, `mosaico-su-turchese` e `mosaico-lettera-`.
+  - Sono tredici pezzi con un solo spessore. La gamba della R è dritta, e dopo le due C lo spazio è
+    più stretto che fra le altre lettere, perché la C è aperta a destra. Le tre O sono colorate,
+    nell'ordine corallo, chiara e petrolio (nel tema scuro quella chiara è turchese), e il resto è
+    del colore del testo. I colori sono i token `mosaico-testata`, `mosaico-su-turchese` e
+    `mosaico-lettera-`.
   - Le lettere hanno 6,48 nel tema chiaro e 12,05 in quello scuro. Le tre O nel tema chiaro
     restano sotto 3 (1,19, 2,43 e 2,26): un logotipo non ha una soglia (WCAG 1.4.3), e il testo
     alternativo col nome intero, Rocco 'Roccobot' Casadei, non manca mai.

@@ -77,8 +77,8 @@ section+section{margin-top:4.4mm}aside p+p{margin-top:1mm}aside b{font-weight:65
 <section id="v"><h2>${d.h.travel}</h2>${d.travel.map(x=>`<p>${t(x)}</p>`).join('')}</section></div></main>
 <script>${shapes}
 ${letters}
-const col={ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b'},s=document.getElementById('w'),set={...R(0),O1:O(226,'b'),C1:C(530),C2:C(816),O2:O(1106,'a'),...B(1416),O3:O(1642,'c'),...T(1940)};
-set.C1.s+=0;s.setAttribute('viewBox','0 -142 2170 284');
+const col={ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b'},s=document.getElementById('w'),set=word();
+s.setAttribute('viewBox','0 -142 '+WIDE+' 284');
 for(const n in set){const S=set[n],p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('transform','translate('+S.x+' '+S.y+')');if(S.R!=null){p.setAttribute('d',arcPath(S));p.setAttribute('fill','none');p.setAttribute('stroke',col[S.f]);p.setAttribute('stroke-width',S.sw);}else{p.setAttribute('d',quadPath(S));p.setAttribute('fill',col[S.f]);}s.append(p);}
 </script></body></html>`;
 const b=await chromium.launch({executablePath:EXE});

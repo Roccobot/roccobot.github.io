@@ -214,22 +214,22 @@
   <header class="head" id="head">
     <h1 class="vh">RoccoHub</h1>
     <!-- The drawing of the presentation page, at rest: x and y of each piece are the centre the script moves -->
-    <svg class="logo" viewBox="0 -254 2170 508" role="img" aria-label="Rocco 'Roccobot' Casadei">
-      <path class="ar b" data-l="1" data-x="368" data-y="0" transform="translate(368 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
-      <path class="ink" data-l="7" data-x="2055" data-y="0" transform="translate(2055 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
-      <path class="ink" data-l="0" data-x="170" data-y="81" transform="translate(170 81)" d="M-32 -61L-26 -61A58 58 0 0 1 32 -3L32 61L-32 61Z"/>
-      <path class="ink" data-l="5" data-x="1448" data-y="0" transform="translate(1448 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+    <svg class="logo" viewBox="0 -254 2097 508" role="img" aria-label="Rocco 'Roccobot' Casadei">
+      <path class="ar b" data-l="1" data-x="363" data-y="0" transform="translate(363 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <path class="ink" data-l="7" data-x="1982" data-y="0" transform="translate(1982 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+      <path class="ink" data-l="0" data-x="128.8" data-y="78" transform="translate(128.8 78)" d="M-84.69 -64L-6.19 -64L84.69 64L6.19 64Z"/>
+      <path class="ink" data-l="5" data-x="1375" data-y="0" transform="translate(1375 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
       <path class="ink" data-l="0" data-x="32" data-y="0" transform="translate(32 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
-      <path class="ink" data-l="7" data-x="2055" data-y="-110" transform="translate(2055 -110)" d="M-115 -32L115 -32L115 32L-115 32Z"/>
-      <path class="ar ink" data-l="2" data-turn="1" data-x="672" data-y="0" transform="translate(672 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
-      <path class="ar ink" data-l="3" data-turn="-1" data-x="958" data-y="0" transform="translate(958 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
-      <path class="ar c" data-l="6" data-x="1784" data-y="0" transform="translate(1784 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <path class="ink" data-l="7" data-x="1982" data-y="-110" transform="translate(1982 -110)" d="M-115 -32L115 -32L115 32L-115 32Z"/>
+      <path class="ar ink" data-l="2" data-turn="1" data-x="667" data-y="0" transform="translate(667 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+      <path class="ar ink" data-l="3" data-turn="-1" data-x="921" data-y="0" transform="translate(921 0)" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+      <path class="ar c" data-l="6" data-x="1711" data-y="0" transform="translate(1711 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
       <path class="ar ink" data-l="0" data-x="110" data-y="-50" transform="translate(110 -50)" d="M-62 -60L0 -60A60 60 0 0 1 0 60L-62 60"/>
-      <path class="ar ink" data-l="5" data-x="1526" data-y="-55" transform="translate(1526 -55)" d="M-62 -55L0 -55A55 55 0 0 1 0 55L-62 55"/>
-      <path class="ar ink" data-l="5" data-x="1534" data-y="55" transform="translate(1534 55)" d="M-70 -55L0 -55A55 55 0 0 1 0 55L-70 55"/>
-      <path class="ar a" data-l="4" data-x="1248" data-y="0" transform="translate(1248 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+      <path class="ar ink" data-l="5" data-x="1453" data-y="-55" transform="translate(1453 -55)" d="M-62 -55L0 -55A55 55 0 0 1 0 55L-62 55"/>
+      <path class="ar ink" data-l="5" data-x="1461" data-y="55" transform="translate(1461 55)" d="M-70 -55L0 -55A55 55 0 0 1 0 55L-70 55"/>
+      <path class="ar a" data-l="4" data-x="1175" data-y="0" transform="translate(1175 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
       <text x="-4" y="-192">Rocco</text>
-      <text x="2172" y="252" text-anchor="end">Casadei</text>
+      <text x="2099" y="252" text-anchor="end">Casadei</text>
     </svg>
   </header>
 
@@ -338,15 +338,23 @@
       };
     })();
     const RISE = 40, SPIN = 1300, REST = 5200;       // units of the drawing, then milliseconds
+    // a C that turns fills its whole circle: the letters after it leave the room that its opening
+    // saves at rest, half on each side of the word
+    const turning = parts.filter(p => p.turn);
+    const room = a => 142 * Math.cos(Math.max(0, 45 - Math.min(Math.abs(a), 360 - Math.abs(a))) * Math.PI / 180) - 100.41;
     let raf = 0, over = false, amp = 0, start = 0, spin = 0, first = 0, last = 0, px = 1e6, py = 1e6, timer = 0;
-    const at = e => { const r = svg.getBoundingClientRect(), k = 2170 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k - 254]; };
+    const at = e => { const r = svg.getBoundingClientRect(), k = 2097 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k - 254]; };
     function frame(now) {
       const dt = Math.min(50, now - last), t = (now - start) / 1000;
       last = now;
       amp += ((over ? 1 : 0) - amp) * (1 - Math.exp(-dt / 170));
       if (over && now - spin > REST) spin = now;
       const k = 1 - Math.exp(-dt / 125);
-      let busy = over || amp > .004 || now - spin < SPIN + 200;
+      let busy = over || amp > .004 || now - spin < SPIN + 200, open = 0;
+      for (const c of turning) {
+        c.a = c.turn * 360 * ease((now - spin - (c.turn < 0 ? 200 : 0)) / SPIN);
+        open += c.room = room(c.a);
+      }
       for (const p of parts) {
         const w = (t * .55 - Math.abs(p.l - first) * .075 + .16) % 1.9;
         const rise = w > 0 && w < 1 ? Math.sin(Math.PI * ease(w)) * RISE * amp : 0;
@@ -354,8 +362,8 @@
         p.dx += (vx / d * f - p.dx) * k;
         p.dy += (vy / d * f - p.dy) * k;
         if (Math.abs(p.dx) + Math.abs(p.dy) > .1) busy = true;
-        const a = p.turn ? p.turn * 360 * ease((now - spin - (p.turn < 0 ? 200 : 0)) / SPIN) : 0;
-        p.n.setAttribute('transform', `translate(${(p.x + p.dx).toFixed(2)} ${(p.y + p.dy - rise).toFixed(2)})${a ? ` rotate(${a.toFixed(2)})` : ''}`);
+        const x = turning.reduce((s, c) => p.l > c.l ? s + c.room : s, p.x + p.dx - open / 2);
+        p.n.setAttribute('transform', `translate(${x.toFixed(2)} ${(p.y + p.dy - rise).toFixed(2)})${p.a ? ` rotate(${p.a.toFixed(2)})` : ''}`);
       }
       if (busy) { raf = requestAnimationFrame(frame); return; }
       raf = 0;

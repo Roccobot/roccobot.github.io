@@ -207,7 +207,7 @@ def files():
             f'fill="#ffffff" fill-rule="evenodd" d="{write(0)}"/>\n</svg>\n')
     return {'roccobot-me-icon.svg': icon,
             'tian-bold.svg': svg(0, width, 'Roccobot', sign(0)),
-            'roccobot-lockup.svg': svg(-GAP - width, 2170, 'ROCCOBOT', f'{sign(-GAP - width)}\n  {name}')}
+            'roccobot-lockup.svg': svg(-GAP - width, 2097, 'ROCCOBOT', f'{sign(-GAP - width)}\n  {name}')}
 
 
 if __name__ == '__main__':

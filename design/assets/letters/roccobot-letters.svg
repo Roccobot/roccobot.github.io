@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 -142 2170 284">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 -142 2097 284">
   <title>ROCCOBOT</title>
   <!-- The nickname in giant letters, thirteen pieces on turquoise #43b59e. data-l is the letter a piece
        belongs to, data-turn the way it spins when the name plays; the script of the page reads both.
        Author: Rocco Casadei, a.k.a. Roccobot -->
-  <path data-l="1" transform="translate(368 0)" fill="none" stroke="#ff5f4a" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
-  <path data-l="7" transform="translate(2055 0)" fill="#0b2420" d="M-32 -142L32 -142L32 142L-32 142Z"/>
-  <path data-l="0" transform="translate(170 81)" fill="#0b2420" d="M-32 -61L-26 -61A58 58 0 0 1 32 -3L32 61L-32 61Z"/>
-  <path data-l="5" transform="translate(1448 0)" fill="#0b2420" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+  <path data-l="1" transform="translate(363 0)" fill="none" stroke="#ff5f4a" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+  <path data-l="7" transform="translate(1982 0)" fill="#0b2420" d="M-32 -142L32 -142L32 142L-32 142Z"/>
+  <path data-l="0" transform="translate(128.8 78)" fill="#0b2420" d="M-84.69 -64L-6.19 -64L84.69 64L6.19 64Z"/>
+  <path data-l="5" transform="translate(1375 0)" fill="#0b2420" d="M-32 -142L32 -142L32 142L-32 142Z"/>
   <path data-l="0" transform="translate(32 0)" fill="#0b2420" d="M-32 -142L32 -142L32 142L-32 142Z"/>
-  <path data-l="7" transform="translate(2055 -110)" fill="#0b2420" d="M-115 -32L115 -32L115 32L-115 32Z"/>
-  <path data-l="2" data-turn="1" transform="translate(672 0)" fill="none" stroke="#0b2420" stroke-width="64" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
-  <path data-l="3" data-turn="-1" transform="translate(958 0)" fill="none" stroke="#0b2420" stroke-width="64" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
-  <path data-l="6" transform="translate(1784 0)" fill="none" stroke="#00727b" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+  <path data-l="7" transform="translate(1982 -110)" fill="#0b2420" d="M-115 -32L115 -32L115 32L-115 32Z"/>
+  <path data-l="2" data-turn="1" transform="translate(667 0)" fill="none" stroke="#0b2420" stroke-width="64" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+  <path data-l="3" data-turn="-1" transform="translate(921 0)" fill="none" stroke="#0b2420" stroke-width="64" d="M77.8 77.8A110 110 0 1 1 77.8 -77.8"/>
+  <path data-l="6" transform="translate(1711 0)" fill="none" stroke="#00727b" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
   <path data-l="0" transform="translate(110 -50)" fill="none" stroke="#0b2420" stroke-width="64" d="M-62 -60L0 -60A60 60 0 0 1 0 60L-62 60"/>
-  <path data-l="5" transform="translate(1526 -55)" fill="none" stroke="#0b2420" stroke-width="64" d="M-62 -55L0 -55A55 55 0 0 1 0 55L-62 55"/>
-  <path data-l="5" transform="translate(1534 55)" fill="none" stroke="#0b2420" stroke-width="64" d="M-70 -55L0 -55A55 55 0 0 1 0 55L-70 55"/>
-  <path data-l="4" transform="translate(1248 0)" fill="none" stroke="#fcfbf8" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
+  <path data-l="5" transform="translate(1453 -55)" fill="none" stroke="#0b2420" stroke-width="64" d="M-62 -55L0 -55A55 55 0 0 1 0 55L-62 55"/>
+  <path data-l="5" transform="translate(1461 55)" fill="none" stroke="#0b2420" stroke-width="64" d="M-70 -55L0 -55A55 55 0 0 1 0 55L-70 55"/>
+  <path data-l="4" transform="translate(1175 0)" fill="none" stroke="#fcfbf8" stroke-width="64" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
 </svg>

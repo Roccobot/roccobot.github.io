@@ -115,10 +115,11 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   seconds.
 - **The name in giant letters** (`design/assets/letters/`): ROCCOBOT built from lines and circles,
   with 'Rocco' above the R and 'Casadei' below the T in Archivo, for the header of a mosaic page.
-  - It is thirteen pieces with a single thickness. The three O's are colored, in the order coral,
-    light and petrol (in the dark theme the light one is turquoise), and the rest takes the text
-    color. The colors are the tokens `mosaico-testata`, `mosaico-su-turchese` and
-    `mosaico-lettera-`.
+  - It is thirteen pieces with a single thickness. The leg of the R is straight, and the space after
+    the two C's is tighter than between the other letters, because the C is open on the right. The
+    three O's are colored, in the order coral, light and petrol (in the dark theme the light one is
+    turquoise), and the rest takes the text color. The colors are the tokens `mosaico-testata`,
+    `mosaico-su-turchese` and `mosaico-lettera-`.
   - The letters have 6.48 in the light theme and 12.05 in the dark one. In the light theme the
     three O's stay below 3 (1.19, 2.43 and 2.26): a logotype has no threshold (WCAG 1.4.3), and the
     alternative text with the full name, Rocco 'Roccobot' Casadei, is never missing.
