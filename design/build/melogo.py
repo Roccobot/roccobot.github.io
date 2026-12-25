@@ -1,31 +1,24 @@
-"""Write the logo in the header of roccobot.me: the sign, ROCCOBOT in letters thinner than the giant
-ones, Rocco above the R and Casadei below the T.
+"""Write the logo in the header of roccobot.me: the sign and ROCCOBOT, in letters thinner than the
+giant ones.
 
 The letters keep the outer edges of roccobot-outline.svg, and only their THICKNESS changes: at
-GIANT they are that same drawing, and brandcheck.py verifies it. The sign gets thinner with them, so
-the two keep the same visual weight. The words are Archivo Bold as outlines, in words.json (1000
-units per em, on the baseline). There are two cuts, because on a phone the words of the first one
-would be 9 px tall: the second has larger words. Both are for a dark background; the PNG files
-next to them, 2500 px wide, are what Squarespace shows.
+GIANT they are that same drawing, and brandcheck.py verifies it. STEP gives the strokes of the sign
+the thickness of the letters. It is for a dark background; the PNG next to it, 2500 px wide, is
+what Squarespace shows. Prints the place of the three O's, in % of the logo: the custom CSS of the
+site draws three rings there, for the change of colors under the mouse.
 Author: Rocco Casadei, a.k.a. Roccobot"""
-import json
 import math
-import re
-from pathlib import Path
 
 import bold
 
-HERE = Path(__file__).parent
-WORDS = json.loads((HERE / 'words.json').read_text(encoding='utf-8'))
 GIANT, GIANT_SLOPE = 64, .71   # the thickness of the giant letters, and the slope of the leg of their R
 THICKNESS, SLOPE = 54, .8      # the same two, here
-STEP = 3.5                     # how much thicker the sign is than the original mark (bold.STEP for the giant name)
+STEP = 7                       # how much thicker the sign is than the original mark (bold.STEP for the giant name)
 OUT = 142                      # half the height of the letters
 PLACES = (363, 667, 921, 1175, 1343, 1711, 1867)  # the center of O, C, C, O, the left of B, the center of O, the left of T
 RIGHT = 2097                   # the right edge of the T
-CAP, OVERSHOOT = .686, .012    # of Archivo: the height of a capital, and what a C goes past the baseline
 INK, CORAL, TURQUOISE, PETROL = '#e9fff8', '#ff6c57', '#43b59e', '#1d8a92'
-CUTS = {'roccobot-me-logo.svg': (86, 50), 'roccobot-me-mobile.svg': (138, 44)}  # size of the words, distance from the name
+FILE = 'roccobot-me-logo.svg'
 
 
 def num(v):
@@ -88,40 +81,24 @@ def letters(t, slope):
     return [letter_r(t, slope), ring(o1, t), letter_c(c1, t), letter_c(c2, t), ring(o2, t), letter_b(b, t), ring(o3, t), letter_t(last, t)]
 
 
-def word(name, size, right=None, base=0.0):
-    """A word on its baseline, with its first letter at 0 or its last one at right."""
-    k = size / 1000
-    x = -WORDS[name]['left'] * k if right is None else right - WORDS[name]['right'] * k
-    out = ''
-    for c, args in re.findall(r'([A-Z])([^A-Z]*)', WORDS[name]['d']):
-        n = [float(v) for v in re.findall(r'-?\d*\.?\d+', args)]
-        axis = {'H': (x,), 'V': (base,)}.get(c, (x, base))
-        out += c + at(*(v * k + axis[j % len(axis)] for j, v in enumerate(n)))
-    return out
-
-
 def files():
-    """The text of the two cuts, by name."""
+    """The text of the logo, by name."""
     width, write = bold.bold_sign(STEP)
     left = -bold.GAP - width
     paints = (INK, CORAL, INK, INK, TURQUOISE, INK, PETROL, INK)
     name = ''.join(f'\n  <path fill="{p}" d="{d}"/>' for p, d in zip(paints, letters(THICKNESS, SLOPE)))
-    out = {}
-    for file, (size, air) in CUTS.items():
-        cap = CAP * size
-        half = OUT + air + cap + OVERSHOOT * size  # the same above and below, so the name stays in the middle
-        out[file] = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="{left:.2f} {-half:.2f} {RIGHT - left:.2f} {2 * half:.2f}">\n'
-            "  <title>Rocco 'Roccobot' Casadei</title>\n"
-            '  <!-- The logo in the header of roccobot.me, for a dark background. Written by build/melogo.py.\n'
-            '       Author: Rocco Casadei, a.k.a. Roccobot -->\n'
-            f'  <path fill="{TURQUOISE}" fill-rule="evenodd" d="{write(left)}"/>{name}\n'
-            f'  <path fill="{INK}" d="{word("rocco", size, base=-OUT - air)}"/>\n'
-            f'  <path fill="{INK}" d="{word("casadei", size, right=RIGHT, base=OUT + air + cap)}"/>\n</svg>\n')
-    return out
+    return {FILE: (
+        f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="{left:.2f} {-OUT} {RIGHT - left:.2f} {2 * OUT}">\n'
+        '  <title>Roccobot</title>\n'
+        '  <!-- The logo in the header of roccobot.me, for a dark background. Written by build/melogo.py.\n'
+        '       Author: Rocco Casadei, a.k.a. Roccobot -->\n'
+        f'  <path fill="{TURQUOISE}" fill-rule="evenodd" d="{write(left)}"/>{name}\n</svg>\n')}
 
 
 if __name__ == '__main__':
     for file, text in files().items():
         (bold.LETTERS / file).write_text(text, encoding='utf-8')
         print('scritto', file, len(text), 'caratteri')
+    left = -bold.GAP - bold.bold_sign(STEP)[0]
+    for x in (PLACES[0], PLACES[3], PLACES[5]):
+        print(f'O: left {(x - OUT - left) / (RIGHT - left) * 100:.3f}%, width {2 * OUT / (RIGHT - left) * 100:.3f}%')
