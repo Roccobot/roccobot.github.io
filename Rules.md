@@ -100,13 +100,14 @@ Curriculum, vetrina dei progetti e ingresso a roccobot.me, in italiano e inglese
 l'anteprima dei link `preview.jpg` (1200 x 630). È nella mappa del sito e si indicizza.
 
 - **La pagina fa vedere più di quanto dice**: sotto la prima schermata c'è un mosaico di riquadri
-  piatti senza spazi, con poco testo e scorrimento breve; il resto dei testi compare aprendo un
-  riquadro a tutto schermo. Un testo nuovo va dentro un riquadro, non in un capitolo a sé.
+  piatti senza spazi, con poco testo e scorrimento breve e libero (quello a passi, una sezione per
+  gesto, è scartato); il resto compare aprendo un riquadro a tutto schermo. Un testo nuovo va
+  dentro un riquadro.
 - **I riquadri riempiono sempre la griglia**, sei colonne e due sul telefono: chi ne aggiunge o ne
   toglie uno controlla che non restino buchi in nessuna delle due.
 - **`mosaic/`** contiene le schermate delle app e le foto di `photos/` ristampate a due tinte,
   turchese o corallo; una foto torna a colori sotto il mouse o aperta, e lì si vede intera. Una foto
-  cambiata in `photos/` si rifà anche qui.
+  cambiata in `photos/` si rifà anche qui, con la stessa inquadratura.
 - **La versione** SlimVer è la costante `VERSION` di `index.html`, che la pagina mostra in fondo.
 - **I testi sono approvati dal titolare** in tutte e due le lingue: si cambiano solo con lui.
 - **Niente dati personali**: né età, residenza, telefono, date degli studi, né il nome
