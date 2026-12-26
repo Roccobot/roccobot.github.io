@@ -370,7 +370,6 @@ function alignDocumentVersion() {
     draft.extra = { images: [] };
   }
   draft.completed = null;
-  sendAsked = false;
   draft.version = spec.version;
   draft.installed = "";
   syncAltroFields();
@@ -477,31 +476,44 @@ async function markLeftRound(mark) {
     store.put(mark, "left");
   } catch { /* Without the mark the offer comes back at the next opening. */ }
 }
-// --- What the state line says of the sending ---
-// Whether Invia was pressed on this round, here or before the draft was loaded: from then on the
-// state line says of every edit that it has not been sent yet.
-let sendAsked = false;
+// --- The state line ---
+/* One short line, always one (the user's request, 2026-12-26): the strip never changes height while
+   the page works. It says that everything is saved, that the round is sent, or that something is
+   wrong; why a save is refused goes to a notice (saveFailed), once. */
+const SYNC_ERROR = "Errore di sincronizzazione: salva in locale per sicurezza";
 // What to do when a save that failed under a command (Invia, Importa, Azzera tutto) arrives later,
 // with the return of the network: that command is done only then. An edit forgets it.
 let whenSaved = null;
-function sentAt(iso) {
+function setState(text, error = false) {
+  if (saved.textContent !== text) saved.textContent = text;
+  saved.classList.toggle("error", error);
+}
+// The product and its platform as the tab names them: 'DF AIV', 'DF Aomidori macOS'.
+const DOCUMENT_NAME = document.title.replace(/^DF /, "") || spec.project;
+function sentLine(iso) {
   const sent = new Date(iso);
-  const day = sent.toDateString() === new Date().toDateString() ? "" : " il " + sent.toLocaleDateString("it-IT");
-  return "Giro inviato" + day + " alle " + sent.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + ".";
+  const day = sent.toDateString() === new Date().toDateString() ? ""
+    : " il " + sent.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+  return "DF di " + DOCUMENT_NAME + " " + spec.version + " inviato" + day + " alle " +
+    sent.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
-// After a draft is read from the cloud: sent, with answers not sent yet, or nothing to say.
-function sendState() {
-  if (!remote) return "";
-  if (draft.completed) {
-    sendAsked = true;
-    return " " + sentAt(draft.completed);
-  }
-  return answersOf(draft).length ? " Modifiche non ancora inviate." : "";
+// Everything on the page is saved: that, or the round sent, which says it too.
+function showSaved() {
+  setState(!remote ? "Salvato in questo browser." : draft.completed ? sentLine(draft.completed) : "Salvato su cloud.");
 }
-function savedState(iso) {
-  if (!remote) return "Salvato in questo browser: " + new Date(iso).toLocaleString("it-IT");
-  if (draft.completed) return "Salvato nel cloud. " + sentAt(draft.completed);
-  return "Salvato nel cloud: " + new Date(iso).toLocaleString("it-IT") + (sendAsked ? ". Modifiche non ancora inviate." : "");
+const signedOutLine = "Sessione scaduta: accedi con GitHub";
+/* A save or a check that failed. The line keeps to its words; a refusal of the Worker has a reason
+   the user can act on, told once in a notice until a save arrives. */
+let toldReason = "";
+function saveFailed(error) {
+  setState(error.status === 401 ? signedOutLine : remote ? SYNC_ERROR : "Non salvato: esporta le risposte prima di chiudere", true);
+  if (!remote || error.status && error.status !== 401) tellReason(error.message);
+  else toldReason = "";
+}
+function tellReason(reason) {
+  if (toldReason === reason) return;
+  toldReason = reason;
+  report(reason, true);
 }
 // --- Saves the page does not send ---
 // The round in force when it is not the page's: the page is an old one left open, or the page of a
@@ -511,9 +523,9 @@ let otherRound = "";
 // A round left with answers never sent that the cloud showed to a page already open: the first save
 // of the page's round takes its place, and offers it as a file first (offerLeftRound).
 let leftRound = null;
-function otherRoundNotice() {
-  return (roundOrder(otherRound, spec.version) < 0 ? "È tornato in vigore il giro " : "È uscito il giro ") + otherRound + ": ricarica la pagina." +
-    (revision !== persistedRevision ? " Le ultime modifiche non sono nel cloud: al ricaricamento potrai esportarle." : "");
+function showOtherRound() {
+  setState((roundOrder(otherRound, spec.version) < 0 ? "È tornato in vigore il giro " : "È uscito il giro ") + otherRound + ": ricarica la pagina", true);
+  if (revision !== persistedRevision) tellReason("Le ultime modifiche non sono nel cloud: al ricaricamento potrai esportarle.");
 }
 // The field whose text is longer than the Worker saves: it would refuse the whole draft.
 function longField() {
@@ -526,11 +538,18 @@ function longField() {
   ];
   return fields.find(([text]) => (text || "").length > maxText)?.[1] || "";
 }
+// Says why the page does not send this save, and returns whether it does not.
 function refusedSave() {
-  if (!remote) return "";
-  if (otherRound) return otherRoundNotice();
+  if (!remote) return false;
+  if (otherRound) {
+    showOtherRound();
+    return true;
+  }
   const field = longField();
-  return field && "Non salvato: " + field + " supera i 100.000 caratteri. Accorcialo e allega il testo intero come file .txt.";
+  if (!field) return false;
+  setState("Non salvato: un testo supera i 100.000 caratteri", true);
+  tellReason("Non salvato: " + field + " supera i 100.000 caratteri. Accorcialo e allega il testo intero come file .txt.");
+  return true;
 }
 function save() {
   clearTimeout(saveTimer);
@@ -542,17 +561,13 @@ function save() {
   snapshot.updated = new Date().toISOString();
   snapshot.version = spec.version;
   const copy = remote ? { draft: { ...structuredClone(draft), version: spec.version }, at: snapshot.updated, from: remote.revision(), sent: remote.unconfirmed() } : null;
-  const refused = refusedSave();
-  if (refused) {
+  if (refusedSave()) {
     // The edits stay in the browser's copy, which the next opening offers.
     if (current !== persistedRevision) writeBackup(copy);
-    saved.textContent = refused;
-    saved.classList.add("error");
     return Promise.resolve(false);
   }
   pendingSaves++;
-  saved.textContent = "Salvataggio in corso...";
-  saved.classList.remove("error");
+  setState("Salvataggio...");
   if (copy) writeBackup(copy);
   saveQueue = saveQueue
     .catch(() => {})
@@ -594,7 +609,8 @@ function save() {
       persistedRevision = current;
       if (current === revision) {
         draft.updated = snapshot.updated;
-        saved.textContent = savedState(snapshot.updated);
+        toldReason = "";
+        showSaved();
         window.feedbackHoldEditingAfterSave?.();
         const done = whenSaved;
         whenSaved = null;
@@ -604,11 +620,8 @@ function save() {
     })
     .catch((error) => {
       remote?.failed(error);
-      saved.textContent =
-        "Non salvato: esporta le risposte prima di chiudere. " + error.message;
-      saved.classList.add("error");
-      // The Worker refuses a save of a round that is not the one in force.
-      if (error.status === 409 && error.round) lockForOtherRound(error.round);
+      // The round that took this one's place is told by its own line, below.
+      if (!(error.status === 409 && error.round && lockForOtherRound(error.round))) saveFailed(error);
       return false;
     }).finally(() => { pendingSaves--; });
   return saveQueue;

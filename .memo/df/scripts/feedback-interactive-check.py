@@ -1964,6 +1964,33 @@ def check_notices(path):
     print('Avvisi: sopra il pannello di Altro, file rifiutati per nome, Annulla dopo Elimina, promemoria di Invia su due righe e nome dei tasti alla pressione lunga verificati.')
 
 
+def check_state_line(path):
+    """The state line is one line, whole, whatever it says and at every width, and the strip keeps
+    its height (the owner's request of 2026-12-26); what the commands say never takes a second one."""
+    errors = []
+    with staged(path, SYNTHETIC_BLOCKS, 'Chromium non disponibile: riga di stato non verificata.') as (url, engine):
+        page = staged_page(engine, url, errors)
+        for width in [320, 360, 390, 768, 1100, 1440]:
+            page.set_viewport_size({'width': width, 'height': 844})
+            heights, cut = page.evaluate("""() => {
+                const strip = document.querySelector('.dashboard'), heights = new Set(), cut = [];
+                const before = new Date(Date.now() - 3 * 864e5).toISOString();
+                for (const words of ['Salvato su cloud.', 'Salvataggio...', sentLine(before), sentLine(new Date().toISOString()),
+                    SYNC_ERROR, signedOutLine, 'Non salvato: un testo supera i 100.000 caratteri',
+                    'Accedi con GitHub per compilare il documento', 'Cloud non disponibile: ricarica la pagina',
+                    'È tornato in vigore il giro ' + spec.version + ': ricarica la pagina']) {
+                    setState(words, true);
+                    report('Un messaggio dei comandi.');
+                    heights.add(strip.offsetHeight);
+                    if (saved.scrollWidth > saved.clientWidth) cut.push(words);
+                }
+                return [[...heights], cut];
+            }""")
+            assert len(heights) == 1 and not cut, (width, heights, cut)
+        assert not errors, errors
+    print('Riga di stato: una riga sola e intera per ogni messaggio, da 320 a 1440 px, e riquadro sempre alto uguale.')
+
+
 def check_import_asks(path):
     """Importa asks before it puts the answers of a file in the place of those on the page, says
     what goes and which round the file is of, and asks nothing when nothing would be lost. A file
@@ -4017,7 +4044,8 @@ def check_save_and_send_notices(second):
     expect(second.locator('.toast.is-visible')).to_contain_text('Salvato')
     done, total = map(int, second.locator('#count-answered').inner_text().split('/'))
     second.locator('#send').click()
-    expect(second.locator('#action-message')).to_contain_text('Risposte pronte')
+    # Screen readers hear the words of the notice.
+    expect(second.locator('#action-message')).to_contain_text('Risposte pronte' if done == total else 'Hai dato riscontro')
     # Invia answers with a visible notice too (the user's request, 2026-10-04). With tests
     # still without an outcome the round goes anyway, and the notice reminds of them, on two
     # lines, with the counter's numbers (his request, 2026-10-11).
@@ -4402,6 +4430,7 @@ def _check(path):
     check_keys_and_questions(path)
     check_pill_contrast(path)
     check_notices(path)
+    check_state_line(path)
     check_import_asks(path)
     check_path_copy(path)
     check_attachment_buttons(path)

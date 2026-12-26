@@ -632,8 +632,14 @@ progress {
   height: 10px;
   accent-color: var(--accent);
 }
+/* The state line is one line at every width, so the strip keeps its height while the page works (the
+   user's request, 2026-12-26): its longest words fit from 360px up, and below that they shrink. */
 .dashboard p {
-  font-size: 13px;
+  font-size: min(12px, 3.25vw);
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--muted);
 }
 .card {
@@ -1507,9 +1513,6 @@ main > .feedback-columns {
 .altro-overlay-panel > .altro-commands {
   margin-top: 8px;
 }
-#action-message:empty {
-  display: none;
-}
 /* The way out of an old page left open, under the line that says so (feedback-start.js). */
 .round-reload {
   display: block;
@@ -1753,7 +1756,6 @@ button.devices-edit:disabled {
   /* The service line (login, cloud, sync) stays discreet: smaller, lighter, centred. An
      error keeps full strength. */
   #saved {
-    font-size: 12px;
     text-align: center;
   }
   #saved:not(.error) {
