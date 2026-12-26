@@ -25,7 +25,8 @@ const toggleTheme = (function initFeedbackTheme() {
     apply();
   };
 })();
-// Messages of the commands, in the strip under the save status.
+// Messages of the commands, for screen readers; on the page they are notices (toast), so the strip
+// keeps its height.
 const message = document.querySelector("#action-message");
 function el(tag, text, cls) {
   const e = document.createElement(tag);
@@ -67,15 +68,17 @@ function labelA11yIcon() {
 }
 function report(text, error = false) {
   message.textContent = text;
-  message.classList.toggle("error", error);
-  // Altro's panel covers the strip: while it is open the notice, which is over it, says it too.
-  if (text && altroOpen()) toast(text, error);
+  if (text) toast(text, error);
+}
+// What the page already shows, as a file added or a new name: said to screen readers only.
+function say(text) {
+  message.textContent = text;
 }
 const altroOpen = () => Boolean(altroOverlay && !altroOverlay.hidden);
 // A notice that rises at the bottom of the page and fades after a few seconds, for the
 // outcomes the user waits for after a tap (Invia, since 2026-10-04: there was no visible
-// answer). The same words go to report(), which screen readers hear; the notice speaks to them
-// itself only where the strip cannot, with Altro's panel open, and when it holds a button.
+// answer). The words of report() are also in #action-message, which screen readers hear; the notice
+// speaks to them itself only where that cannot, with Altro's panel open, and when it holds a button.
 // [action] is that button, {label, run, back}: what undoes the thing the notice tells, and what
 // gives the focus back to where the thing was. A gesture made with the keys takes the focus to the
 // button, which is at the end of the page and out of reach of the Tab key in the time it stays.
@@ -446,7 +449,7 @@ function renameAttachment(card, index, figure) {
     image.name = name + extension;
     drawAttachments(card);
     changed();
-    report("Allegato rinominato: " + image.name + ".");
+    say("Allegato rinominato: " + image.name + ".");
   };
   field.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { event.preventDefault(); finish(true); }
@@ -465,7 +468,7 @@ function changed() {
   refreshCounts();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 350);
-  saved.textContent = "Modifiche da salvare...";
+  setState("Salvataggio...");
 }
 // Copy a text to the clipboard, with the selection fallback for browsers that refuse the API.
 // With [html], the rich copy goes along, for the apps that read it.
@@ -515,7 +518,6 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   try {
     await copyText(button.dataset.path);
-    toast("Percorso copiato: " + button.dataset.path);
     report("Percorso copiato: " + button.dataset.path);
   } catch {
     report("Il browser non ha permesso la copia negli appunti: seleziona il percorso e copialo a mano.", true);
@@ -599,7 +601,6 @@ function refButton(id) {
     try {
       const safe = ref.replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
       await copyText("`" + ref + "`", "<code>" + safe + "</code>");
-      toast("Riferimento copiato: " + ref);
       report("Riferimento copiato: " + ref);
     } catch {
       toast("Il browser non ha permesso la copia negli appunti.", true);
@@ -736,7 +737,7 @@ async function attachFiles(card, files) {
       drawAttachments(card);
       changed();
     }
-    if (!refused.length) report("Allegati aggiunti interi.");
+    if (!refused.length) say("Allegati aggiunti interi.");
     else report([...(added ? [added === 1 ? "Un file allegato." : added + " file allegati."] : []), ...refusedWords(refused)].join(" "), true);
   } catch (error) {
     report(error.message, true);
@@ -813,9 +814,7 @@ function attachmentCardForPaste(target) {
 }
 // A question and a label take no files: said where the gesture is made, or the file seems lost.
 function noFilesHere() {
-  const words = "Qui non si possono allegare file: usa Altro.";
-  toast(words, true);
-  report(words, true);
+  report("Qui non si possono allegare file: usa Altro.", true);
 }
 window.feedbackPasteImage = (event, target) => {
   const card = attachmentCardForPaste(target);
@@ -1173,13 +1172,9 @@ async function send() {
 }
 async function sendOnce() {
   draft.completed = new Date().toISOString();
-  sendAsked = true;
   revision++;
   if (await saveThen(sent)) return;
-  if (!otherRound) {
-    report("Invio non confermato: le ultime modifiche non sono ancora disponibili all'agente. Riprova quando il salvataggio cloud funziona.", true);
-  }
-  toast("Invio non riuscito: riprova quando il salvataggio funziona.", true);
+  report("Invio non riuscito. " + (toldReason || "Riprova quando il salvataggio funziona."), true);
 }
 // Saves for a command, and says it is done only once the save has arrived: now, or later with the
 // save the page makes when the network is back.
@@ -1195,17 +1190,13 @@ async function saveThen(done) {
   return false;
 }
 function sent() {
-  report(
-    remote
-      ? "Giro reso leggibile all'agente. Puoi modificarlo e inviarlo di nuovo; l'agente lo leggerà solo dopo il tuo via in chat."
-      : "Risposte pronte. Per renderle leggibili dal cloud, esportale, importale nel documento cloud e premi Invia.",
-  );
+  // The state line says that the round is sent, and when.
   // With tests still without an outcome the round goes anyway, and the notice reminds of them
   // (the user's request, 2026-10-11: *non è vincolante: è solo un promemoria*).
   const done = answeredCount(), total = spec.items.length;
   if (done < total)
-    toast(`Hai dato riscontro a ${done} ${done === 1 ? "punto" : "punti"} su ${total}.\nCompleta la verifica prima di inviare.`);
-  else toast(remote ? "Giro inviato." : "Risposte pronte: esportale per inviarle.");
+    report(`Hai dato riscontro a ${done} ${done === 1 ? "punto" : "punti"} su ${total}.\nCompleta la verifica prima di inviare.`);
+  else report(remote ? "Giro inviato." : "Risposte pronte: esportale per inviarle.");
 }
 // A save asked by hand answers with a toast, like Invia (the user's request, 2026-10-05): the
 // state line changes too, but while one writes it is out of sight. Ctrl/Cmd+S, the Salva command
@@ -1214,8 +1205,8 @@ async function saveByHand() {
   // A command that was waiting for this save says its own words.
   const waiting = Boolean(whenSaved);
   if (await save()) {
-    if (!waiting) toast(remote ? "Salvato nel cloud." : "Salvato in questo browser.");
-  } else toast("Salvataggio non riuscito: esporta le risposte prima di chiudere.", true);
+    if (!waiting) toast(remote ? "Salvato su cloud." : "Salvato in questo browser.");
+  } else toast(toldReason || "Salvataggio non riuscito: esporta le risposte prima di chiudere.", true);
 }
 // The export is a ZIP: feedback.json with the answers, and the attachments next to it with
 // short names, the test's position on two digits plus a letter (01a.png, 01b.jpg, 02a.webp),

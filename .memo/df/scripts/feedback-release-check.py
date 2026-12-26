@@ -86,7 +86,7 @@ def save_and_read(browser):
             first.locator("#floating-save").click()
         if not saving.value.ok:
             raise RuntimeError(f"Salvataggio non riuscito: HTTP {saving.value.status}.")
-        expect(first.locator("#saved")).to_contain_text("Salvato nel cloud")
+        expect(first.locator("#saved")).to_have_text("Salvato su cloud.")
     finally:
         first.context.close()
     second = open_document(browser)

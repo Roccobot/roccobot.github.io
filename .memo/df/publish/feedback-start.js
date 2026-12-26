@@ -3,7 +3,7 @@
    function is defined by now. Locks the controls, loads the draft (cloud or browser),
    then unlocks them and keeps the cloud draft in step with other devices. */
 controls(true);
-let restoredCopy = false;
+let restoredCopy = false, failedStart = false;
 /* The round in force when it is not the page's, or nothing. The page is an old one left open, or the
    page of a round published by mistake and taken back: its save would empty the answers of the
    round in force everywhere. When the page is the one the Worker serves now, its round is the one
@@ -26,10 +26,9 @@ function lockForOtherRound(round) {
   for (const button of document.querySelectorAll('[data-command="export"], [data-command="copy"], #leave-dialog button'))
     button.disabled = false;
   refreshNavigation();
-  saved.textContent = otherRoundNotice();
-  saved.classList.add("error");
   report("");
-  if (document.querySelector("#round-reload")) return;
+  showOtherRound();
+  if (document.querySelector("#round-reload")) return true;
   const reload = el("button", "Ricarica la pagina", "round-reload");
   reload.type = "button";
   reload.id = "round-reload";
@@ -41,6 +40,7 @@ function lockForOtherRound(round) {
     location.reload();
   });
   saved.after(reload);
+  return true;
 }
 /* A round left with answers never sent: the page starts the new one from scratch, so it offers
    them as a file first. Once per round and per browser, unless they change: a round left on
@@ -83,7 +83,6 @@ async function offerCopy({ draft: copy, at }, existing) {
       if (otherRound) return;
       if (existing) draft = existing;
       if (!await offerLeftRound(existing)) leftRound = structuredClone(existing);
-      saved.textContent = existing ? "Risposte ripristinate dal cloud." : "Nessuna risposta nel cloud: puoi iniziare.";
       // The browser's copy that never reached the cloud (R2): offered back while the cloud is still
       // at the revision the copy started from (6.29, see backupStore), or at one of the page's own
       // saves, whose answer was lost; a copy written before 6.29 has no revision, and keeps the
@@ -101,7 +100,6 @@ async function offerCopy({ draft: copy, at }, existing) {
           draft = validate(copy.draft);
           restoredCopy = true;
           ownCopies.add(copy.at);
-          saved.textContent = "Risposte ripristinate da questo browser: salvataggio nel cloud in corso.";
         } else {
           await markBackupArrived(copy);
         }
@@ -121,7 +119,7 @@ async function offerCopy({ draft: copy, at }, existing) {
       db.onversionchange = () => {
         db.close();
         db = null;
-        saved.textContent = "Memoria chiusa da un'altra scheda: esporta le risposte.";
+        setState("Memoria chiusa da un'altra scheda: esporta le risposte", true);
       };
       const existing = await new Promise((resolve, reject) => {
         const request = db
@@ -132,24 +130,23 @@ async function offerCopy({ draft: copy, at }, existing) {
         request.onerror = () => reject(request.error);
       });
       if (existing) draft = validate(existing);
-      saved.textContent = draft.updated
-        ? "Risposte ripristinate dal browser."
-        : "Nessuna risposta salvata: puoi iniziare.";
     }
   } catch (error) {
     remote?.failed(error);
-    const needsLogin = remote && error.status === 401;
-    saved.textContent = needsLogin
-      ? "Accedi con GitHub per compilare il documento e importare le risposte."
-      : (remote ? "Cloud non disponibile. " : "Memoria non disponibile o dati non leggibili. Esporta le risposte prima di chiudere. ") + error.message;
-    saved.classList.toggle("error", !needsLogin);
+    // Nothing is loaded, so there is nothing to export: the way out is to sign in or to reload.
+    if (remote && error.status === 401) setState("Accedi con GitHub per compilare il documento");
+    else {
+      failedStart = true;
+      setState(remote ? "Cloud non disponibile: ricarica la pagina" : "Memoria non disponibile: esporta le risposte", true);
+      tellReason(error.message);
+    }
   } finally {
     loaded = remote ? remoteReady : true;
     alignDocumentVersion();
     hydrate();
     if (otherRound) lockForOtherRound(otherRound);
     else {
-      if (remoteReady && !restoredCopy && !saved.classList.contains("error")) saved.textContent += sendState();
+      if (loaded && !restoredCopy && !failedStart) showSaved();
       controls(!loaded);
       refreshNavigation();
     }
@@ -167,16 +164,12 @@ window.feedbackSaveForLogout = async () => {
   if (done) await dropBackup();
   return done;
 };
-// The error of the last check of the cloud, and the state line it took the place of: when a check
-// answers again and nothing changed, that line is still true and comes back.
-let syncError = null;
+// The state line of a check of the cloud that failed: when a check answers again and nothing changed,
+// everything is still saved, and the line says so again.
+let syncError = "";
 function clearSyncError() {
-  if (!syncError) return;
-  if (saved.textContent === syncError.text) {
-    saved.textContent = syncError.before;
-    saved.classList.remove("error");
-  }
-  syncError = null;
+  if (syncError && saved.textContent === syncError) showSaved();
+  syncError = "";
 }
 async function refreshRemote() {
   if (!remote || !remoteReady || otherRound || syncing || pendingSaves || document.hidden) return;
@@ -211,20 +204,13 @@ async function refreshRemote() {
     revision++;
     persistedRevision = revision;
     hydrate();
-    saved.textContent = "Risposte aggiornate dal cloud." +
-      (leftRound ? " Il giro " + leftRound.version + " contiene risposte non inviate." : sendState());
-    saved.classList.remove("error");
+    showSaved();
   } catch (error) {
     remote.failed(error);
-    const signedOut = error.status === 401;
-    // The check is a HEAD, whose answer has no words of the Worker's: an expired session is told here.
-    const text = signedOut ? "Sessione scaduta: accedi con GitHub." : "Sincronizzazione non riuscita. " + error.message;
     // An edit made while the check was on its way has written a line of its own.
     if (observed === revision) {
-      const before = saved.textContent === syncError?.text ? syncError.before : saved.textContent;
-      syncError = { text, before };
-      saved.textContent = text;
-      saved.classList.add("error");
+      syncError = error.status === 401 ? signedOutLine : SYNC_ERROR;
+      setState(syncError, true);
     }
   } finally {
     if (locked && !otherRound) { controls(false); refreshNavigation(); }
