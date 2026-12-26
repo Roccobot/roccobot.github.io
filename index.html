@@ -64,7 +64,11 @@ a{color:inherit}
 .bar button{font:inherit;color:inherit;background:none;border:0;min-width:40px;height:40px;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:20px}
 .bar button:hover,.bar button:focus-visible{background:color-mix(in srgb,currentColor 14%,transparent)}
 .bar svg{width:18px;height:18px;transition:transform .8s var(--io)}
-:root[data-theme="dark"] .bar svg{transform:rotate(180deg)}
+:root[data-theme="dark"] #bT svg{transform:rotate(180deg)}
+/* the way to the photo portfolio: the only filled button of the bar, the same coral in both themes, always in view */
+.bar .me{display:inline-flex;align-items:center;height:40px;padding:0 16px 0 18px;margin-right:-6px;border-radius:20px;background:#ff7a66;color:#2a0d08;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.bar .me svg{flex:none;width:12px;height:12px;margin-left:9px;transition:transform .5s var(--out)}
+.bar .me:hover svg,.bar .me:focus-visible svg{transform:translate(3px,-3px)}
 
 /* stage */
 #stage{position:fixed;inset:0;z-index:0}
@@ -223,8 +227,10 @@ dialog::backdrop{background:none}
   .open .big{font-size:20px}
   .cue{bottom:-28px}
 }
-.bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}
-@media (max-aspect-ratio:9/10){.bar nav{display:none}}
+.bar nav{white-space:nowrap;display:flex;gap:clamp(16px,2.4vw,34px)}
+@media (max-aspect-ratio:9/10){.bar nav{display:none}.bar .me{order:-1;margin:0}}
+/* where the bar has no room for the whole label, the address alone */
+@media (max-width:389.98px),(min-aspect-ratio:9/10) and (max-width:820px){.pfx{display:none!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.ch,.face,.face .head{transform:none}}
 </style>
 </head>
@@ -238,6 +244,7 @@ dialog::backdrop{background:none}
     <a href="#contatti"><span lang="it">Contatti</span><span lang="en">Contact</span></a>
   </nav>
   <span class="sp"></span>
+  <a class="me" href="https://www.roccobot.me/"><span class="pfx"><span lang="it">Foto su&nbsp;</span><span lang="en">Photos on&nbsp;</span></span>roccobot.me<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 15 15 3M5 3h10v10"/></svg></a>
   <button type="button" id="bL"></button>
   <button type="button" id="bT"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor"/></svg></button>
 </header>
@@ -298,7 +305,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.07';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.08';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;

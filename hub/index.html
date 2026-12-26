@@ -64,7 +64,9 @@
 
   /* The name, still until the pointer enters its band */
   .head { background: var(--stage); overflow: clip; padding: calc(env(safe-area-inset-top, 0px) + var(--gut)) var(--gut) var(--gut); touch-action: manipulation; }
-  .logo { display: block; width: 100%; max-width: 920px; height: auto; margin: 0 auto; overflow: visible; fill: var(--stage-ink); }
+  /* The name is the link to the presentation page */
+  .home { display: block; max-width: 920px; margin: 0 auto; }
+  .logo { display: block; width: 100%; height: auto; overflow: visible; fill: var(--stage-ink); }
   .logo .ar { fill: none; stroke-width: 64; stroke: var(--stage-ink); }
   .logo .a { stroke: var(--stage-a); }
   .logo .b { stroke: var(--stage-b); }
@@ -220,7 +222,8 @@
   <header class="head" id="head">
     <h1 class="vh">RoccoHub</h1>
     <!-- The drawing of the presentation page, at rest: x and y of each piece are the centre the script moves -->
-    <svg class="logo" viewBox="0 -254 2097 508" role="img" aria-label="Rocco 'Roccobot' Casadei">
+    <a class="home" href="../" aria-label="Rocco 'Roccobot' Casadei: pagina di presentazione">
+    <svg class="logo" viewBox="0 -254 2097 508" aria-hidden="true">
       <path class="ar b" data-l="1" data-x="363" data-y="0" transform="translate(363 0)" d="M0 -110A110 110 0 1 1 0 110A110 110 0 1 1 0 -110Z"/>
       <path class="ink" data-l="7" data-x="1982" data-y="0" transform="translate(1982 0)" d="M-32 -142L32 -142L32 142L-32 142Z"/>
       <path class="ink" data-l="0" data-x="128.8" data-y="78" transform="translate(128.8 78)" d="M-84.69 -64L-6.19 -64L84.69 64L6.19 64Z"/>
@@ -237,6 +240,7 @@
       <text x="-4" y="-192">Rocco</text>
       <text x="2099" y="252" text-anchor="end">Casadei</text>
     </svg>
+    </a>
   </header>
 
   <section class="strip" aria-labelledby="t-app">
@@ -327,7 +331,7 @@
   // The name plays only while the pointer is in its band: the letters rise in a wave that starts
   // from the one nearest to the pointer, the two C's turn once, and every piece moves away from the
   // pointer. When the pointer leaves, everything goes back to its place and the drawing stops. A
-  // finger plays the wave once. With the system's reduced motion the name stays still.
+  // finger plays the wave once, and so does Tab on the name, which is a link. With the system's reduced motion the name stays still.
   (() => {
     const head = document.getElementById('head'), svg = head.querySelector('.logo');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -391,6 +395,12 @@
     head.addEventListener('click', e => {
       if (e.pointerType !== 'touch') return;
       play(at(e)[0]);
+      clearTimeout(timer);
+      timer = setTimeout(() => { over = false; }, 2200);
+    });
+    head.querySelector('.home').addEventListener('focus', e => {
+      if (!e.target.matches(':focus-visible')) return;
+      play(0);
       clearTimeout(timer);
       timer = setTimeout(() => { over = false; }, 2200);
     });
