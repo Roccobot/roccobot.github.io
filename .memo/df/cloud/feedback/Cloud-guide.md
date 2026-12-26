@@ -106,8 +106,10 @@ cosa ogni Worker di prova rimasto, o si ferma prima di pubblicarne un altro.
 ## Spazio e conservazione
 
 - Ogni salvataggio mantiene nel database una revisione del testo e dei riferimenti agli allegati,
-  e gli originali scollegati restano privati nel bucket. Niente si cancella da sé, quindi lo spazio
-  occupato supera quello della bozza. Le revisioni si recuperano dal database, non dall'editor.
+  e gli originali scollegati restano privati nel bucket. Il database cancella da sé, ogni settimana,
+  le revisioni automatiche più vecchie di 30 giorni, tranne l'ultima di ogni giro; i giri inviati e
+  gli originali restano, quindi lo spazio occupato supera quello della bozza. Le revisioni si
+  recuperano dal database, non dall'editor.
 - **Lo spazio si misura a ogni lettura vera di un giro e a fine pubblicazione** (`usage-report.mjs`):
   il database intero, che ha un limite di 500 MB, e gli allegati di tutti i bucket dei DF, che
   insieme hanno 1 GB. Oltre il primo limite il progetto passa in sola lettura e nessun DF salva più,
