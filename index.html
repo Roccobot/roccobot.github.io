@@ -59,15 +59,16 @@ a{color:inherit}
 .bar.over{color:var(--ink);background-color:var(--paper)}
 .bar a,.bar button{pointer-events:auto}
 .bar a{text-decoration:none}
-.bar a:hover,.bar a:focus-visible{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.bar a:not(.me):hover,.bar a:not(.me):focus-visible{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .bar .sp{flex:1}
 .bar button{font:inherit;color:inherit;background:none;border:0;min-width:40px;height:40px;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:20px}
 .bar button:hover,.bar button:focus-visible{background:color-mix(in srgb,currentColor 14%,transparent)}
 .bar svg{width:18px;height:18px;transition:transform .8s var(--io)}
 :root[data-theme="dark"] #bT svg{transform:rotate(180deg)}
-/* the way to the photo portfolio: the only filled button of the bar, the same coral in both themes, always in view */
-.bar .me{display:inline-flex;align-items:center;height:40px;padding:0 16px 0 18px;margin-right:-6px;border-radius:20px;background:#ff7a66;color:#2a0d08;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.bar .me svg{flex:none;width:12px;height:12px;margin-left:9px;transition:transform .5s var(--out)}
+/* the way to the photo portfolio: the only filled button of the bar, the same coral in both themes, always in view; never underlined nor selected, only its arrow moves. The touch area is 44px tall */
+.bar .me{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 13px 0 15px;margin-right:-6px;border-radius:17px;background:#ff7a66;color:#2a0d08;text-decoration:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.bar .me::after{content:"";position:absolute;inset:-5px 0}
+.bar .me svg{flex:none;width:11px;height:11px;margin-left:8px;transition:transform .5s var(--out)}
 .bar .me:hover svg,.bar .me:focus-visible svg{transform:translate(3px,-3px)}
 
 /* stage */
@@ -305,7 +306,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.08';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.09';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
