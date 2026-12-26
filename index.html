@@ -34,7 +34,7 @@
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
-/* Layout: a fixed stage where the letters of the name play, then a seamless mosaic of flat tiles that slides over it; a tile opens to the whole window. */
+/* Layout: an opening where the letters of the name play, then a seamless mosaic of flat tiles; they scroll together; a tile opens to the whole window. */
 :root{
   --paper:#fcfbf8;--ink:#151b1a;--soft:#5b6360;--line:#d9dcd7;
   --stage-ink:#0b2420;
@@ -48,7 +48,7 @@ body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 :root[data-theme="dark"]{--paper:#151b1a;--ink:#f3f1ee;--soft:#a9b3b0;--line:#333b39;--dim:.8;--teal:#14594d;--mint:#1f6f61;--deep:#063d43;--coral:#8f2f20;--blush:#5a1f15;--on-teal:#e9fff8;--on-coral:#ffe7e2;--on-deep:#eafcff;color-scheme:dark}
 html[data-lang="it"] [lang="en"],html[data-lang="en"] [lang="it"]{display:none!important}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;background:var(--stage,#43b59e)}
 body{background:var(--paper);color:var(--ink);font-family:var(--face);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 :focus{outline:none}
@@ -56,7 +56,9 @@ a{color:inherit}
 
 /* top bar */
 .bar{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px;font-size:15px;font-weight:600;color:var(--stage-ink);transition:color .5s,background-color .35s;pointer-events:none}
-.bar.over{color:var(--ink);background-color:var(--paper)}
+/* scrolled, the bar takes the color under it: first the opening's, then the page's */
+.moved .bar{background-color:var(--stage)}
+.moved .bar.over{color:var(--ink);background-color:var(--paper)}
 .bar a,.bar button{pointer-events:auto}
 .bar a{text-decoration:none}
 .bar a:not(.me):hover,.bar a:not(.me):focus-visible{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
@@ -72,10 +74,10 @@ a{color:inherit}
 .bar .me:hover svg,.bar .me:focus-visible svg{transform:translate(3px,-3px)}
 
 /* stage */
-#stage{position:fixed;inset:0;z-index:0}
+#stage{position:absolute;inset:0;z-index:0}
 #stage svg{width:100%;height:100%;display:block}
-.first{height:100vh;height:100svh}
-.txt{position:fixed;z-index:1;color:var(--stage-ink);pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
+.first{position:relative;height:100vh;height:100svh}
+.txt{position:absolute;z-index:1;color:var(--stage-ink);pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
 .txt.on{visibility:visible;transition:none}
 .txt.on a{pointer-events:auto}
 .ln{display:block;overflow:hidden;padding:.08em .06em .18em 0;margin:-.08em 0 -.18em;white-space:nowrap}
@@ -85,12 +87,12 @@ a{color:inherit}
 .txt.on .rise{opacity:1;transform:none;transition:opacity .7s .95s,transform 1s var(--out) .95s}
 
 /* opening and closing: the giant nickname is drawn by the stage */
-.name{position:fixed;font-weight:700;font-stretch:108%;letter-spacing:-.025em;line-height:1;font-size:clamp(26px,3.5vw,64px)}
+#hero{inset:0;margin:0}
+.name{position:absolute;font-weight:700;font-stretch:108%;letter-spacing:-.025em;line-height:1;font-size:clamp(26px,3.5vw,64px)}
 .lead{left:0;right:0;bottom:clamp(28px,6vh,64px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 /* scroll cue: a word as small as the menu, and an arrow that nudges down now and then */
 .cue{position:absolute;right:max(clamp(20px,4.5vw,72px),env(safe-area-inset-right,0px));bottom:calc(-1*clamp(28px,6vh,64px) + 14px);display:flex;align-items:center;gap:8px;padding-block:4px;font-size:15px;line-height:1.2;font-weight:600;color:inherit;text-decoration:none!important}
 .cue svg{display:block;width:13px;height:16px;animation:nudge 3.2s 2.4s infinite}
-.moved .cue{opacity:0!important;transform:translateY(12px)!important;pointer-events:none!important;transition:opacity .3s,transform .4s!important}
 @keyframes nudge{0%,60%,100%{transform:none;animation-timing-function:cubic-bezier(.7,0,.84,0)}74%{transform:translateY(5px);animation-timing-function:var(--out)}}
 .lead p{margin:0;font-size:clamp(21px,2vw,34px);line-height:1.25;font-weight:500;max-width:22em;text-wrap:balance}
 .talk{display:flex;justify-content:flex-start;gap:clamp(24px,2.6vw,44px);align-items:center}
@@ -110,7 +112,7 @@ a{color:inherit}
 .talk a,.lnk{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);transition:text-decoration-color .3s,text-underline-offset .5s var(--out)}
 .talk a:hover,.talk a:focus-visible,.lnk:hover,.lnk:focus-visible{text-decoration-color:currentColor;text-underline-offset:.28em}
 
-/* mosaic: seamless square cells, six across on wide screens and two on phones; it slides over the opening */
+/* mosaic: seamless square cells, six across on wide screens and two on phones */
 .mos{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(16.667vw,auto);grid-auto-flow:dense;background:var(--deep)}
 .t{position:relative;overflow:hidden;grid-column:var(--cs,auto)/span var(--w,1);grid-row:span var(--h,1);background:var(--bg,var(--teal));color:var(--fg,var(--on-teal));scroll-margin-top:67px}
 /* the two-color photo and the real one share a frame and the same crop, cut-outs included, so they grow together under the pointer */
@@ -250,10 +252,9 @@ dialog::backdrop{background:none}
   <button type="button" id="bT"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1.5a7.5 7.5 0 0 1 0 15Z" fill="currentColor"/></svg></button>
 </header>
 
-<div id="stage" aria-hidden="true"><svg id="svg"></svg></div>
-
 <main>
 <section class="first" id="inizio">
+  <div id="stage" aria-hidden="true"><svg id="svg"></svg></div>
   <h1 class="txt" aria-label="Rocco 'Roccobot' Casadei" id="hero"><span class="name" id="n1" aria-hidden="true"><span class="ln" data-split>Rocco</span></span><span class="name" id="n2" aria-hidden="true"><span class="ln" data-split>Casadei</span></span></h1>
   <div class="txt lead talk open gut"><svg class="face" viewBox="0 0 320 320" role="img" aria-label="Rocco Casadei"><defs><clipPath id="fc"><circle cx="160" cy="160" r="160"/></clipPath></defs><g clip-path="url(#fc)"><circle cx="160" cy="160" r="160" fill="#00727b"/><g class="head"><g transform="translate(24 38) scale(.84)"><path fill="#a9ddd0" d="M106 270 V350 H262 Q246 300 246 210Z"/><path fill="#0b2420" d="M10 350 Q30 316 106 308 Q160 356 253 288 Q330 296 350 350Z"/><path fill="#a9ddd0" d="M240 156 Q258 136 273 146 Q287 158 280 190 Q272 220 256 220 Q244 218 240 200Z"/><path fill="#fcfbf8" d="M70 90 Q90 30 160 34 Q220 40 246 110 V236 Q210 300 150 300 Q100 300 78 250 Q66 220 66 150Z"/><path fill="#a9ddd0" d="M128 126 Q122 154 108 177 Q105 194 122 194 H144 Q158 191 153 176 Q143 158 143 126Z"/><path fill="#ff5f4a" d="M246 138 V232 Q244 262 214 282 Q182 312 142 312 Q104 308 84 270 Q68 238 67 196 Q76 222 94 218 Q106 201 130 199 Q160 197 180 214 Q226 212 232 138Z"/><path d="M108 226 Q138 231 168 223" fill="none" stroke="#0b2420" stroke-width="7" stroke-linecap="round"/><path fill="#0b2420" d="M66 124 Q58 90 78 62 Q66 24 104 14 Q126 -22 176 -16 Q214 -12 226 14 Q258 40 266 84 Q274 116 268 146 Q252 134 232 144 Q236 100 210 72 Q198 52 176 50 Q132 60 100 48 Q80 70 78 122Z"/><path fill="#43b59e" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z"/><path fill="#fcfbf8" d="M76 116 L92 114 L74 162 L64 160Z M170 111 L190 110 L170 158 L158 156Z"/><path fill="none" stroke="#0b2420" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M54 122 Q84 112 116 120 Q118 142 106 158 Q84 165 62 160 Q55 144 54 122Z M143 119 Q176 107 214 112 Q215 136 206 152 Q180 161 155 156 Q146 142 143 119Z M116 123 Q129 118 143 122 M214 114 L254 141"/></g></g></g></svg>
   <div><p class="rise big"><span lang="it"><span class="st">Progetto app, fotografo posti lontani e&nbsp;so&nbsp;come arrivarci.</span></span><span lang="en"><span class="st">I&nbsp;design apps, photograph faraway places and know how to&nbsp;get there.</span></span></p>
@@ -306,7 +307,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.09';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.10';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -353,8 +354,8 @@ function arcPath(S){
 const TINT={light:{bg:'#43b59e',ink:'#0b2420',a:'#fcfbf8',b:'#ff5f4a',c:'#00727b'},dark:{bg:'#0d3a33',ink:'#e9fff8',a:'#43b59e',b:'#ff6c57',c:'#1d8a92'}};
 const ORDER=['O1','Ts','Rl','Bs','Rs','Tb','C1','C2','O3','Rb','Bu','Bl','O2'];
 const LETTER={Rs:0,Rb:0,Rl:0,O1:1,C1:2,C2:3,O2:4,Bs:5,Bu:5,Bl:5,O3:6,Tb:7,Ts:7};
-let W=1600,H=900,tall=false;
-const measure=()=>{const r=innerWidth/innerHeight;tall=r<.9;if(tall){W=900;H=900/r;}else{H=900;W=900*r;}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);};
+let W=1600,H=900,SW=1600,SH=900,tall=false;
+const measure=()=>{SW=svg.clientWidth;SH=svg.clientHeight;const r=SW/SH;tall=r<.9;if(tall){W=900;H=900/r;}else{H=900;W=900*r;}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);};
 const move=(o,cx,cy,k,ox,oy)=>{for(const n in o){const S=o[n];S.x=cx+(S.x-ox)*k;S.y=cy+(S.y-oy)*k;for(const p of ['w','h','r1','r2','r3','r4','R','sw','L'])if(S[p]!=null)S[p]*=k;}return o;};
 /* each letter is drawn around its own left edge, cap height 284 */
 const R=x=>({Rs:q(x+32,0,64,284,'ink'),Rb:a(x+110,-50,60,64,-90,180,'ink',{L:62}),Rl:q(x+128.8,78,78.5,128,'ink',{sl:.71})});
@@ -388,22 +389,22 @@ function go(first){
   ORDER.forEach(k=>{const to=set[k];to.col=hex(Cc[to.f]);let from=to;
     if(first&&!still){from={...to};if(to.R!=null){from.e=.01;from.L=0;from.s=k==='C1'?to.s:k==='C2'?to.s+270:to.s-200;}else from[k==='Tb'?'w':'h']=0;}
     st[k]={from,to,d:LETTER[k]*90};});
-  bgR.setAttribute('fill',Cc.bg);root.style.setProperty('--stage-ink',Cc.ink);
+  bgR.setAttribute('fill',Cc.bg);root.style.setProperty('--stage-ink',Cc.ink);root.style.setProperty('--stage',Cc.bg);
   document.querySelectorAll('.first .txt').forEach(e=>e.classList.add('on'));place();
 }
 /* Rocco above the nickname, Casadei below it: read together they give the full name */
-function place(){ const set=nameScene(),u=innerHeight/H,L=Math.min(...['Rs'].map(k=>set[k].x-set[k].w/2)),top=set.Rs.y-set.Rs.h/2,bot=set.Ts.y+set.Ts.h/2,right=set.Tb.x+set.Tb.w/2;
-  const n1=$('n1'),n2=$('n2');n1.style.left=L*u+'px';n1.style.bottom=innerHeight-top*u+Math.max(innerHeight*.022,(tall?34:42)*u)+'px';n2.style.right=innerWidth-right*u+'px';n2.style.top=bot*u+innerHeight*.022+'px'; }
+function place(){ const set=nameScene(),u=SH/H,L=Math.min(...['Rs'].map(k=>set[k].x-set[k].w/2)),top=set.Rs.y-set.Rs.h/2,bot=set.Ts.y+set.Ts.h/2,right=set.Tb.x+set.Tb.w/2;
+  const n1=$('n1'),n2=$('n2');n1.style.left=L*u+'px';n1.style.bottom=SH-top*u+Math.max(SH*.022,(tall?34:42)*u)+'px';n2.style.right=SW-right*u+'px';n2.style.top=bot*u+SH*.022+'px'; }
 function frame(now){
   requestAnimationFrame(frame);
   if(covered)return;
-  const el=now-t0,u=H/innerHeight;
+  const el=now-t0,u=H/SH,top=svg.getBoundingClientRect().top;
   for(const k of ORDER){
     const s=st[k],p=still?1:Math.max(0,Math.min(1,(el-s.d)/1300)),e=IO(p),F=s.from,S={...s.to};
     for(const n in S)if(typeof S[n]==='number')S[n]=F[n]+(S[n]-F[n])*e;
     if(!still&&el>1700)swing(k,S,(el-1700)/1000);
     let ox=0,oy=0;
-    if(!still){const vx=S.x-px*u,vy=S.y-py*u,d=Math.hypot(vx,vy)||1,f=Math.max(0,1-d/230);ox=vx/d*f*f*70;oy=vy/d*f*f*70;}
+    if(!still){const vx=S.x-px*u,vy=S.y-(py-top)*u,d=Math.hypot(vx,vy)||1,f=Math.max(0,1-d/230);ox=vx/d*f*f*70;oy=vy/d*f*f*70;}
     const P=push[k];P[0]+=(ox-P[0])*.12;P[1]+=(oy-P[1])*.12;
     let tr=`translate(${(S.x+P[0]).toFixed(2)} ${(S.y+P[1]).toFixed(2)})`;const n=nodes[k];
     if(S.R!=null){n.setAttribute('d',arcPath(S));n.setAttribute('fill','none');n.setAttribute('stroke',css(S.col));n.setAttribute('stroke-width',S.e<.5?0:Math.max(0,S.sw).toFixed(2));}
