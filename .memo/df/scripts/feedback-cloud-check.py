@@ -369,8 +369,9 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     assert first.evaluate('readBackup().then(copy=>copy.arrived)')
     first_context.close()
     sync(second)
-    # The line says the same words before and after, so the wait is on the revision.
-    second.wait_for_function('() => window.feedbackRemote.hasUpdates().then(updates => !updates)')
+    # The line says the same words before and after, so the wait is on the revision, and on the end of
+    # the reload: the revision moves before the new draft takes the place of the old one.
+    second.wait_for_function('() => window.feedbackRemote.hasUpdates().then(updates => !updates && !syncing)')
     expect(second.locator('#saved')).to_have_text('Salvato su cloud.')
     # Files go to storage once; metadata saves do not re-upload them.
     put_files=[]
