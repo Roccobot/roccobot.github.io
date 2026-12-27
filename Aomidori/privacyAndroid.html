@@ -18,7 +18,7 @@
   library (android/gradle/libs.versions.toml); the documents are read through the system's picker,
   with a persisted read permission given back when a book leaves the recents (Access.kt,
   RecentList); settings, bookmarks, places and recents in the app's own storage (filesDir,
-  DataStore); allowBackup is not set, so Android's Auto Backup may copy them; a shared picture goes
+  DataStore); allowBackup is on, so Android's Auto Backup may copy them, without what the manifest's rules leave out; a shared picture goes
   through FileProvider to the app the reader picks (Pictures.kt). Whoever adds a permission, a
   library or a request that sends something changes this page in the same release, and Google
   Play's Data safety answers with it.
@@ -47,6 +47,7 @@
 <body>
 <nav class="lingue" aria-label="Lingua / Language"><a href="#it" hreflang="it">Italiano</a> <a href="#en" hreflang="en">English</a></nav>
 
+<main>
 <section id="it" lang="it">
   <h1>Aomidori per Android: informativa sulla privacy</h1>
   <p class="data">Aggiornata&nbsp;il&nbsp;17&nbsp;dicembre 2026</p>
@@ -106,5 +107,6 @@
   <h2>Contact</h2>
   <p>For&nbsp;questions about this policy you can open an&nbsp;issue on&nbsp;<a href="https://github.com/Roccobot/Aomidori-releases/issues">GitHub</a>.</p>
 </section>
+</main>
 </body>
 </html>

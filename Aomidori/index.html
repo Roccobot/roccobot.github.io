@@ -88,6 +88,9 @@
        #43B59E too. */
     --button-ink:#FFFFFF;
     --button-back:var(--brand-accent);
+    /* The requirements under the buttons: full ink in the light theme, where 72% of it falls to
+       3.2:1 (AA wants 4.5:1). */
+    --small-print:1;
   }
   /* Dark: the system's choice without JavaScript, the visitor's with it. */
   @media (prefers-color-scheme: dark){
@@ -96,6 +99,7 @@
       --bg:var(--dark-back);
       --text-body:var(--dark-ink);
       --text-muted:var(--dark-ink-variant);
+      --small-print:0.72;
       --text-link:var(--brand-link-dark);
       --accent:var(--brand-accent-dark);
       --outline:var(--dark-outline);
@@ -108,6 +112,7 @@
     --bg:var(--dark-back);
     --text-body:var(--dark-ink);
     --text-muted:var(--dark-ink-variant);
+    --small-print:0.72;
     --text-link:var(--brand-link-dark);
     --accent:var(--brand-accent-dark);
     --outline:var(--dark-outline);
@@ -193,13 +198,13 @@
   .scarica.contorno[href]:hover,.scarica.contorno[href]:focus-visible{background:color-mix(in srgb, var(--text-link) 8%, transparent)}
   .scarica.contorno:not([href]){
     min-width:0; padding:0; margin:0; box-shadow:none; gap:6px; cursor:default;
-    font-size:13px; font-weight:400; color:var(--text-muted); opacity:0.72;
+    font-size:13px; font-weight:400; color:var(--text-muted); opacity:var(--small-print);
   }
   .scarica.contorno:not([href]) svg{width:15px; height:15px}
   .scarica.contorno:not([href]):hover,.scarica.contorno:not([href]):focus-visible{filter:none}
   /* On an Android phone the Android button comes first in its block, above the Mac's. */
   .su-android #scarica-android{order:-1}
-  .tecnica{font-size:13px; color:var(--text-muted); opacity:0.72; margin:0}
+  .tecnica{font-size:13px; color:var(--text-muted); opacity:var(--small-print); margin:0}
 
   /* The screenshot slot: hidden until its picture has loaded, so a missing file never shows
      as a broken image. Expected files, one per theme (see the script): assets/screenshot-light.webp
@@ -343,19 +348,19 @@
       </div>
     </div>
   </div>
-  <figure class="schermata" id="schermata" hidden><img id="schermata-img" width="1521" height="1034" alt=""></figure>
+  <figure class="schermata" id="schermata" hidden></figure>
   </div>
 
   <div class="fatti">
     <div class="fatto">
       <!-- A page that scrolls: a sheet with lines and a down arrow. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 8h8M8 11.6h8M8 15.2h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f0">One chapter, one page</div><div class="corpo" data-c="f0">Each chapter of a book scrolls vertically like a web page, and the arrow keys change chapter. No pagination.</div></div>
+      <div class="testi"><div class="titolo" data-t="f0">One chapter, one page</div><div class="corpo" data-c="f0">Each chapter of a book scrolls vertically like a web page. No pagination: on Mac the arrow keys change chapter, on Android a two-finger swipe does.</div></div>
     </div>
     <div class="fatto">
       <!-- Your CSS: braces. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.4c-2 0-3 .8-3 2.6v2.4c0 1.4-.8 2.2-2 2.6 1.2.4 2 1.2 2 2.6V17c0 1.8 1 2.6 3 2.6M15 4.4c2 0 3 .8 3 2.6v2.4c0 1.4.8 2.2 2 2.6-1.2.4-2 1.2-2 2.6V17c0 1.8-1 2.6-3 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f1">Your CSS rules</div><div class="corpo" data-c="f1">Styles reload as soon as you save them, and one key lets them override the book's whole typography.</div></div>
+      <div class="testi"><div class="titolo" data-t="f1">Your CSS rules</div><div class="corpo" data-c="f1">Your style can override the book's whole typography. On Mac it reloads as soon as you save it.</div></div>
     </div>
     <div class="fatto">
       <!-- Text size: a small and a large A. -->
@@ -365,17 +370,17 @@
     <div class="fatto">
       <!-- Your font: a serif-less F with a weight slider. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15V4.4h8M7 9.6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3.6 19.6h16.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="14.4" cy="19.6" r="2" fill="currentColor"></circle></svg>
-      <div class="testi"><div class="titolo" data-t="f3">Your font, all the way</div><div class="corpo" data-c="f3">Any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.</div></div>
+      <div class="testi"><div class="titolo" data-t="f3">Your font, all the way</div><div class="corpo" data-c="f3">On Mac: any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.</div></div>
     </div>
     <div class="fatto">
       <!-- CSS Playground: two panes. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M12 4.4v15.2M14.8 9h3.2M14.8 12.4h3.2M6 9h3.2M6 12.4h3.2M6 15.8h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f4">CSS Playground</div><div class="corpo" data-c="f4">Write a style with a live preview, and try it in the reader at once.</div></div>
+      <div class="testi"><div class="titolo" data-t="f4">CSS Playground</div><div class="corpo" data-c="f4">On Mac: write a style with a live preview, and try it in the reader at once.</div></div>
     </div>
     <div class="fatto">
       <!-- Native and light: the AIV chip glyph. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9.2 2.8v2.8M14.8 2.8v2.8M9.2 18.4v2.8M14.8 18.4v2.8M2.8 9.2h2.8M2.8 14.8h2.8M18.4 9.2h2.8M18.4 14.8h2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f5">Native and light</div><div class="corpo" data-c="f5">Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.</div></div>
+      <div class="testi"><div class="titolo" data-t="f5">Native and light</div><div class="corpo" data-c="f5">On Mac: Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.</div></div>
     </div>
     <div class="fatto">
       <!-- Search and go back: a magnifier. -->
@@ -390,7 +395,7 @@
     <div class="fatto">
       <!-- Comics: two stacked panels. -->
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16L6.6 20.2 12.4 16H16.2A4.4 4.4 0 0 0 20.6 11.6V8.8A4.4 4.4 0 0 0 16.2 4.4H7.8A4.4 4.4 0 0 0 3.4 8.8V11.6A4.4 4.4 0 0 0 7.8 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
-      <div class="testi"><div class="titolo" data-t="f8">Comics, scrolled or paged</div><div class="corpo" data-c="f8">CBZ and CBR files scroll vertically or turn page by page, right to left too like manga, with spreads, filters and the folder's chapters.</div></div>
+      <div class="testi"><div class="titolo" data-t="f8">Comics, scrolled or paged</div><div class="corpo" data-c="f8">CBZ files scroll vertically or turn page by page, right to left too like manga, with spreads. On Mac, CBR files too, with filters and the folder's chapters.</div></div>
     </div>
     <div class="fatto">
       <!-- Documents: a sheet with its corner folded and a heading's hash. -->
@@ -439,15 +444,15 @@
       sistemaAndroid: 'Android 12 o successivo, ARM64.',
       schermata: 'Aomidori con un libro aperto',
       fatti: [
-        ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web, e le frecce cambiano capitolo. Niente impaginazione.'],
-        ['Il tuo CSS comanda', 'Gli stili si ricaricano appena li salvi, e con un tasto scavalcano tutta la tipografia del libro.'],
+        ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web. Niente impaginazione: per cambiare capitolo usi le frecce sul Mac e due dita su Android.'],
+        ['Il tuo CSS comanda', 'Il tuo stile scavalca tutta la tipografia del libro. Sul Mac si ricarica appena lo salvi.'],
         ['Il testo cresce davvero', 'Più e meno vincono su qualunque limite del CSS; le immagini restano come sono.'],
-        ['Il tuo font, fino in fondo', 'Qualunque famiglia installata o un file TTF, OTF, WOFF o WOFF2, con peso, stile, assi variabili e opzioni tipografiche.'],
-        ['CSS Playground', 'Scrivi uno stile con l\'anteprima dal vivo, e provalo subito nel lettore.'],
+        ['Il tuo font, fino in fondo', 'Sul Mac: qualunque famiglia installata o un file TTF, OTF, WOFF o WOFF2, con peso, stile, assi variabili e opzioni tipografiche.'],
+        ['CSS Playground', 'Sul Mac: scrivi uno stile con l\'anteprima dal vivo, e provalo subito nel lettore.'],
         ['Nativo e leggero', 'Sul Mac: Swift e AppKit per Apple Silicon, Liquid Glass, schede native, temi chiaro e scuro.'],
         ['Trova, e torna', 'Cerca in tutto il libro, tieni i segnalibri, e dopo una nota torna alla riga esatta in cui leggevi.'],
         ['La lettura resta tua', 'Le pagine non caricano mai niente dalla rete: nessun libro può far sapere quando o dove lo leggi.'],
-        ['I fumetti, in verticale o a pagine', 'I CBZ e i CBR scorrono in verticale o si sfogliano a pagine, anche da destra a sinistra come i manga, con le pagine affiancate, i filtri e i capitoli della cartella.'],
+        ['I fumetti, in verticale o a pagine', 'I CBZ scorrono in verticale o si sfogliano a pagine, anche da destra a sinistra come i manga e con le pagine affiancate. Sul Mac anche i CBR, coi filtri e i capitoli della cartella.'],
         ['Anche i documenti', 'I file Markdown si aprono come un libro, con formule, note, tabelle e uno stile tutto loro.']
       ],
       regalo: {
@@ -475,15 +480,15 @@
       sistemaAndroid: 'Android 12 or later, ARM64.',
       schermata: 'Aomidori with a book open',
       fatti: [
-        ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page, and the arrow keys change chapter. No pagination.'],
-        ['Your CSS rules', 'Styles reload as soon as you save them, and one key lets them override the book\'s whole typography.'],
+        ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page. No pagination: on Mac the arrow keys change chapter, on Android a two-finger swipe does.'],
+        ['Your CSS rules', 'Your style can override the book\'s whole typography. On Mac it reloads as soon as you save it.'],
         ['Text that really grows', 'Plus and minus win over any CSS limit; pictures stay as they are.'],
-        ['Your font, all the way', 'Any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.'],
-        ['CSS Playground', 'Write a style with a live preview, and try it in the reader at once.'],
+        ['Your font, all the way', 'On Mac: any installed family or a TTF, OTF, WOFF or WOFF2 file, with weight, style, variable axes and typographic features.'],
+        ['CSS Playground', 'On Mac: write a style with a live preview, and try it in the reader at once.'],
         ['Native and light', 'On Mac: Swift and AppKit for Apple Silicon, Liquid Glass, native tabs, light and dark themes.'],
         ['Find it, and come back', 'Search the whole book, keep bookmarks, and after a note go back to the exact line you were reading.'],
         ['Your reading stays yours', 'Pages never load anything from the network: no book can tell anyone when or where you read it.'],
-        ['Comics, scrolled or paged', 'CBZ and CBR files scroll vertically or turn page by page, right to left too like manga, with spreads, filters and the folder\'s chapters.'],
+        ['Comics, scrolled or paged', 'CBZ files scroll vertically or turn page by page, right to left too like manga, with spreads. On Mac, CBR files too, with filters and the folder\'s chapters.'],
         ['Documents too', 'Markdown files open like a book, with formulas, footnotes, tables and a style of their own.']
       ],
       regalo: {
@@ -511,14 +516,14 @@
   // The words the rule on lines wants together (rules/Roccobot.md of Roccobot/tools, 3.89: no
   // word left alone at either end of a sentence), bound with no-break spaces as each text is
   // written, in both languages: a word of one or two letters with the next one, a sentence's first
-  // word with the second, and a sentence's last word under seven characters with the one before.
+  // word with the second, and a sentence's last word under ten characters with the one before.
   // Checked on the real lines in WebKit at 390, 768 and 1280 px (2.00, Rocco's answer F2).
   var NB = '\u00A0';
   function lega(testo) {
     return testo
       .replace(/(?<![^\s(])(\p{L}{1,2}) (?=\S)/gu, '$1' + NB)
       .replace(/([.!?]) (\S+) (?=\S)/g, '$1 $2' + NB)
-      .replace(/ ([\p{L}']{1,6}[.!?])(?=\s|$)/gu, NB + '$1');
+      .replace(/ ([\p{L}']{1,9}[.!?])(?=\s|$)/gu, NB + '$1');
   }
 
   el('sottotitolo').parentElement.dataset.riferimento = lega(TESTI.it.sottotitolo);
@@ -571,8 +576,11 @@
   // Worker), 'aperto', 'attesa', 'codice', 'finiti', 'errore'.
   var REGALO_URL = 'https://aomidori-codes.roccobot-b90.workers.dev';
   var REGALO_CHIAVE = 'aomidori-promo-code-2026-12-04';
+  // Apple's codes last 28 days: past this moment the code kept in the browser is no longer shown.
+  // A new giveaway changes the key and this date together.
+  var REGALO_SCADE = Date.UTC(2027, 0, 1);
   var regalo = { fase: 'chiuso', codice: null, restano: 0, totale: 0, copiato: false };
-  function leggiCodice() { try { localStorage.removeItem('aomidori-promo-code'); return localStorage.getItem(REGALO_CHIAVE); } catch (e) { return null; } }
+  function leggiCodice() { try { localStorage.removeItem('aomidori-promo-code'); if (Date.now() >= REGALO_SCADE) localStorage.removeItem(REGALO_CHIAVE); return localStorage.getItem(REGALO_CHIAVE); } catch (e) { return null; } }
   function salvaCodice(codice) { try { localStorage.setItem(REGALO_CHIAVE, codice); } catch (e) { /* the Worker remembers it too */ } }
 
   function disegnaRegalo(R) {
@@ -684,7 +692,13 @@
   var schermataMancante = {};
   function mostraSchermata(T) {
     var figura = el('schermata');
-    var img = el('schermata-img');
+    // Made here, not in the page: an img without its src is not valid HTML.
+    var img = figura.querySelector('img');
+    if (!img) {
+      img = document.createElement('img');
+      img.width = 1521; img.height = 1034;
+      figura.appendChild(img);
+    }
     var src = 'assets/screenshot-' + temaInVigore() + '.webp?v=' + VERSIONE_SCHERMATE;
     img.alt = T.schermata;
     if (schermataMancante[src]) { nascondiSchermata(); return; }
