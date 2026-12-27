@@ -307,9 +307,11 @@ def main():
         security, current_date = False, None
         if patch:
             if dependency['source'] == 'npm':
-                if dependency['manifest'] not in flawed:
-                    flawed[dependency['manifest']] = npm_flawed(dependency['manifest'])
-                security = dependency['package'] in flawed[dependency['manifest']]
+                # A dependency read by a pattern names its manifest there.
+                manifest = dependency.get('manifest') or dependency['in_use']['file']
+                if manifest not in flawed:
+                    flawed[manifest] = npm_flawed(manifest)
+                security = dependency['package'] in flawed[manifest]
             else:
                 security = release_mentions_security(dependency)
             current_date = released(dependency, current)
