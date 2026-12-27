@@ -4,10 +4,13 @@
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fafbfc, #0f1622); --surface: light-dark(#fff, #172131);
-  --soft: light-dark(#f1f4f8, #1c2738); --tint: light-dark(#edf3fc, #1a2740);
+  --soft: light-dark(#f1f4f8, #1c2738); --tint: light-dark(#e6f4f2, #14302f);
   --text: light-dark(#172335, #eef2f8); --muted: light-dark(#626e7f, #a3afc0);
   --line: light-dark(#dce3ec, #2a3649); --line-soft: light-dark(#e8edf3, #223044);
-  --accent: #2874ed; --accent-strong: light-dark(#1c5ed1, #8fb8ff);
+  /* The two accents of the house design system: petrol on light, turquoise on dark, where petrol
+     would not read. --accent-strong is the accent for text and icons. */
+  --accent: light-dark(#00727b, #43b59e); --accent-hover: light-dark(#005a62, #5fd4bc);
+  --on-accent: light-dark(#fff, #00382f); --accent-strong: light-dark(#00727b, #4fd9be);
   --navy: #142239; --green: light-dark(#258366, #4fc39d);
   --hero-end: light-dark(#43b59e, #0d3a33);
   --container: 1180px;
@@ -37,8 +40,8 @@ p, li, figcaption { text-wrap: pretty; }
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 13px 24px; border: 1px solid transparent; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; transition: transform .2s, box-shadow .2s, background .2s; }
 .button:hover { transform: translateY(-2px); }
-.button-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 8px #2874ed1f, inset 0 1px #ffffff29; }
-.button-primary:hover { background: #1c5ed1; box-shadow: 0 8px 20px #2874ed38; }
+.button-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 8px #00727b1f, inset 0 1px #ffffff29; }
+.button-primary:hover { background: var(--accent-hover); box-shadow: 0 8px 20px #00727b38; }
 .button-secondary { border-color: var(--line); background: var(--surface); color: var(--text); }
 .button-light { background: #fff; color: var(--navy); }
 .button-small { min-height: 38px; padding: 8px 16px; border-radius: 9px; font-size: 14px; }
@@ -113,7 +116,7 @@ p, li, figcaption { text-wrap: pretty; }
 .capability p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
 
 .open-source-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 80px; padding: 64px; border: 1px solid #233957; border-radius: 28px; background: radial-gradient(ellipse at 0 0, #223c60, transparent 70%), var(--navy); color: #fff; }
-.open-source-section .eyebrow { color: #9fc9ff; }
+.open-source-section .eyebrow { color: #4fd9be; }
 .open-source-section h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); }
 .open-source-section p { margin-bottom: 28px; color: #b9c7da; line-height: 1.85; }
 .open-source-section p a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
@@ -121,7 +124,7 @@ p, li, figcaption { text-wrap: pretty; }
 .privacy-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center; min-height: 72px; padding-block: 16px; border-bottom: 1px solid rgb(255 255 255 / 12%); font-size: 14px; font-weight: 500; }
 .privacy-list li:first-child { border-top: 1px solid rgb(255 255 255 / 12%); }
 .privacy-list b { color: #92a6c1; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.privacy-list .icon { color: #99b9e8; }
+.privacy-list .icon { color: #4fd9be; }
 
 .download-section { display: grid; justify-items: center; gap: 28px; padding: 116px 0 80px; text-align: center; }
 .download-section > img { width: 76px; height: 76px; filter: drop-shadow(0 10px 14px rgb(38 65 105 / 14%)); }
