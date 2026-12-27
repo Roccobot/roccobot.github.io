@@ -12,7 +12,6 @@
   --accent: light-dark(#00727b, #43b59e); --accent-hover: light-dark(#005a62, #5fd4bc);
   --on-accent: light-dark(#fff, #00382f); --accent-strong: light-dark(#00727b, #4fd9be);
   --navy: #142239; --green: light-dark(#258366, #4fc39d);
-  --hero-end: light-dark(#43b59e, #0d3a33);
   --container: 1180px;
   --shot-light: block; --shot-dark: none;
 }
@@ -60,9 +59,9 @@ p, li, figcaption { text-wrap: pretty; }
 .lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
 
 /* Hero */
-/* From the page ground to the house turquoise, over the height of the window: the text above keeps
-   the plain ground. */
-.hero { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(to top in oklab, var(--hero-end), var(--bg) calc(.62 * min(1060px, 100vw - 32px) + 20px)); }
+/* The house turquoise rises from the bottom edge, at 40% there, and fades out along an S curve over
+   one and a half times the height of the window. */
+.hero { --fade: calc(.93 * min(1060px, 100vw - 32px)); position: relative; isolation: isolate; overflow: clip; background: linear-gradient(to top, rgb(67 181 158 / 40%), rgb(67 181 158 / 37.5%) calc(.15 * var(--fade)), rgb(67 181 158 / 31%) calc(.3 * var(--fade)), rgb(67 181 158 / 20%) calc(.5 * var(--fade)), rgb(67 181 158 / 9%) calc(.7 * var(--fade)), rgb(67 181 158 / 2.5%) calc(.85 * var(--fade)), rgb(67 181 158 / 0%) var(--fade)), var(--bg); }
 .hero-shell { width: min(var(--container), calc(100% - 48px)); margin: 0 auto; padding-top: 76px; }
 .hero-content { max-width: 820px; margin: 0 auto; text-align: center; }
 .hero-content > .eyebrow { justify-content: center; width: fit-content; margin: 0 auto 24px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 100px; background: var(--tint); font-size: 12px; letter-spacing: .04em; text-wrap: balance; }
