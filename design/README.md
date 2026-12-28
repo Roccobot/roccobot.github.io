@@ -122,15 +122,20 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     turchesi. `roccobot-logo-giant-dark.webp` e `roccobot-logo-giant-light.webp` sono le animazioni
     trasparenti per le pagine, WebP senza perdite larghe 1024 px, e i due `-still.png` il loro ultimo
     fotogramma, per chi chiede meno movimento.
-  - I video trasparenti, da 3840 × 900 px, 60 fotogrammi al secondo e 5 secondi, sono nella release
+  - **A lettere giganti, scanzonato**: stessi colori, stessi formati e stesse due versioni
+    (`roccobot-logo-playful-dark.webp`, `roccobot-logo-playful-light.webp` e i loro `-still.png`). Il
+    segno è scritto a pennellate con le setole in vista, il nome parte subito e rallenta a lungo, e la
+    T e la R arrivano storte e si raddrizzano mentre il logo si sta ancora fermando.
+  - I video trasparenti, da 3840 × 900 px e 60 fotogrammi al secondo, 5 secondi la prima versione e
+    6,15 la scanzonata (`playful` nel nome), sono nella release
     [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated)
     dell'hub, perché GitHub rifiuta in un repo i file oltre i 100 MB: in ProRes 4444 con
     alfa premoltiplicata per il montaggio, in HEVC con alfa non premoltiplicata per un file leggero
     (WebKit la moltiplica comunque, e i bordi sfocati diventerebbero scuri), la cui trasparenza si vede in Safari e nelle app di Apple.
-  - Tutti questi file li rifà `design/build/logoanim.sh <cartella>`, sul Mac: disegna i tracciati di
-    `roccobot-lockup-dark.svg` con `logoanim.swift`, che contiene i tempi e la sfocatura di movimento
-    (l'otturatore resta aperto 1/24 di secondo), e lascia i video nella cartella indicata, da
-    caricare con `gh release upload roccobot-logo-animated --clobber`.
+  - Tutti questi file li rifà `design/build/logoanim.sh <cartella> [versioni]`, sul Mac: disegna i
+    tracciati di `roccobot-lockup-dark.svg` con `logoanim.swift`, che contiene i tempi e la sfocatura
+    di movimento (l'otturatore resta aperto 1/24 di secondo, 1/40 nella scanzonata), e lascia i video
+    nella cartella indicata, da caricare con `gh release upload roccobot-logo-animated --clobber`.
   - **Sottile**, in 105 fotogrammi pensati per un fondo scuro. `roccobot-logo-frames.zip` contiene i
     fotogrammi PNG trasparenti da 2048 × 480 px, come sono stati consegnati; `roccobot-logo.mp4` è
     il video in H.264 quasi senza perdite, sul fondo `#151B1A`, coi colori convertiti in BT.709,

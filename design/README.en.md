@@ -117,16 +117,23 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     and the second O in turquoise. `roccobot-logo-giant-dark.webp` and
     `roccobot-logo-giant-light.webp` are the transparent animations for pages, lossless WebP files
     1024 px wide, and the two `-still.png` files their last frame, for those who ask for less motion.
-  - The transparent videos, 3840 × 900 px, 60 frames per second and 5 seconds long, are in the
+  - **Giant letters, playful**: same colors, same formats and same two versions
+    (`roccobot-logo-playful-dark.webp`, `roccobot-logo-playful-light.webp` and their `-still.png`
+    files). The sign is written in brushstrokes with the bristles showing, the name starts at once and
+    slows down for a long time, and the T and the R arrive crooked and straighten up while the logo is
+    still coming to rest.
+  - The transparent videos, 3840 × 900 px and 60 frames per second, 5 seconds long in the first
+    version and 6.15 in the playful one (`playful` in the name), are in the
     hub's release
     [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated),
     because GitHub refuses files over 100 MB in a repo: in ProRes 4444 with premultiplied
     alpha for editing, in HEVC with straight alpha for a light file (WebKit multiplies by it anyway,
     and the blurred edges would turn dark), whose transparency shows in Safari and in Apple's apps.
-  - All these files are made by `design/build/logoanim.sh <folder>`, on a Mac: it draws the paths
-    of `roccobot-lockup-dark.svg` with `logoanim.swift`, which holds the timing and the motion blur
-    (the shutter stays open for 1/24 of a second), and leaves the videos in the given folder, to be
-    uploaded with `gh release upload roccobot-logo-animated --clobber`.
+  - All these files are made by `design/build/logoanim.sh <folder> [versions]`, on a Mac: it draws
+    the paths of `roccobot-lockup-dark.svg` with `logoanim.swift`, which holds the timing and the
+    motion blur (the shutter stays open for 1/24 of a second, 1/40 in the playful version), and leaves
+    the videos in the given folder, to be uploaded with
+    `gh release upload roccobot-logo-animated --clobber`.
   - **Thin**, in 105 frames made for a dark background. `roccobot-logo-frames.zip` holds the
     transparent 2048 × 480 px PNG frames, as delivered; `roccobot-logo.mp4` is the near-lossless
     H.264 video, on the `#151B1A` background, with colors converted in BT.709, because H.264 has no

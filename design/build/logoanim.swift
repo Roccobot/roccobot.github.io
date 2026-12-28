@@ -1,7 +1,9 @@
 // Draws the animated logo (sign and ROCCOBOT in giant letters) from the paths of
 // assets/letters/roccobot-lockup-dark.svg and encodes it with its alpha channel.
-//   logo <svg> dark|light export <dir>   ProRes 4444, HEVC with alpha (.mp4) and the PNG frames, 1024 px wide
-//   logo <svg> dark|light preview <dir> <frames>  |  compare <video> <frames>  |  check
+// Four versions: dark, light, dark-playful, light-playful. In the playful one a bristle brush writes the
+// sign, the name starts at once and slows down for longer, and the T and the R arrive crooked.
+//   logo <svg> <version> export <dir>   ProRes 4444, HEVC with alpha (.mp4) and the PNG frames, 1024 px wide
+//   logo <svg> <version> preview <dir> <frames>  |  compare <video> <frames>  |  check
 // Run it through build/logoanim.sh, which also makes the animated WebP and the still.
 // Author: Rocco Casadei, a.k.a. Roccobot
 import AVFoundation
@@ -10,9 +12,11 @@ import Foundation
 import ImageIO
 import VideoToolbox
 
-let W = 3840, H = 900, FPS = 60, FRAMES = 300
+let W = 3840, H = 900, FPS = 60
+let playful = CommandLine.arguments[2].hasSuffix("-playful"), FRAMES = playful ? 369 : 300
 let S = 1.5                       // final size: pixels per unit of the drawing
-let SHUTTER = 2.5, SUB = 96       // motion blur: frames the shutter stays open (1/24 s), samples
+let SHUTTER = playful ? 1.5 : 2.5  // motion blur: frames the shutter stays open (1/40 s, 1/24 s)
+let SUB = 96                      // samples of the open shutter
 let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
 
 // ---- SVG paths
@@ -53,7 +57,7 @@ func color(_ s: String) -> CGColor {
 }
 // on white: the dark letters, coral and petrol of roccobot-lockup.svg; the sign and the second O stay turquoise
 let light = ["#e9fff8": "#0b2420", "#ff6c57": "#ff5f4a", "#1d8a92": "#00727b"]
-let onWhite = CommandLine.arguments[2] == "light"
+let onWhite = CommandLine.arguments[2].hasPrefix("light")
 let svg = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8)
 let shapes: [(CGColor, CGPath)] = try! NSRegularExpression(pattern: "<path[^>]*?fill=\"(#\\w+)\"[^>]*? d=\"([^\"]+)\"")
   .matches(in: svg, range: NSRange(svg.startIndex..., in: svg))
@@ -126,15 +130,38 @@ func span(_ f: Double, _ a: Double, _ b: Double, _ x1: Double, _ x2: Double) -> 
 let written = 31.4
 let mid = P(x: box.midX, y: box.midY)
 let finalX = Double(W) / 2 - (box.minX + 2097) / 2 * S       // x of the drawing's zero, at the end
-func geometry(_ f: Double) -> (k: Double, cx: Double, nx: Double) {
+// the playful movement: off at once, then a long slowdown. Two decays, a quick one and a slow one, with
+// a start rounded over a tenth of a second; the paths stay the same, only their time changes.
+let START = 50.3, LONG = 3.25               // frame of the start; seconds until everything is still
+func left(_ t: Double, _ slow: Double) -> Double {   // what is left of the way, 1 to 0, t seconds in
+  func raw(_ t: Double) -> Double {
+    if t <= 0 { return 1 }; if t >= LONG { return 0 }
+    func r(_ t: Double) -> Double { (1 - slow) * exp(-t / 0.219) + slow * exp(-t / 0.80) }
+    return (r(t) - r(LONG)) / (1 - r(LONG))
+  }
+  var sum = 0.0, all = 0.0
+  for i in 0..<24 { let u = (Double(i) + 0.5) / 24, w = min(u, 1 - u); sum += w * raw(t - 0.12 * u); all += w }
+  return sum / all
+}
+func warp(_ f: Double, _ slow: Double) -> Double {
+  if !playful || f <= START { return f }
+  let way = 1 - left((f - START) / 24, slow)
+  var lo = START, hi = 105.355
+  for _ in 0..<44 { let m = (lo + hi) / 2; if span(m, 50.321, 105.355, 0.375, 0.009) < way { lo = m } else { hi = m } }
+  return (lo + hi) / 2
+}
+let GROW = 0.07                             // the whole logo keeps growing by this much while it slows down
+func whole(_ f: Double) -> Double { playful ? 1 - GROW * left((f - START) / 24, 0.8) : 1 }
+func geometry(_ real: Double) -> (k: Double, cx: Double, nx: Double) {
+  let f = warp(real, 0.10), g = warp(real, 0.24)      // the sign settles first and clears the way for the R
   let big = 368.7 / 201, held = 334.0 / 201
   var k = big + (held - big) * span(f, -0.818, 53.784, 0.442, 0.654)
   k += (1 - held) * span(f, 55.113, 76.209, 0.203, 0.357)
   let endX = finalX + mid.x * S
   let cx = Double(W) / 2 + (endX - Double(W) / 2) * span(f, 52.257, 96.978, 0.424, 0.001)
   // the name starts wholly behind the sign, its right edge a little inside the sign's own
-  let hidden = Double(W) / 2 + (box.width / 2 * held - 24) * S - 2097 * S
-  let nx = hidden + (finalX - hidden) * span(f, 50.321, 105.355, 0.375, 0.009)
+  let hidden = Double(W) / 2 + (box.width / 2 * held - (playful ? 60 : 24)) * S - 2097 * S
+  let nx = hidden + (finalX - hidden) * span(g, 50.321, 105.355, 0.375, 0.009)
   return (k, cx, nx)
 }
 
@@ -146,8 +173,63 @@ let ahead: CGPath = {
   p.addLines(between: pt([-81.8, -172, -79.37, -142, -68.29, -2.67, -52, 97.58, -47, 128, -47, 4000, 90000, 4000, 90000, -4000, -81.8, -4000]).map { $0.applying(gap) })
   p.closeSubpath(); return p
 }()
+// ---- the playful version: two letters arrive crooked and straighten up when all the rest is still
+let crooked: [(i: Int, angle: Double, at: Double)] = [(7, 13, 1.15), (0, -11, 1.53)]   // letter, degrees, seconds after the start
+func pose(_ i: Int, _ f: Double) -> (angle: Double, up: Double) {
+  guard playful, let l = crooked.first(where: { $0.i == i }) else { return (0, 0) }
+  let t = (f - START) / 24 - l.at, wind = 0.17         // first it winds up a little, then it lets go
+  if t <= 0 { return (l.angle, 0) }
+  if t < wind { return (l.angle * (1 + 0.14 * ease(0.4, 0.6, t / wind)), 0) }
+  let s = t - wind; if s > 0.95 { return (0, 0) }
+  let fade = 1 - ease(0.4, 0.6, (s - 0.6) / 0.35)
+  return (l.angle * 1.14 * exp(-8 * s) * cos(2 * .pi * 2.2 * s) * fade, s < 0.3 ? 9 * sin(.pi * s / 0.3) : 0)
+}
+// ---- the brush: many bristles side by side, each with its own reach, and a few that run dry and fill in late
+func noise(_ x: Double, _ seed: Int) -> Double {      // smooth, 0 to 1
+  func h(_ i: Int) -> Double { let v = sin(Double(i) * 127.1 + Double(seed) * 311.7) * 43758.5453; return v - v.rounded(.down) }
+  let i = Int(x.rounded(.down)), t = x - Double(i), u = t * t * (3 - 2 * t); return h(i) * (1 - u) + h(i + 1) * u
+}
+struct Bed { var p: [P]; var n: [P]; let step: Double; let len: Double }
+func bed(_ line: [P], _ w: Double) -> Bed {           // the centre line, longer at both ends, in even steps
+  func out(_ a: P, _ b: P, _ d: Double) -> P { let l = hypot(b.x - a.x, b.y - a.y); return P(x: b.x + (b.x - a.x) / l * d, y: b.y + (b.y - a.y) / l * d) }
+  let l = [out(line[1], line[0], w / 2)] + line + [out(line[line.count - 2], line[line.count - 1], w / 2)]
+  var d = [0.0]; for (a, b) in zip(l, l.dropFirst()) { d.append(d.last! + hypot(b.x - a.x, b.y - a.y)) }
+  let m = Int(d.last! / 3), step = d.last! / Double(m); var p: [P] = [], k = 0
+  for i in 0...m { let q = min(Double(i) * step, d.last!); while k < l.count - 2 && d[k + 1] < q { k += 1 }
+    let t = (q - d[k]) / max(1e-9, d[k + 1] - d[k]); p.append(P(x: l[k].x + (l[k + 1].x - l[k].x) * t, y: l[k].y + (l[k + 1].y - l[k].y) * t)) }
+  let n = p.indices.map { i -> P in let a = p[max(0, i - 3)], b = p[min(m, i + 3)], l = hypot(b.x - a.x, b.y - a.y); return P(x: -(b.y - a.y) / l, y: (b.x - a.x) / l) }
+  return Bed(p: p, n: n, step: step, len: d.last!)
+}
+let beds = pens.map { bed($0.line, $0.w) }
+func bristles(_ b: Bed, _ w: Double, _ e: Double, _ seed: Int) -> CGPath {
+  let count = 44, gap = w * 1.05 / Double(count), all = CGMutablePath()
+  for j in 0..<count {
+    let x = Double(j), v = (x + 0.5) / Double(count) * 2 - 1, off = v * w * 0.525
+    let lag = 20 * v * v + 26 * noise(x * 0.22, seed) + 13 * noise(x * 0.9, seed + 7)
+    let dry = max(0, noise(x * 0.55, seed + 13) - 0.52) / 0.48          // how early this one runs out of ink
+    let tip = 16 + 22 * noise(x * 1.7, seed + 3) + 210 * dry
+    let head = e * (b.len + 62) - lag, soak = ease(0.4, 0.6, (e - 0.62) / 0.36)
+    if head <= b.step { continue }
+    let m = min(b.p.count - 1, Int(head / b.step))
+    func at(_ i: Int, _ side: Double) -> P {
+      let s = head - Double(i) * b.step
+      var full = min(1, pow(max(0, s) / tip, dry > 0 ? 0.75 : 0.55))
+      if dry > 0 { full *= 0.72 + 0.28 * noise(Double(i) * 0.16, seed + j * 5) }
+      full = max(full, min(soak, max(0, s) / 14))
+      let o = off + side * gap * 0.85 * full; return P(x: b.p[i].x + b.n[i].x * o, y: b.p[i].y + b.n[i].y * o)
+    }
+    let t = min(1, head / b.step - Double(m)), a = b.p[m], z = b.p[min(b.p.count - 1, m + 1)]
+    var pts = (0...m).map { at($0, -1) }
+    pts.append(P(x: a.x + (z.x - a.x) * t + b.n[m].x * off, y: a.y + (z.y - a.y) * t + b.n[m].y * off))
+    pts += (0...m).reversed().map { at($0, 1) }
+    all.addLines(between: pts); all.closeSubpath()
+  }
+  return all
+}
 func draw(_ c: CGContext, _ f: Double) {
-  let g = geometry(f)
+  let g = geometry(f), z = whole(f)
+  c.saveGState(); defer { c.restoreGState() }
+  c.translateBy(x: Double(W) / 2, y: Double(H) / 2); c.scaleBy(x: z, y: z); c.translateBy(x: -Double(W) / 2, y: -Double(H) / 2)
   let place = CGAffineTransform(translationX: g.cx, y: Double(H) / 2).scaledBy(x: g.k * S, y: g.k * S).translatedBy(x: -mid.x, y: -mid.y)
   if f > 50.3 {
     c.saveGState()
@@ -155,7 +237,11 @@ func draw(_ c: CGContext, _ f: Double) {
       c.concatenate(place); c.addPath(ahead); c.clip(); c.concatenate(place.inverted())
     }
     c.translateBy(x: g.nx, y: Double(H) / 2); c.scaleBy(x: S, y: S)
-    for (fill, p) in name { c.setFillColor(fill); c.addPath(p); c.fillPath(using: .evenOdd) }
+    for (i, (fill, p)) in name.enumerated() {
+      let b = p.boundingBoxOfPath, q = pose(i, f)
+      c.saveGState(); c.translateBy(x: b.midX, y: b.midY - q.up); c.rotate(by: q.angle * .pi / 180); c.translateBy(x: -b.midX, y: -b.midY)
+      c.setFillColor(fill); c.addPath(p); c.fillPath(using: .evenOdd); c.restoreGState()
+    }
     c.restoreGState()
   }
   c.saveGState(); c.concatenate(place)
@@ -166,7 +252,8 @@ func draw(_ c: CGContext, _ f: Double) {
       c.saveGState()
       if i < 4 { c.addPath(curves[i]); c.clip() } else { c.addPath(sign.1); c.clip(using: .evenOdd) }
       let e = ease(0.30, 0.62, (f - p.from) / (p.to - p.from))
-      c.addPath(part(p.line, e).copy(strokingWithWidth: p.w, lineCap: .round, lineJoin: .round, miterLimit: 4)); c.fillPath()
+      if playful { c.addPath(bristles(beds[i], p.w, e, i * 31 + 5)); c.fillPath(using: .winding) }
+      else { c.addPath(part(p.line, e).copy(strokingWithWidth: p.w, lineCap: .round, lineJoin: .round, miterLimit: 4)); c.fillPath() }
       c.restoreGState()
     }
   }
@@ -176,14 +263,15 @@ func draw(_ c: CGContext, _ f: Double) {
 // ---- one frame: samples of the open shutter, averaged at 16 bits, premultiplied RGBA
 func frame(_ n: Int) -> [UInt16] {
   let step = 24.0 / Double(FPS), t = Double(n) * step
-  let open = SHUTTER / 2 * step              // the shutter opens before the instant and closes after it
-  let m = t - open < written || (t + open > 50.3 && t - open < 105.4) ? SUB : 4
+  let shutter = playful && t < written + 1 ? 0.45 : SHUTTER   // the brush stays sharp
+  let open = shutter / 2 * step              // the shutter opens before the instant and closes after it
+  let m = t - open < written || (t + open > 50.3 && t - open < 105.4) || (playful && t + open > 50.3 && t - open < START + LONG * 24) ? SUB : 4
   var sum = [UInt32](repeating: 0, count: W * H * 4), raw = [UInt8](repeating: 0, count: W * H * 4)
   let c = CGContext(data: &raw, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: srgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
   c.translateBy(x: 0, y: CGFloat(H)); c.scaleBy(x: 1, y: -1)
   for s in 0..<m {
     c.clear(CGRect(x: 0, y: 0, width: W, height: H))
-    if n > 0 { draw(c, t + ((Double(s) + 0.5) / Double(m) - 0.5) * SHUTTER * step) }
+    if n > 0 { draw(c, t + ((Double(s) + 0.5) / Double(m) - 0.5) * shutter * step) }
     let b = c.data!.assumingMemoryBound(to: UInt8.self)
     sum.withUnsafeMutableBufferPointer { o in for i in 0..<o.count { o[i] &+= UInt32(b[i]) } }
   }
@@ -244,7 +332,8 @@ let dir = args[3]
 let tags: [String: Any] = [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
                            AVVideoTransferFunctionKey: AVVideoTransferFunction_IEC_sRGB, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]
 // Color without alpha, for HEVC: WebKit multiplies by the alpha even when the file says it is done
-// already, and the blurred edges turn dark. Clear pixels take the nearest color, so none bleeds in.
+// already, and the blurred edges turn dark. Clear pixels take the nearest color for a few pixels, so
+// none bleeds in, then a plain ground, for the players that ignore the alpha.
 func straight(_ px: [UInt16]) -> [UInt8] {
   var o = [UInt8](repeating: 0, count: W * H * 4), far = [Int32](repeating: 1 << 20, count: W * H)
   px.withUnsafeBufferPointer { s in o.withUnsafeMutableBufferPointer { o in far.withUnsafeMutableBufferPointer { far in
@@ -262,6 +351,8 @@ func straight(_ px: [UInt16]) -> [UInt8] {
     for y in (0..<H).reversed() { for x in (0..<W).reversed() { let i = y * W + x
       if x < W - 1 { take(i, i + 1, 3) }
       if y < H - 1 { take(i, i + W, 3); if x < W - 1 { take(i, i + W + 1, 4) }; if x > 0 { take(i, i + W - 1, 4) } } } }
+    let ground: [UInt8] = onWhite ? [255, 255, 255] : [21, 27, 26]
+    for i in 0..<(W * H) where far[i] > 12 { for c in 0..<3 { o[i * 4 + c] = ground[c] } }
   } } }
   return o
 }
