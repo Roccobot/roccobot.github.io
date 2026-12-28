@@ -19,7 +19,7 @@ design system. It is a service page of the `Roccobot/roccobot.github.io` hub, in
   wordmark (`wordmark/`), the animated logo (`logo-anim/`), the name in giant letters
   (`letters/`), the identity sheet (`identity/`) and the AIV icon (`icons/`);
 - `design/build/`, the generator: `build.py` with `template.html` and `contrast.py`, `assets.py`
-  and `bold.py` for the mark files, and the browser check `check.cjs` with `fonts.py`.
+  and `bold.py` for the mark files, `logoanim.sh` for the animated logo, and the browser check `check.cjs` with `fonts.py`.
 
 Every file can also be read without cloning the hub, at the page address followed by the path
 (<https://roccobot.github.io/design/tokens.json>).
@@ -111,13 +111,30 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     on turquoise, letters in `#FCFBF8` at 70% and a mint sign. The letters never take the accent,
     and the sign never takes the color of the letters.
 - **The animated logo** (`design/assets/logo-anim/`): the sign draws itself in the center, then
-  the name arrives, in 105 frames made for a dark background. `roccobot-logo-frames.zip` holds the
-  transparent 2048 × 480 px PNG frames, as delivered; `roccobot-logo.mp4` is the near-lossless
-  H.264 video, on the `#151B1A` background, with colors converted in BT.709, because H.264 has no
-  alpha channel; `roccobot-logo-animated.webp` is the transparent animation for pages, a lossless
-  animated WebP 1024 px wide, shown over a barely visible dark checkerboard, and `roccobot-logo-still.png`
-  its last frame, for those who ask for less motion. It runs at 24 frames per second, so 4.4
-  seconds.
+  the name arrives. Like the wordmark, it comes in two weights.
+  - **Giant letters**, for dark (`dark`) and light (`light`) backgrounds: the one for light
+    backgrounds has the letters, the coral and the petrol of `roccobot-lockup.svg`, with the sign
+    and the second O in turquoise. `roccobot-logo-giant-dark.webp` and
+    `roccobot-logo-giant-light.webp` are the transparent animations for pages, lossless WebP files
+    1024 px wide, and the two `-still.png` files their last frame, for those who ask for less motion.
+  - The transparent videos, 3840 × 900 px, 60 frames per second and 5 seconds long, are in the
+    hub's release
+    [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated),
+    because GitHub refuses files over 100 MB in a repo: in ProRes 4444 with premultiplied
+    alpha for editing, in HEVC with straight alpha for a light file (WebKit multiplies by it anyway,
+    and the blurred edges would turn dark), whose transparency shows in Safari and in Apple's apps.
+  - All these files are made by `design/build/logoanim.sh <folder>`, on a Mac: it draws the paths
+    of `roccobot-lockup-dark.svg` with `logoanim.swift`, which holds the timing and the motion blur
+    (the shutter stays open for 1/24 of a second), and leaves the videos in the given folder, to be
+    uploaded with `gh release upload roccobot-logo-animated --clobber`.
+  - **Thin**, in 105 frames made for a dark background. `roccobot-logo-frames.zip` holds the
+    transparent 2048 × 480 px PNG frames, as delivered; `roccobot-logo.mp4` is the near-lossless
+    H.264 video, on the `#151B1A` background, with colors converted in BT.709, because H.264 has no
+    alpha channel; `roccobot-logo-animated.webp` is the transparent animation for pages, a lossless
+    animated WebP 1024 px wide, and `roccobot-logo-still.png` its last frame. It runs at 24 frames
+    per second, so 4.4 seconds.
+  - On the page the animations show over a barely visible checkerboard, which reveals the
+    transparency.
 - **The name in giant letters** (`design/assets/letters/`): ROCCOBOT built from lines and circles,
   with 'Rocco' above the R and 'Casadei' below the T in Archivo, for the header of a mosaic page.
   - It is thirteen pieces with a single thickness. The leg of the R is straight, and the space after

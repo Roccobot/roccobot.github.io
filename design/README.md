@@ -18,7 +18,7 @@ system. È una pagina di servizio dell'hub `Roccobot/roccobot.github.io`, nella 
   logotipo (`wordmark/`), il logo animato (`logo-anim/`), il nome a lettere giganti
   (`letters/`), la tavola dell'identità (`identity/`) e l'icona di AIV (`icons/`);
 - `design/build/`, il generatore: `build.py` con `template.html` e `contrast.py`, `assets.py` e
-  `bold.py` per i file del marchio, e la prova nel browser `check.cjs` con `fonts.py`.
+  `bold.py` per i file del marchio, `logoanim.sh` per il logo animato, e la prova nel browser `check.cjs` con `fonts.py`.
 
 Ogni file si legge anche senza clonare l'hub, all'indirizzo della pagina seguito dal percorso
 (<https://roccobot.github.io/design/tokens.json>).
@@ -116,13 +116,29 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     segno turchese; sul turchese le lettere sono `#FCFBF8` al 70% e il segno menta. Le lettere non
     prendono mai l'accento, e il segno non prende mai il colore delle lettere.
 - **Il logo animato** (`design/assets/logo-anim/`): il segno si disegna al centro, poi arriva il
-  nome, in 105 fotogrammi pensati per un fondo scuro. `roccobot-logo-frames.zip` contiene i
-  fotogrammi PNG trasparenti da 2048 × 480 px, come sono stati consegnati; `roccobot-logo.mp4` è
-  il video in H.264 quasi senza perdite, sul fondo `#151B1A`, coi colori convertiti in BT.709,
-  perché l'H.264 non ha il canale alfa; `roccobot-logo-animated.webp` è l'animazione trasparente per
-  le pagine, una WebP animata senza perdite larga 1024 px, mostrata su una scacchiera scura appena visibile, e
-  `roccobot-logo-still.png` il suo ultimo fotogramma, per chi chiede meno movimento. Va a 24
-  fotogrammi al secondo, cioè 4,4 secondi.
+  nome. Come il logotipo, è in due pesi.
+  - **A lettere giganti**, per fondi scuri (`dark`) e chiari (`light`): quello per fondi chiari ha
+    le lettere, il corallo e il petrolio di `roccobot-lockup.svg`, e il segno e la seconda O
+    turchesi. `roccobot-logo-giant-dark.webp` e `roccobot-logo-giant-light.webp` sono le animazioni
+    trasparenti per le pagine, WebP senza perdite larghe 1024 px, e i due `-still.png` il loro ultimo
+    fotogramma, per chi chiede meno movimento.
+  - I video trasparenti, da 3840 × 900 px, 60 fotogrammi al secondo e 5 secondi, sono nella release
+    [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated)
+    dell'hub, perché GitHub rifiuta in un repo i file oltre i 100 MB: in ProRes 4444 con
+    alfa premoltiplicata per il montaggio, in HEVC con alfa non premoltiplicata per un file leggero
+    (WebKit la moltiplica comunque, e i bordi sfocati diventerebbero scuri), la cui trasparenza si vede in Safari e nelle app di Apple.
+  - Tutti questi file li rifà `design/build/logoanim.sh <cartella>`, sul Mac: disegna i tracciati di
+    `roccobot-lockup-dark.svg` con `logoanim.swift`, che contiene i tempi e la sfocatura di movimento
+    (l'otturatore resta aperto 1/24 di secondo), e lascia i video nella cartella indicata, da
+    caricare con `gh release upload roccobot-logo-animated --clobber`.
+  - **Sottile**, in 105 fotogrammi pensati per un fondo scuro. `roccobot-logo-frames.zip` contiene i
+    fotogrammi PNG trasparenti da 2048 × 480 px, come sono stati consegnati; `roccobot-logo.mp4` è
+    il video in H.264 quasi senza perdite, sul fondo `#151B1A`, coi colori convertiti in BT.709,
+    perché l'H.264 non ha il canale alfa; `roccobot-logo-animated.webp` è l'animazione trasparente
+    per le pagine, una WebP animata senza perdite larga 1024 px, e `roccobot-logo-still.png` il suo
+    ultimo fotogramma. Va a 24 fotogrammi al secondo, cioè 4,4 secondi.
+  - Sulla pagina le animazioni si vedono su una scacchiera appena visibile, che mostra la
+    trasparenza.
 - **Il nome a lettere giganti** (`design/assets/letters/`): ROCCOBOT fatto di linee e cerchi, con
   'Rocco' sopra la R e 'Casadei' sotto la T in Archivo, per la testata di una pagina a mosaico.
   - Sono tredici pezzi con un solo spessore. La gamba della R è dritta, e dopo le due C lo spazio è
