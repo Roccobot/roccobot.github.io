@@ -101,10 +101,15 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
   `#EBFFF7` on turquoise `#43B59E`, and the inverse, with the two colors swapped. The tile is a
   supercircle drawn in the file, not a square with rounded corners: never rebuild it with a
   `border-radius`, and never crop it.
-- **The wordmark** (`design/assets/wordmark/`): the sign followed by the name, in three
-  versions. On light, black letters at 60% and a turquoise sign; on dark, letters in `#FCFBF8` at
-  70% and a turquoise sign; on turquoise, letters in `#FCFBF8` at 70% and a mint sign. The
-  letters never take the accent, and the sign never takes the color of the letters.
+- **The wordmark** is the sign followed by the name, in two weights.
+  - **Giant letters** (`design/assets/letters/`), for headers and titles: `roccobot-lockup.svg` on
+    turquoise and `roccobot-lockup-dark.svg` on dark backgrounds. The three O's are colored and the
+    sign takes the color of the second one; the drawing is described below, in the entries on the
+    name in giant letters and on the sign before it.
+  - **Thin** (`design/assets/wordmark/`), for everything else, in three versions. On light, black
+    letters at 60% and a turquoise sign; on dark, letters in `#FCFBF8` at 70% and a turquoise sign;
+    on turquoise, letters in `#FCFBF8` at 70% and a mint sign. The letters never take the accent,
+    and the sign never takes the color of the letters.
 - **The animated logo** (`design/assets/logo-anim/`): the sign draws itself in the center, then
   the name arrives, in 105 frames made for a dark background. `roccobot-logo-frames.zip` holds the
   transparent 2048 × 480 px PNG frames, as delivered; `roccobot-logo.mp4` is the near-lossless
@@ -127,8 +132,8 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     pieces move away from the pointer and the two C's spin in place; with reduced motion it stays
     still.
   - It goes once per page, at the top: it fills the window on the presentation page, and is at most
-    920 px wide in RoccoHub. It doesn't replace the sign or the wordmark in favicons, icons,
-    signatures and watermarks.
+    920 px wide in RoccoHub and on the userscripts page. It doesn't replace the sign or the thin
+    wordmark in favicons, icons, signatures and watermarks.
   - `roccobot-letters.svg` is the original, for the turquoise background; `assets.py` writes
     `roccobot-letters-dark.svg`, for the dark theme. They hold the thirteen pieces, without the two
     words.

@@ -106,10 +106,15 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     cui la mostra la firma email del titolare (`hub/signature/signature.html`), che la chiama col
     suo indirizzo: Gmail non mostra gli SVG. Né `build.py` né `assets.py` la scrivono; l'indirizzo
     non cambia, e se cambia l'icona il PNG si rifà alla stessa misura.
-- **Il logotipo** (`design/assets/wordmark/`): il segno seguito dal nome, in tre versioni. Su
-  chiaro le lettere sono nere al 60% e il segno turchese; su scuro le lettere sono `#FCFBF8` al
-  70% e il segno turchese; sul turchese le lettere sono `#FCFBF8` al 70% e il segno menta. Le
-  lettere non prendono mai l'accento, e il segno non prende mai il colore delle lettere.
+- **Il logotipo** è il segno seguito dal nome, in due pesi.
+  - **A lettere giganti** (`design/assets/letters/`), per le testate e i titoli:
+    `roccobot-lockup.svg` sul turchese e `roccobot-lockup-dark.svg` sui fondi scuri. Le tre O sono
+    colorate e il segno ha il colore della seconda; il disegno è descritto qui sotto, nelle voci
+    sul nome a lettere giganti e sul segno che lo precede.
+  - **Sottile** (`design/assets/wordmark/`), per tutto il resto, in tre versioni. Su chiaro le
+    lettere sono nere al 60% e il segno turchese; su scuro le lettere sono `#FCFBF8` al 70% e il
+    segno turchese; sul turchese le lettere sono `#FCFBF8` al 70% e il segno menta. Le lettere non
+    prendono mai l'accento, e il segno non prende mai il colore delle lettere.
 - **Il logo animato** (`design/assets/logo-anim/`): il segno si disegna al centro, poi arriva il
   nome, in 105 fotogrammi pensati per un fondo scuro. `roccobot-logo-frames.zip` contiene i
   fotogrammi PNG trasparenti da 2048 × 480 px, come sono stati consegnati; `roccobot-logo.mp4` è
@@ -131,7 +136,7 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   - A riposo è fermo. Sotto il mouse, o al tocco, l'onda parte dalla lettera più vicina, i pezzi
     si scostano dal puntatore e le due C girano su sé stesse; col movimento ridotto resta fermo.
   - Va una volta per pagina, in testa: riempie la finestra nella pagina di presentazione, ed è
-    largo al massimo 920 px in RoccoHub e negli userscript. Non sostituisce il segno né il logotipo in favicon,
+    largo al massimo 920 px in RoccoHub e negli userscript. Non sostituisce il segno né il logotipo sottile in favicon,
     icone, firme e filigrane.
   - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
     il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
