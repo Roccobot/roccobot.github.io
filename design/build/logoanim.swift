@@ -1,7 +1,7 @@
 // Draws the animated logo (sign and ROCCOBOT in giant letters) from the paths of
 // assets/letters/roccobot-lockup-dark.svg and encodes it with its alpha channel.
-// Four versions: dark, light, dark-playful, light-playful. In the playful one a bristle brush writes the
-// sign, the name starts at once and slows down for longer, and the T and the R arrive crooked.
+// Four versions: dark, light, dark-playful, light-playful. A bristle brush writes the sign, then the
+// name starts at once and slows down for a long time; in the playful ones the T and the R arrive crooked.
 //   logo <svg> <version> export <dir>   ProRes 4444, HEVC with alpha (.mp4) and the PNG frames, 1024 px wide
 //   logo <svg> <version> preview <dir> <frames>  |  compare <video> <frames>  |  check
 // Run it through build/logoanim.sh, which also makes the animated WebP and the still.
@@ -13,9 +13,9 @@ import ImageIO
 import VideoToolbox
 
 let W = 3840, H = 900, FPS = 60
-let playful = CommandLine.arguments[2].hasSuffix("-playful"), FRAMES = playful ? 369 : 300
+let playful = CommandLine.arguments[2].hasSuffix("-playful"), FRAMES = 369
 let S = 1.5                       // final size: pixels per unit of the drawing
-let SHUTTER = playful ? 1.5 : 2.5  // motion blur: frames the shutter stays open (1/40 s, 1/24 s)
+let SHUTTER = 1.5                 // motion blur: frames the shutter stays open (1/40 s)
 let SUB = 96                      // samples of the open shutter
 let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
 
@@ -66,7 +66,7 @@ let sign = shapes[0], name = Array(shapes[1...])
 let box = sign.1.boundingBoxOfPath            // -372.15 ... -52
 precondition(shapes.count == 9 && abs(box.minX + 372.15) < 0.01)
 
-// ---- the five strokes of the sign, in writing order: centre lines, revealed by a round pen
+// ---- the five strokes of the sign, in writing order: centre lines, followed by the brush
 typealias P = CGPoint
 func smooth(_ k: [P]) -> [P] {               // Catmull-Rom, sampled
   var o: [P] = []
@@ -108,16 +108,6 @@ let pens: [(line: [P], w: Double, from: Double, to: Double)] = [
   ([P(x: -362, y: -115.435), P(x: -48, y: -115.435)], 55.2, 19.8, 26.4),
   ([P(x: -103.5, y: -115.435), P(x: -92, y: 28)], 58, 25.4, 31.4),
 ]
-func part(_ l: [P], _ share: Double) -> CGPath {
-  let len = zip(l, l.dropFirst()).map { hypot($1.x - $0.x, $1.y - $0.y) }
-  var left = len.reduce(0, +) * share
-  let p = CGMutablePath(); p.move(to: l[0])
-  for (i, d) in len.enumerated() {
-    if left <= d { let k = left / d; p.addLine(to: P(x: l[i].x + (l[i + 1].x - l[i].x) * k, y: l[i].y + (l[i + 1].y - l[i].y) * k)); break }
-    p.addLine(to: l[i + 1]); left -= d
-  }
-  return p
-}
 
 // ---- timing: the curves measured on the first animated logo, in its frames (24 per second)
 func ease(_ x1: Double, _ x2: Double, _ x: Double) -> Double {
@@ -130,7 +120,7 @@ func span(_ f: Double, _ a: Double, _ b: Double, _ x1: Double, _ x2: Double) -> 
 let written = 31.4
 let mid = P(x: box.midX, y: box.midY)
 let finalX = Double(W) / 2 - (box.minX + 2097) / 2 * S       // x of the drawing's zero, at the end
-// the playful movement: off at once, then a long slowdown. Two decays, a quick one and a slow one, with
+// the movement: off at once, then a long slowdown. Two decays, a quick one and a slow one, with
 // a start rounded over a tenth of a second; the paths stay the same, only their time changes.
 let START = 50.3, LONG = 3.25               // frame of the start; seconds until everything is still
 func left(_ t: Double, _ slow: Double) -> Double {   // what is left of the way, 1 to 0, t seconds in
@@ -144,14 +134,14 @@ func left(_ t: Double, _ slow: Double) -> Double {   // what is left of the way,
   return sum / all
 }
 func warp(_ f: Double, _ slow: Double) -> Double {
-  if !playful || f <= START { return f }
+  if f <= START { return f }
   let way = 1 - left((f - START) / 24, slow)
   var lo = START, hi = 105.355
   for _ in 0..<44 { let m = (lo + hi) / 2; if span(m, 50.321, 105.355, 0.375, 0.009) < way { lo = m } else { hi = m } }
   return (lo + hi) / 2
 }
 let GROW = 0.07                             // the whole logo keeps growing by this much while it slows down
-func whole(_ f: Double) -> Double { playful ? 1 - GROW * left((f - START) / 24, 0.8) : 1 }
+func whole(_ f: Double) -> Double { 1 - GROW * left((f - START) / 24, 0.8) }
 func geometry(_ real: Double) -> (k: Double, cx: Double, nx: Double) {
   let f = warp(real, 0.10), g = warp(real, 0.24)      // the sign settles first and clears the way for the R
   let big = 368.7 / 201, held = 334.0 / 201
@@ -160,7 +150,7 @@ func geometry(_ real: Double) -> (k: Double, cx: Double, nx: Double) {
   let endX = finalX + mid.x * S
   let cx = Double(W) / 2 + (endX - Double(W) / 2) * span(f, 52.257, 96.978, 0.424, 0.001)
   // the name starts wholly behind the sign, its right edge a little inside the sign's own
-  let hidden = Double(W) / 2 + (box.width / 2 * held - (playful ? 60 : 24)) * S - 2097 * S
+  let hidden = Double(W) / 2 + (box.width / 2 * held - 60) * S - 2097 * S
   let nx = hidden + (finalX - hidden) * span(g, 50.321, 105.355, 0.375, 0.009)
   return (k, cx, nx)
 }
@@ -173,7 +163,7 @@ let ahead: CGPath = {
   p.addLines(between: pt([-81.8, -172, -79.37, -142, -68.29, -2.67, -52, 97.58, -47, 128, -47, 4000, 90000, 4000, 90000, -4000, -81.8, -4000]).map { $0.applying(gap) })
   p.closeSubpath(); return p
 }()
-// ---- the playful version: two letters arrive crooked and straighten up when all the rest is still
+// ---- the playful version: two letters arrive crooked and straighten up while the rest is still slowing down
 let crooked: [(i: Int, angle: Double, at: Double)] = [(7, 13, 1.15), (0, -11, 1.53)]   // letter, degrees, seconds after the start
 func pose(_ i: Int, _ f: Double) -> (angle: Double, up: Double) {
   guard playful, let l = crooked.first(where: { $0.i == i }) else { return (0, 0) }
@@ -252,8 +242,7 @@ func draw(_ c: CGContext, _ f: Double) {
       c.saveGState()
       if i < 4 { c.addPath(curves[i]); c.clip() } else { c.addPath(sign.1); c.clip(using: .evenOdd) }
       let e = ease(0.30, 0.62, (f - p.from) / (p.to - p.from))
-      if playful { c.addPath(bristles(beds[i], p.w, e, i * 31 + 5)); c.fillPath(using: .winding) }
-      else { c.addPath(part(p.line, e).copy(strokingWithWidth: p.w, lineCap: .round, lineJoin: .round, miterLimit: 4)); c.fillPath() }
+      c.addPath(bristles(beds[i], p.w, e, i * 31 + 5)); c.fillPath(using: .winding)
       c.restoreGState()
     }
   }
@@ -263,9 +252,9 @@ func draw(_ c: CGContext, _ f: Double) {
 // ---- one frame: samples of the open shutter, averaged at 16 bits, premultiplied RGBA
 func frame(_ n: Int) -> [UInt16] {
   let step = 24.0 / Double(FPS), t = Double(n) * step
-  let shutter = playful && t < written + 1 ? 0.45 : SHUTTER   // the brush stays sharp
+  let shutter = t < written + 1 ? 0.45 : SHUTTER   // the brush stays sharp
   let open = shutter / 2 * step              // the shutter opens before the instant and closes after it
-  let m = t - open < written || (t + open > 50.3 && t - open < 105.4) || (playful && t + open > 50.3 && t - open < START + LONG * 24) ? SUB : 4
+  let m = t - open < written || (t + open > START && t - open < START + LONG * 24) ? SUB : 4
   var sum = [UInt32](repeating: 0, count: W * H * 4), raw = [UInt8](repeating: 0, count: W * H * 4)
   let c = CGContext(data: &raw, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: srgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
   c.translateBy(x: 0, y: CGFloat(H)); c.scaleBy(x: 1, y: -1)
