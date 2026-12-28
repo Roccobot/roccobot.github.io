@@ -131,7 +131,7 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
   - A riposo è fermo. Sotto il mouse, o al tocco, l'onda parte dalla lettera più vicina, i pezzi
     si scostano dal puntatore e le due C girano su sé stesse; col movimento ridotto resta fermo.
   - Va una volta per pagina, in testa: riempie la finestra nella pagina di presentazione, ed è
-    largo al massimo 920 px in RoccoHub. Non sostituisce il segno né il logotipo in favicon,
+    largo al massimo 920 px in RoccoHub e negli userscript. Non sostituisce il segno né il logotipo in favicon,
     icone, firme e filigrane.
   - `roccobot-letters.svg` è l'originale, per il fondo turchese; `roccobot-letters-dark.svg`, per
     il tema scuro, lo scrive `assets.py`. Contengono i tredici pezzi, senza le due parole.
@@ -197,7 +197,7 @@ vale turchese nel tema chiaro e petrolio in quello scuro, ed è il colore dell'i
   per il tasto che fa ciò che non si disfa (`Elimina`, `Scarta`); l'accento resta per le azioni.
   Sul fondo delle finestre (`superficie-scheda`) legge a 5,80 e 7,82, sul fondo a 6,32 e 10,22.
   Il rosso delle quote consumate, in RoccoHub, è `soglia-rosso-intenso`.
-- **Pagine a mosaico** (la pagina di presentazione e RoccoHub): la famiglia `mosaico-`, con un
+- **Pagine a mosaico** (la pagina di presentazione, RoccoHub e gli userscript): la famiglia `mosaico-`, con un
   colore del testo per ogni fondo (§ 'Lo stile a mosaico'). Il corallo vive solo lì, e non segnala
   mai un errore. Una quota consumata ha tre livelli, `soglia-arancio` dal 50%, `soglia-rosso` dal
   70% e `soglia-rosso-intenso` dal 90%, sempre col numero accanto e misurati su `mosaico-carta`.
@@ -575,11 +575,11 @@ grigie.
 ## Lo stile a mosaico
 
 Riquadri di colore pieno, uno accanto all'altro senza spazi: è lo stile della pagina di
-presentazione e di RoccoHub. Serve alle pagine che presentano o raccolgono; una pagina nuova lo usa
+presentazione, di RoccoHub e della pagina degli userscript. Serve alle pagine che presentano o raccolgono; una pagina nuova lo usa
 quando lo sceglie il titolare, e le app seguono le regole di questo manuale che le riguardano.
 
 - **La griglia**: sei colonne sul computer e due sul telefono, con le celle quadrate, nella pagina
-  di presentazione; in RoccoHub una striscia per gruppo, col suo titolo. Fra i riquadri non ci sono
+  di presentazione; in RoccoHub e negli userscript una striscia per gruppo, col suo titolo. Fra i riquadri non ci sono
   spazi, bordi, angoli tondi né ombre. **Nessuna riga ha un buco**: l'ultimo riquadro prende il
   posto che resta, a ogni larghezza.
 - **I colori**: `mosaico-carta`, `mosaico-turchese`, `mosaico-menta`, `mosaico-petrolio`,
@@ -600,7 +600,7 @@ quando lo sceglie il titolare, e le app seguono le regole di questo manuale che 
 - **Il riquadro aperto** cresce dal suo posto fino a riempire la finestra, con lo stesso colore, e
   quando si chiude ci ritorna. Lo chiudono il pulsante `Chiudi` ed `Esc`.
 - **Il movimento**: sotto il puntatore un foglio di colore (`mosaico-turchese-attivo` e gli altri
-  tre `-attivo`) sale nel riquadro e la freccia si sposta verso il suo angolo. Le corse usano
+  cinque `-attivo`) sale nel riquadro e la freccia si sposta verso il suo angolo. Le corse usano
   `mosaico-corsa`, gli arrivi `mosaico-arrivo`; col movimento ridotto tutto resta fermo. Il fuoco
   della tastiera fa le stesse cose del puntatore.
 - **La testata** è il nome a lettere giganti (§ 'L'icona, il logotipo e la filigrana').

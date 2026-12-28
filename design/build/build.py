@@ -188,7 +188,7 @@ GROUPS = [
                                             'mosaico-petrolio', 'mosaico-corallo', 'mosaico-rosa',
                                             'mosaico-su-turchese', 'mosaico-su-petrolio', 'mosaico-su-corallo',
                                             'mosaico-turchese-attivo', 'mosaico-menta-attivo',
-                                            'mosaico-rosa-attivo', 'mosaico-carta-attivo']),
+                                            'mosaico-rosa-attivo', 'mosaico-petrolio-attivo', 'mosaico-corallo-attivo', 'mosaico-carta-attivo']),
     (('Testata col nome gigante', 'Header with the giant name'), ['mosaico-testata', 'mosaico-lettera-corallo',
                                                                  'mosaico-lettera-chiara', 'mosaico-lettera-petrolio']),
     (('Quote consumate', 'Used-up quotas'), ['soglia-arancio', 'soglia-rosso', 'soglia-rosso-intenso']),
