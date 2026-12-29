@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Nami 1.7.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FAFBFC,#0F1622);--fg:light-dark(#172335,#EEF2F8);
+    --muted:light-dark(#626E7F,#A3AFC0);--code:light-dark(#F1F4F8,#1C2738)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Nami 1.7.0</h1>
+<ul>
+<li><strong>File conversion, redesigned</strong>: the options have their own tab, Actions and Resize stay in view, and the preview is larger. You can hide it when you don't need it.</li>
+<li><strong>The preview shows the result</strong>, and zooms up to 400%. Click a file in 'Source' to see the original.</li>
+<li><strong>Relative measures</strong>: frame, text, watermark and crop are sized as a percentage of the picture, so they look the same on photos of any size. Text at the top or bottom is centered on the frame.</li>
+<li><strong>Numbers you can drag</strong>: drag the name of an option, or its value, left or right to change it.</li>
+<li><strong>All or Selection</strong>: convert the whole list, or just the files you select. <span class="nw">Right-click</span> a file to convert it alone.</li>
+<li><strong>A shorter list of actions</strong>, in alphabetical order. You can select several and remove them together. Saved profiles keep the ones they already use.</li>
+<li><strong>Color profile</strong>: Adobe RGB, Display P3, gray, none or a profile from a file, in the settings.</li>
+<li><strong>Background</strong>: choose among ten solid grays, or frosted glass. Behind a transparent picture the checkerboard fills the whole view.</li>
+<li><strong>Artboards</strong>: the name of an SVG's artboard is shown above it.</li>
+<li><strong>Videos that macOS doesn't open</strong> (MKV, WebM, FLV, WMV): thumbnails and previews in the Finder too. FFmpeg is now the current official version, reduced to what Nami uses.</li>
+<li><strong>Also</strong>: ⌘⏎ always opens and closes the picture, ⌘, works in the conversion window, and your name can appear in the profiles you save.</li>
+</ul>
+<p class="small">If you have version 1.2.1 or later, Nami offers this update on its own. Signed with a Developer ID and notarized by Apple. Requires macOS 12 or later on a Mac with Apple Silicon.</p>
+</body>
+</html>
