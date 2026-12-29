@@ -2,7 +2,7 @@
 # Makes the animated logo in giant letters, for dark and for light backgrounds. macOS only: it needs
 # swiftc, and img2webp from the webp package.
 #   design/build/logoanim.sh <folder> [versions]
-# Versions: dark light dark-playful light-playful, all of them if none is given.
+# Versions: dark light dark-plus light-plus, all of them if none is given.
 # The animated WebP and the stills go in assets/logo-anim/; the 4K videos stay in <folder>, because
 # GitHub refuses files over 100 MB: they are the assets of the release roccobot-logo-animated.
 # Author: Rocco Casadei, a.k.a. Roccobot
@@ -10,12 +10,12 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
 shift
-versions=${*:-dark light dark-playful light-playful}
+versions=${*:-dark light dark-plus light-plus}
 mkdir -p "$out"
 swiftc -O "$here/logoanim.swift" -o "$out/logoanim"
 for v in $versions; do
-  case $v in *-playful) kind=playful-; web=playful ;; *) kind=; web=giant ;; esac
-  c=${v%-playful}
+  case $v in *-plus) kind=plus-; web=plus ;; *) kind=; web=giant ;; esac
+  c=${v%-plus}
   "$out/logoanim" "$here/../assets/letters/roccobot-lockup-dark.svg" "$v" export "$out/$v"
   mv "$out/$v/prores.mov" "$out/roccobot-logo-4k-${kind}prores-$c.mov"
   mv "$out/$v/hevc.mp4" "$out/roccobot-logo-4k-${kind}hevc-$c.mp4"

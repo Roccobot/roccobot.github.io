@@ -1,7 +1,7 @@
 // Draws the animated logo (sign and ROCCOBOT in giant letters) from the paths of
 // assets/letters/roccobot-lockup-dark.svg and encodes it with its alpha channel.
-// Four versions: dark, light, dark-playful, light-playful. A bristle brush writes the sign, then the
-// name starts at once and slows down for a long time; in the playful ones the T and the R arrive crooked.
+// Four versions: dark, light, dark-plus, light-plus. A bristle brush writes the sign, then the
+// name starts at once and slows down for a long time; in the plus ones the T and the R arrive crooked.
 //   logo <svg> <version> export <dir>   ProRes 4444, HEVC with alpha (.mp4) and the PNG frames, 1024 px wide
 //   logo <svg> <version> preview <dir> <frames>  |  compare <video> <frames>  |  check
 // Run it through build/logoanim.sh, which also makes the animated WebP and the still.
@@ -13,7 +13,7 @@ import ImageIO
 import VideoToolbox
 
 let W = 3840, H = 900, FPS = 60
-let playful = CommandLine.arguments[2].hasSuffix("-playful"), FRAMES = 369
+let plus = CommandLine.arguments[2].hasSuffix("-plus"), FRAMES = 369
 let S = 1.5                       // final size: pixels per unit of the drawing
 let SHUTTER = 1.5                 // motion blur: frames the shutter stays open (1/40 s)
 let SUB = 96                      // samples of the open shutter
@@ -167,10 +167,10 @@ let ahead: CGPath = {
   p.addLines(between: pt([-81.8, -172, -79.37, -142, -68.29, -2.67, -52, 97.58, -47, 128, -47, 4000, 90000, 4000, 90000, -4000, -81.8, -4000]).map { $0.applying(fit).applying(gap) })
   p.closeSubpath(); return p
 }()
-// ---- the playful version: two letters arrive crooked and straighten up while the rest is still slowing down
+// ---- the plus version: two letters arrive crooked and straighten up while the rest is still slowing down
 let crooked: [(i: Int, angle: Double, at: Double)] = [(7, 13, 1.15), (0, -11, 1.53)]   // letter, degrees, seconds after the start
 func pose(_ i: Int, _ f: Double) -> (angle: Double, up: Double) {
-  guard playful, let l = crooked.first(where: { $0.i == i }) else { return (0, 0) }
+  guard plus, let l = crooked.first(where: { $0.i == i }) else { return (0, 0) }
   let t = (f - START) / 24 - l.at, wind = 0.17         // first it winds up a little, then it lets go
   if t <= 0 { return (l.angle, 0) }
   if t < wind { return (l.angle * (1 + 0.14 * ease(0.4, 0.6, t / wind)), 0) }

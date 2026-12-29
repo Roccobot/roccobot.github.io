@@ -119,12 +119,12 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     1024 px wide, and the two `-still.png` files their last frame, for those who ask for less motion.
     The sign is written in brushstrokes with the bristles showing, and the name starts at once and
     slows down for a long time.
-  - **Giant letters, playful**: the same animation, with the same colors and formats
-    (`roccobot-logo-playful-dark.webp`, `roccobot-logo-playful-light.webp` and their `-still.png`
+  - **Giant letters, animation+**: the same animation, with the same colors and formats
+    (`roccobot-logo-plus-dark.webp`, `roccobot-logo-plus-light.webp` and their `-still.png`
     files), but the T and the R arrive crooked and straighten up while the logo is still coming to
     rest. The two versions are in sync.
-  - The transparent videos, 3840 × 900 px, 60 frames per second and 6.15 seconds long (`playful`
-    in the name for the playful one), are in the
+  - The transparent videos, 3840 × 900 px, 60 frames per second and 6.15 seconds long (`plus`
+    in the name for the animation+), are in the
     hub's release
     [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated),
     because GitHub refuses files over 100 MB in a repo: in ProRes 4444 with premultiplied

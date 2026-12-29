@@ -123,12 +123,12 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     trasparenti per le pagine, WebP senza perdite larghe 1024 px, e i due `-still.png` il loro ultimo
     fotogramma, per chi chiede meno movimento. Il segno è scritto a pennellate con le setole in
     vista, e il nome parte subito e rallenta a lungo.
-  - **A lettere giganti, scanzonato**: la stessa animazione, con gli stessi colori e formati
-    (`roccobot-logo-playful-dark.webp`, `roccobot-logo-playful-light.webp` e i loro `-still.png`), ma
+  - **A lettere giganti, animazione+**: la stessa animazione, con gli stessi colori e formati
+    (`roccobot-logo-plus-dark.webp`, `roccobot-logo-plus-light.webp` e i loro `-still.png`), ma
     la T e la R arrivano storte e si raddrizzano mentre il logo si sta ancora fermando. Le due
     versioni sono sincrone.
-  - I video trasparenti, da 3840 × 900 px, 60 fotogrammi al secondo e 6,15 secondi (`playful` nel
-    nome per la scanzonata), sono nella release
+  - I video trasparenti, da 3840 × 900 px, 60 fotogrammi al secondo e 6,15 secondi (`plus` nel
+    nome per l'animazione+), sono nella release
     [`roccobot-logo-animated`](https://github.com/Roccobot/roccobot.github.io/releases/tag/roccobot-logo-animated)
     dell'hub, perché GitHub rifiuta in un repo i file oltre i 100 MB: in ProRes 4444 con
     alfa premoltiplicata per il montaggio, in HEVC con alfa non premoltiplicata per un file leggero
