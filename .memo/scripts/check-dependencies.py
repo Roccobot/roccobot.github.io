@@ -32,6 +32,10 @@ number (15.0.2 to 15.0.3) is marked PATCH and waits: it is not worth a session o
 NEW when it fixes a security flaw (`npm audit` on the manifest's lock for npm packages, the words of
 a GitHub release's notes elsewhere) or when the version in use is more than PATCH_WAIT_DAYS old, so
 patches are brought in at most every three months, or with the next newer version.
+A project that publishes no GitHub release (FFmpeg, dav1d, libaom, x265, libpng, the packages of
+PyPI) is read from the page or feed that lists its versions, with the source `listing`: `url`, and a
+`pattern` whose groups `version` and `date` find each one. Such a list has no notes, so nothing there
+tells a security fix: an entry whose patches must not wait says why in `patch_now`.
 Exits 1 when something is newer or stale, 0 when everything is current or only patches wait.
 Author: Rocco Casadei, a.k.a. Roccobot
 """
@@ -59,6 +63,11 @@ def is_patch(current, published):
     a, b = current.lstrip('v').split('.'), published.lstrip('v').split('.')
     return (len(a) >= 3 and len(b) >= 3 and all(p.isdigit() for p in a + b)
             and a[:2] == b[:2] and a != b)
+
+
+def numbers(version):
+    """A version as its numbers, so that 1.10 comes after 1.9."""
+    return tuple(int(n) for n in re.findall(r'\d+', version))
 
 
 def mark(current, published, latest_date, current_date, security, stale_accepted, now):
@@ -106,6 +115,38 @@ def npm_flawed(manifest):
         return set()
 
 
+MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+
+
+def listing_date(text):
+    """The day of a listing's date, however it is written: 2026-11-20T02:16:00Z, 26-Dec-2026,
+    Tue, 22 Dec 2026. None when it holds no date."""
+    found = re.search(r'(\d{4})-(\d\d)-(\d\d)', text or '')
+    if found:
+        year, month, day = (int(n) for n in found.groups())
+    else:
+        found = re.search(rf"(\d{{1,2}})[- ]({'|'.join(MONTHS)})[- ](\d{{4}})", text or '')
+        if not found:
+            return None
+        year, month, day = int(found[3]), MONTHS.index(found[2]) + 1, int(found[1])
+    return datetime(year, month, day, tzinfo=timezone.utc)
+
+
+def listed(pattern, text):
+    """The versions a listing shows, each with its date."""
+    return {found['version']: listing_date(found.groupdict().get('date'))
+            for found in re.finditer(pattern, text)}
+
+
+def listing_latest(dependency, text):
+    versions = listed(dependency['pattern'], text)
+    if not versions:
+        # A page that changed its form must not read as a newer version, nor as none.
+        raise SystemExit(f"{dependency['url']} shows no version that matches the register's pattern")
+    newest = max(versions, key=numbers)
+    return newest, versions[newest]
+
+
 def released(dependency, version):
     """When the version in use came out, where a source says it cheaply; None elsewhere."""
     try:
@@ -117,6 +158,8 @@ def released(dependency, version):
                     return iso(gh(f"repos/{dependency['repo']}/releases/tags/{tag}")['published_at'])
                 except subprocess.CalledProcessError:
                     continue
+        if dependency['source'] == 'listing':
+            return listed(dependency['pattern'], fetch(dependency['url']).decode()).get(version)
     except (KeyError, subprocess.CalledProcessError):
         pass
     return None
@@ -238,7 +281,7 @@ def android_sdk_latest(package, catalogue, dated=None):
         if 'ref="channel-0"' not in body:
             continue
         archive = re.search(r'<url>([^<]*linux[^<]*)</url>', body)
-        found.append((tuple(int(n) for n in re.findall(r'\d+', version)), version,
+        found.append((numbers(version), version,
                       archive[1] if archive else None))
     if not found:
         return '?', None
@@ -290,6 +333,8 @@ def latest(dependency):
         return swift_latest(json.loads(fetch('https://www.swift.org/api/v1/install/releases.json')))
     if source == 'android-sdk':
         return android_sdk_latest(dependency['package'], fetch(ANDROID_REPOSITORY + 'repository2-3.xml').decode())
+    if source == 'listing':
+        return listing_latest(dependency, fetch(dependency['url']).decode())
     raise SystemExit(f'unknown source: {source}')
 
 
@@ -313,7 +358,7 @@ def main():
                     flawed[manifest] = npm_flawed(manifest)
                 security = dependency['package'] in flawed[manifest]
             else:
-                security = release_mentions_security(dependency)
+                security = 'patch_now' in dependency or release_mentions_security(dependency)
             current_date = released(dependency, current)
         found = mark(current, published, date, current_date, security, 'stale_accepted' in dependency, now)
         when = f', {date:%Y-%m-%d}' if date else ''

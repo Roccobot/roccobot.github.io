@@ -108,6 +108,42 @@ class AndroidSdkTests(unittest.TestCase):
         self.assertEqual(check.android_sdk_latest('emulator', CATALOGUE, dated=lambda url: None), ('?', None))
 
 
+class ListingTests(unittest.TestCase):
+    """The 'listing' source: the page or feed of a project that publishes no GitHub release."""
+
+    FFMPEG = {'url': 'https://ffmpeg.org/releases/',
+              'pattern': r'href="ffmpeg-(?P<version>[\d.]+)\.tar\.xz">[^<]*</a>\s*(?P<date>[\d-]+)'}
+    PAGE = """<a href="ffmpeg-9.0.3.tar.xz">ffmpeg-9.0.3.tar.xz</a>      2026-11-28 06:29   12M
+<a href="ffmpeg-9.0.3.tar.xz.asc">ffmpeg-9.0.3.tar.xz.asc</a>      2026-11-28 06:29  520
+<a href="ffmpeg-9.1.tar.xz">ffmpeg-9.1.tar.xz</a>          2026-11-20 02:16   12M
+<a href="ffmpeg-10.0-rc1.tar.xz">ffmpeg-10.0-rc1.tar.xz</a>  2026-12-20 02:16   12M"""
+
+    def test_the_highest_number_wins_not_the_latest_date(self):
+        # 9.0.3, a fix of the older branch, came out after 9.1; the release candidate never counts.
+        self.assertEqual(check.listing_latest(self.FFMPEG, self.PAGE),
+                         ('9.1', datetime(2026, 11, 20, tzinfo=timezone.utc)))
+
+    def test_a_feed_gives_the_date_before_the_version(self):
+        feed = """<entry><updated>2026-09-28T23:58:24Z</updated>
+    <link href="x"/>
+    <title>v1.6.59</title></entry><entry><updated>2026-10-02T10:00:00Z</updated>
+    <link href="y"/>
+    <title>v1.8.0beta01</title></entry>"""
+        pattern = r'<updated>(?P<date>[^<]+)</updated>\s*<link[^>]*>\s*<title>v(?P<version>[\d.]+)</title>'
+        self.assertEqual(check.listed(pattern, feed), {'1.6.59': datetime(2026, 9, 28, tzinfo=timezone.utc)})
+
+    def test_the_ways_a_date_is_written(self):
+        day = datetime(2026, 12, 6, tzinfo=timezone.utc)
+        for text in ('2026-12-06 06:36', '2026-12-06T06:36:00+00:00', '06-Dec-2026 06:36', 'Sun, 6 Dec 2026 06:36:00 GMT'):
+            self.assertEqual(check.listing_date(text), day)
+        self.assertIsNone(check.listing_date('-'))
+        self.assertIsNone(check.listing_date(None))
+
+    def test_a_page_that_no_longer_matches_stops_the_check(self):
+        with self.assertRaises(SystemExit):
+            check.listing_latest(self.FFMPEG, '<p>Moved</p>')
+
+
 class GitHubChannelTests(unittest.TestCase):
     def test_the_any_channel_takes_a_prerelease_but_not_a_nightly(self):
         releases = [

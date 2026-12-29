@@ -278,6 +278,12 @@
     canale stabile e le versioni confrontate numero per numero; le prove sono in
     `.memo/scripts/test_check_dependencies.py`. Uno strumento nuovo fissato nella build entra nel
     registro allo stesso modo, nel commit che lo fissa.
+  - **Un progetto che non pubblica release su GitHub** (FFmpeg, dav1d, libaom, x265, libpng, i
+    pacchetti di PyPI) si segue con la sorgente `listing`: `url` è la pagina o il feed che elenca le
+    sue versioni, `pattern` il modello coi gruppi `version` e `date`. Vince il numero più alto, non
+    la data più recente, e una pagina che non combacia più col modello fa rossa la run. Da un
+    elenco non si legge se una patch corregge una falla: dove una patch non deve aspettare, la voce
+    dice il perché in `patch_now`.
   - ⚠️ **Lo script esce 1 anche quando va in errore**, non solo quando trova una versione nuova:
     il workflow distingue i due casi dalle righe `NEW` e `STALE` dell'uscita, e un errore senza
     quelle righe fa rossa la run invece di aprire una issue vuota.
