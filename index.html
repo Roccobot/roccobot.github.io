@@ -307,7 +307,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.11';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.12';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -366,7 +366,10 @@ const T=x=>({Tb:q(x+115,-106,230,64,'ink'),Ts:q(x+115,0,64,276,'ink')});
 const WIDE=2097,word=()=>({...R(0),O1:O(221,'b'),C1:C(525),C2:C(779),O2:O(1033,'a'),...B(1343),O3:O(1569,'c'),...T(1867)});
 function nameScene(){
   if(tall){ const o={...R(0),O1:O(221,'b'),C1:C(525),C2:C(779)},p={O2:O(0,'a'),...B(310),O3:O(536,'c'),...T(834)};
-    for(const n in p)p[n].y+=330; const k=(W-92)/1064; return move({...o,...p},W/2,H*.38,k,532,165); }
+    for(const n in p)p[n].y+=330;
+    /* on a short phone the name moves up to clear the portrait, and gets smaller only when the room under the bar is not enough */
+    const u=SH/H,low=(document.querySelector('.lead').offsetTop-Math.max(16,SH*.024))/u,high=(document.querySelector('.bar').offsetHeight+$('n1').offsetHeight)/u+Math.max(SH*.022/u,34);
+    const k=Math.min((W-92)/1064,(low-high)/610),y=Math.max(high+303*k,Math.min(H*.38,low-307*k)); return move({...o,...p},46+532*k,y,k,532,165); }
   const o=word();
   const g=Math.max(40,W*.045),k=Math.min((W-2*g)/WIDE,1.02); return move(o,g+WIDE/2*k,H*.43,k,WIDE/2,0);
 }
@@ -478,7 +481,7 @@ dlg.addEventListener('touchend',e=>{if(sx==null)return;const c=e.changedTouches[
 function label(){const it=root.dataset.lang==='it',l=$('bL'),t=$('bT');l.textContent=it?'EN':'IT';l.title=it?'English (L)':'Italiano (L)';l.setAttribute('aria-label',l.title);t.title=it?(isDark()?'Tema chiaro (T)':'Tema scuro (T)'):(isDark()?'Light theme (T)':'Dark theme (T)');t.setAttribute('aria-label',t.title);}
 function lang(v){root.dataset.lang=v;root.lang=v;label();pick(at);document.querySelectorAll('[data-it]').forEach(e=>{e.alt=e.dataset[v];});}
 function theme(){root.dataset.theme=isDark()?'light':'dark';}
-$('bL').onclick=()=>lang(root.dataset.lang==='it'?'en':'it');$('bT').onclick=theme;
+$('bL').onclick=()=>{lang(root.dataset.lang==='it'?'en':'it');go();};$('bT').onclick=theme;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);const k=e.key.toLowerCase();if(k==='l')$('bL').click();if(k==='t')theme();});
 const repaint=()=>{label();go();};
 mq.addEventListener('change',repaint);new MutationObserver(repaint).observe(root,{attributes:true,attributeFilter:['data-theme']});
