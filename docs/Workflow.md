@@ -311,6 +311,8 @@
   Actions del repo (`workflow_dispatch`).
 - ⚠️ **Un repo nuovo con un registro riceve il richiamo, e uno con azioni versionate nei suoi
   workflow riceve `dependabot.yml`**: senza, resta fuori dal controllo.
+  In un fork la pagina Issues è disattivata di serie: si attiva dalle impostazioni del repo, o la
+  corsa si ferma quando deve aprire l'avviso.
 - ⚠️ **In un repo privato le run consumano i minuti del piano** (Aomidori dal 2026-10-15): il
   controllo gira su Linux, dove un minuto conta uno e non dieci come su macOS.
 
