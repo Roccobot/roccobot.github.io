@@ -14,7 +14,8 @@ import bold
 GIANT, GIANT_SLOPE = 64, .71   # the thickness of the giant letters, and the slope of the leg of their R
 THICKNESS, SLOPE = 54, .8      # the same two, here
 STEP = 7                       # how much thicker the sign is than the original mark (bold.STEP for the giant name)
-OUT = 142                      # half the height of the letters
+OUT = 142                      # half the height of the O and of the C
+FLAT = 138                     # half the height of the straight letters: the round ones pass them by 4 on each side
 PLACES = (363, 667, 921, 1175, 1343, 1711, 1867)  # the center of O, C, C, O, the left of B, the center of O, the left of T
 RIGHT = 2097                   # the right edge of the T
 INK, CORAL, TURQUOISE, PETROL = '#e9fff8', '#ff6c57', '#43b59e', '#1d8a92'
@@ -42,37 +43,37 @@ def letter_c(x, t):
 
 def letter_r(t, slope):
     """The stem and the bowl, and the straight leg from the corner where they meet to the baseline."""
-    r = (152 - t / 2) / 2
+    r = (FLAT + 10 - t / 2) / 2
     o, i, cy = r + t / 2, r - t / 2, 10 - r
     cx, wide = 202 - o, t * math.sqrt(1 + slope * slope)
 
     def edge(y):
         return t + slope * (y - 10 - t / 2) + wide
-    a, b = cy, float(OUT)
+    a, b = cy, float(FLAT)
     for _ in range(80):  # where the right side of the leg leaves the bowl
         m = (a + b) / 2
         a, b = (m, b) if (edge(m) - cx) ** 2 + (m - cy) ** 2 < o * o else (a, m)
-    foot = edge(OUT) - wide
-    return (f'M0 -142H{num(cx)}A{num(o)} {num(o)} 0 0 1 {at(edge(a), a)}L{at(foot + wide, OUT)}H{num(foot)}'
-            f'L{at(t, 10 + t / 2)}V142H0ZM{num(t)} {num(t - OUT)}V{num(10 - t / 2)}H{num(cx)}'
-            f'A{num(i)} {num(i)} 0 0 0 {at(cx, t - OUT)}Z')
+    foot = edge(FLAT) - wide
+    return (f'M0 {-FLAT}H{num(cx)}A{num(o)} {num(o)} 0 0 1 {at(edge(a), a)}L{at(foot + wide, FLAT)}H{num(foot)}'
+            f'L{at(t, 10 + t / 2)}V{FLAT}H0ZM{num(t)} {num(t - FLAT)}V{num(10 - t / 2)}H{num(cx)}'
+            f'A{num(i)} {num(i)} 0 0 0 {at(cx, t - FLAT)}Z')
 
 
 def letter_b(x, t):
-    r = (OUT - t / 2) / 2
+    r = (FLAT - t / 2) / 2
     o, i = r + t / 2, r - t / 2
     up, low = x + 197 - o, x + 205 - o
     dx, dy = low - up, 2 * r
     d = math.hypot(dx, dy)
     h = math.sqrt(o * o - d * d / 4)
     big, small = f'A{num(o)} {num(o)} 0 0 1', f'A{num(i)} {num(i)} 0 0 0'
-    return (f'M{num(x)} -142H{num(up)}{big} {at((up + low) / 2 + h * dy / d, -h * dx / d)}{big} {at(low, OUT)}H{num(x)}Z'
-            f'M{num(x + t)} {num(t - OUT)}V{num(-t / 2)}H{num(up)}{small} {at(up, t - OUT)}Z'
-            f'M{num(x + t)} {num(t / 2)}V{num(OUT - t)}H{num(low)}{small} {at(low, t / 2)}Z')
+    return (f'M{num(x)} {-FLAT}H{num(up)}{big} {at((up + low) / 2 + h * dy / d, -h * dx / d)}{big} {at(low, FLAT)}H{num(x)}Z'
+            f'M{num(x + t)} {num(t - FLAT)}V{num(-t / 2)}H{num(up)}{small} {at(up, t - FLAT)}Z'
+            f'M{num(x + t)} {num(t / 2)}V{num(FLAT - t)}H{num(low)}{small} {at(low, t / 2)}Z')
 
 
 def letter_t(x, t):
-    return f'M{num(x)} -142H{num(x + 230)}V{num(t - OUT)}H{num(x + 115 + t / 2)}V142H{num(x + 115 - t / 2)}V{num(t - OUT)}H{num(x)}Z'
+    return f'M{num(x)} {-FLAT}H{num(x + 230)}V{num(t - FLAT)}H{num(x + 115 + t / 2)}V{FLAT}H{num(x + 115 - t / 2)}V{num(t - FLAT)}H{num(x)}Z'
 
 
 def letters(t, slope):
@@ -83,7 +84,7 @@ def letters(t, slope):
 
 def files():
     """The text of the logo, by name."""
-    width, write = bold.bold_sign(STEP)
+    width, write = bold.bold_sign(STEP, bold.FLAT)
     left = -bold.GAP - width
     paints = (INK, CORAL, INK, INK, TURQUOISE, INK, PETROL, INK)
     name = ''.join(f'\n  <path fill="{p}" d="{d}"/>' for p, d in zip(paints, letters(THICKNESS, SLOPE)))
@@ -99,6 +100,6 @@ if __name__ == '__main__':
     for file, text in files().items():
         (bold.LETTERS / file).write_text(text, encoding='utf-8')
         print('scritto', file, len(text), 'caratteri')
-    left = -bold.GAP - bold.bold_sign(STEP)[0]
+    left = -bold.GAP - bold.bold_sign(STEP, bold.FLAT)[0]
     for x in (PLACES[0], PLACES[3], PLACES[5]):
         print(f'O: left {(x - OUT - left) / (RIGHT - left) * 100:.3f}%, width {2 * OUT / (RIGHT - left) * 100:.3f}%')

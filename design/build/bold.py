@@ -2,7 +2,7 @@
 
 The shape of the mark never changes: every edge of the original path moves outwards by the same
 STEP, so angles, curves and cuts stay the owner's, and the result is scaled to the height of the
-giant letters. The name comes from letters/roccobot-outline.svg, the thirteen pieces of
+straight giant letters. The name comes from letters/roccobot-outline.svg, the thirteen pieces of
 roccobot-letters.svg as closed outlines. Both files are drawn for turquoise: assets.py writes the
 cuts for the dark theme. The third file is the icon of roccobot.me: the sign in white, its box centered on a
 full turquoise square, with no shape of its own because the system cuts it. brandcheck.py computes the sign again and compares it with the files.
@@ -15,7 +15,8 @@ HERE = Path(__file__).parent
 LETTERS = HERE.parent / 'assets' / 'letters'
 FAVICON = HERE.parent.parent / 'hub' / 'favicon.svg'
 STEP = 6.5          # in the units of the original mark
-TOP, HEIGHT = -142, 284  # the giant letters, in the units of their drawing
+TOP, HEIGHT = -142, 284  # the giant O, in the units of its drawing, and the sign alone
+FLAT = 276          # the straight giant letters, and the sign in front of them: the O and the C are 4 taller on each side
 GAP = 52            # between the sign and the R: about half a word space
 COLOR = '#fcfbf8'   # mosaico-lettera-chiara, the paint of the second O
 ICON, SHARE = 300, .62  # roccobot.me's icon: its side, and the part of it as wide as the sign
@@ -163,8 +164,8 @@ def thicken(d, step):
     return out
 
 
-def bold_sign(step=STEP):
-    """The thicker sign as tall as the giant letters: (its width, a function that writes it at x)."""
+def bold_sign(step=STEP, height=HEIGHT):
+    """The thicker sign, height tall and centered on zero: (its width, a function that writes it at x)."""
     mark = re.search(r'<path [^>]*fill-rule="evenodd" d="([^"]+)"', FAVICON.read_text(encoding='utf-8')).group(1)
     contours = thicken(mark, step)
     pts = []
@@ -174,11 +175,11 @@ def bold_sign(step=STEP):
             cur = p[-1]
     left, right = min(p[0] for p in pts), max(p[0] for p in pts)
     top, bottom = min(p[1] for p in pts), max(p[1] for p in pts)
-    k = HEIGHT / (bottom - top)
+    k = height / (bottom - top)
 
     def write(x):
         def f(p):
-            return ' '.join(f'{v:.2f}'.rstrip('0').rstrip('.') for v in ((p[0] - left) * k + x, (p[1] - top) * k + TOP))
+            return ' '.join(f'{v:.2f}'.rstrip('0').rstrip('.') for v in ((p[0] - left) * k + x, (p[1] - top) * k - height / 2))
         return ''.join(f'M{f(start)}' + ''.join(c + ' '.join(map(f, p)) for c, *p in path) + 'Z' for start, path in contours)
     return (right - left) * k, write
 
@@ -186,6 +187,7 @@ def bold_sign(step=STEP):
 def files():
     """The text of the three files, by name."""
     width, write = bold_sign()
+    wide, beside = bold_sign(height=FLAT)
     name = re.search(r'<g id="roccobot">.*?</g>', (LETTERS / 'roccobot-outline.svg').read_text(encoding='utf-8'), re.S).group(0)
 
     def svg(left, right, title, body):
@@ -195,8 +197,8 @@ def files():
                 '       original mark. Author: Rocco Casadei, a.k.a. Roccobot -->\n'
                 f'  {body}\n</svg>\n')
 
-    def sign(x):
-        return f'<path id="sign" fill="{COLOR}" fill-rule="evenodd" d="{write(x)}"/>'
+    def sign(d):
+        return f'<path id="sign" fill="{COLOR}" fill-rule="evenodd" d="{d}"/>'
     k = ICON * SHARE / width
     icon = (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{ICON}" height="{ICON}" viewBox="0 0 {ICON} {ICON}">\n'
             '  <title>Roccobot</title>\n'
@@ -206,8 +208,8 @@ def files():
             f'  <path transform="translate({ICON // 2} {ICON // 2}) scale({k:.5f}) translate({-width / 2:.3f} 0)" '
             f'fill="#ffffff" fill-rule="evenodd" d="{write(0)}"/>\n</svg>\n')
     return {'roccobot-me-icon.svg': icon,
-            'tian-bold.svg': svg(0, width, 'Roccobot', sign(0)),
-            'roccobot-lockup.svg': svg(-GAP - width, 2097, 'ROCCOBOT', f'{sign(-GAP - width)}\n  {name}')}
+            'tian-bold.svg': svg(0, width, 'Roccobot', sign(write(0))),
+            'roccobot-lockup.svg': svg(-GAP - wide, 2097, 'ROCCOBOT', f'{sign(beside(-GAP - wide))}\n  {name}')}
 
 
 if __name__ == '__main__':

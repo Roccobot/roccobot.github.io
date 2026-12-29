@@ -63,8 +63,11 @@ let shapes: [(CGColor, CGPath)] = try! NSRegularExpression(pattern: "<path[^>]*?
   .matches(in: svg, range: NSRange(svg.startIndex..., in: svg))
   .map { m in let c = String(svg[Range(m.range(at: 1), in: svg)!]); return (color(onWhite ? light[c] ?? c : c), parse(String(svg[Range(m.range(at: 2), in: svg)!]))) }
 let sign = shapes[0], name = Array(shapes[1...])
-let box = sign.1.boundingBoxOfPath            // -372.15 ... -52
-precondition(shapes.count == 9 && abs(box.minX + 372.15) < 0.01)
+let box = sign.1.boundingBoxOfPath            // its right edge is at -52
+precondition(shapes.count == 9 && abs(box.maxX + 52) < 0.01)
+// the strokes below are measured on the sign 284 tall, at -372.15: this puts them on the sign of the file
+let FIT = box.height / 284
+let fit = CGAffineTransform(a: FIT, b: 0, c: 0, d: FIT, tx: box.minX + 372.15 * FIT, ty: 0)
 
 // ---- the five strokes of the sign, in writing order: centre lines, followed by the brush
 typealias P = CGPoint
@@ -101,13 +104,14 @@ let curves = [parse("M-239.3 -112.8C-239.3 -104.8 -240.3 -96.8 -241.02 -88.87C-2
               parse("M-211.19 29.9C-202.88 44.91 -193.06 58.93 -181.77 71.92C-170.49 84.91 -157.73 96.86 -143.55 107.78C-126.02 121.27 -111.24 129.88 -96.74 137.43L-87.98 142L-52 97.58L-65.73 90.94C-81.75 83.18 -96.22 74.54 -109.16 65.02C-120.15 56.94 -131.21 47.75 -143.48 33.86C-153.4 22.62 -161.95 10.4 -169 -2.67L-198 -56.4L-225 -20Z"),
               parse("M-358.37 -56.08L-72.54 -56.08L-68.29 -2.67L-343.3 -2.67Z"),
               parse("M-346.24 -142L-79.37 -142L-75.145 -88.87L-346.24 -88.87Z")]
+  .map { var t = fit; return $0.copy(using: &t)! }
 let pens: [(line: [P], w: Double, from: Double, to: Double)] = [
   (relax(smooth([P(x: -210.85, y: -112.8)] + inset(left, 28.2) + [P(x: -385, y: 135)]), 260), 58.6, 0.4, 10.6),
   (relax(smooth([P(x: -219, y: -38)] + inset(right, -28.2) + [P(x: -40, y: 134)]), 120), 59.5, 9.7, 15.8),
   ([P(x: -374, y: -29.375), P(x: -40, y: -29.375)], 55.4, 14.6, 21.0),
   ([P(x: -362, y: -115.435), P(x: -48, y: -115.435)], 55.2, 19.8, 26.4),
   ([P(x: -103.5, y: -115.435), P(x: -92, y: 28)], 58, 25.4, 31.4),
-]
+].map { ($0.0.map { $0.applying(fit) }, $0.1 * FIT, $0.2, $0.3) }
 
 // ---- timing: the curves measured on the first animated logo, in its frames (24 per second)
 func ease(_ x1: Double, _ x2: Double, _ x: Double) -> Double {
@@ -160,7 +164,7 @@ func geometry(_ real: Double) -> (k: Double, cx: Double, nx: Double) {
 let ahead: CGPath = {
   let p = CGMutablePath()
   let gap = CGAffineTransform(translationX: 18, y: 0)
-  p.addLines(between: pt([-81.8, -172, -79.37, -142, -68.29, -2.67, -52, 97.58, -47, 128, -47, 4000, 90000, 4000, 90000, -4000, -81.8, -4000]).map { $0.applying(gap) })
+  p.addLines(between: pt([-81.8, -172, -79.37, -142, -68.29, -2.67, -52, 97.58, -47, 128, -47, 4000, 90000, 4000, 90000, -4000, -81.8, -4000]).map { $0.applying(fit).applying(gap) })
   p.closeSubpath(); return p
 }()
 // ---- the playful version: two letters arrive crooked and straighten up while the rest is still slowing down

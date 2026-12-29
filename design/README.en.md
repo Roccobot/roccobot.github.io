@@ -145,6 +145,9 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     transparency.
 - **The name in giant letters** (`design/assets/letters/`): ROCCOBOT built from lines and circles,
   with 'Rocco' above the R and 'Casadei' below the T in Archivo, for the header of a mosaic page.
+  - The O's and the C's pass the straight letters by 4 units above and 4 below (284 against 276): a
+    round letter as tall as the others would look shorter. The same goes for any round letter or
+    figure added to them, such as the 2 of the year in a signature.
   - It is thirteen pieces with a single thickness. The leg of the R is straight, and the space after
     the two C's is tighter than between the other letters, because the C is open on the right. The
     three O's are colored, in the order coral, light and petrol (in the dark theme the light one is
@@ -169,7 +172,7 @@ Roccobot's personal sign, drawn as a path (`design/assets/mark/`). It is always 
     so angles, curves and cuts stay the same. The thickness gives the sign the same visual weight as
     the letters, that is the same share of its box covered; at the full thickness of the letters the
     inner spaces would almost close.
-  - It is exactly as tall as the letters, and its distance from the R is about half a word space.
+  - It is exactly as tall as the straight letters, and its distance from the R is about half a word space.
     The measures are the constants of `design/build/bold.py`.
   - **One color only**, the one of the second O (`mosaico-lettera-chiara`): light on turquoise,
     turquoise on dark.

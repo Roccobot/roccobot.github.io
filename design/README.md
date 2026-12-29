@@ -147,6 +147,9 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     trasparenza.
 - **Il nome a lettere giganti** (`design/assets/letters/`): ROCCOBOT fatto di linee e cerchi, con
   'Rocco' sopra la R e 'Casadei' sotto la T in Archivo, per la testata di una pagina a mosaico.
+  - Le O e le C superano le lettere dritte di 4 unità sopra e 4 sotto (284 contro 276): un tondo
+    alto quanto le altre sembrerebbe più basso. Vale per ogni cifra o lettera tonda aggiunta, come
+    il 2 dell'anno in una firma.
   - Sono tredici pezzi con un solo spessore. La gamba della R è dritta, e dopo le due C lo spazio è
     più stretto che fra le altre lettere, perché la C è aperta a destra. Le tre O sono colorate,
     nell'ordine corallo, chiara e petrolio (nel tema scuro quella chiara è turchese), e il resto è
@@ -169,7 +172,7 @@ Il segno personale di Roccobot, disegnato come tracciato (`design/assets/mark/`)
     misura, quindi angoli, curve e tagli restano gli stessi. Lo spessore dà al segno lo stesso peso
     visivo delle lettere, cioè la stessa parte di riquadro coperta; con lo spessore pieno delle
     lettere gli spazi interni quasi si chiuderebbero.
-  - È alto esattamente quanto le lettere, e la sua distanza dalla R è circa mezzo spazio fra due
+  - È alto esattamente quanto le lettere dritte, e la sua distanza dalla R è circa mezzo spazio fra due
     parole. Le misure sono le costanti di `design/build/bold.py`.
   - **Un colore solo**, quello della seconda O (`mosaico-lettera-chiara`): chiaro sul turchese,
     turchese sullo scuro.

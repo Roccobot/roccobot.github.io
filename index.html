@@ -21,7 +21,7 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://roccobot.github.io/">
-<meta property="og:image" content="https://roccobot.github.io/preview.jpg?v=2">
+<meta property="og:image" content="https://roccobot.github.io/preview.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -307,7 +307,7 @@ dialog::backdrop{background:none}
 <dialog id="dlg"><button type="button" class="pill x" id="dx"><span lang="it">Chiudi</span><span lang="en">Close</span></button><div id="dbody"></div></dialog>
 <script>
 (() => {
-const VERSION='2.10';                                      /* SlimVer: the only place where the version is written */
+const VERSION='2.11';                                      /* SlimVer: the only place where the version is written */
 document.getElementById('ver').textContent=VERSION;
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),svg=$('svg');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -357,11 +357,11 @@ const LETTER={Rs:0,Rb:0,Rl:0,O1:1,C1:2,C2:3,O2:4,Bs:5,Bu:5,Bl:5,O3:6,Tb:7,Ts:7};
 let W=1600,H=900,SW=1600,SH=900,tall=false;
 const measure=()=>{SW=svg.clientWidth;SH=svg.clientHeight;const r=SW/SH;tall=r<.9;if(tall){W=900;H=900/r;}else{H=900;W=900*r;}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);};
 const move=(o,cx,cy,k,ox,oy)=>{for(const n in o){const S=o[n];S.x=cx+(S.x-ox)*k;S.y=cy+(S.y-oy)*k;for(const p of ['w','h','r1','r2','r3','r4','R','sw','L'])if(S[p]!=null)S[p]*=k;}return o;};
-/* each letter is drawn around its own left edge, cap height 284 */
-const R=x=>({Rs:q(x+32,0,64,284,'ink'),Rb:a(x+110,-50,60,64,-90,180,'ink',{L:62}),Rl:q(x+128.8,78,78.5,128,'ink',{sl:.71})});
-const B=x=>({Bs:q(x+32,0,64,284,'ink'),Bu:a(x+110,-55,55,64,-90,180,'ink',{L:62}),Bl:a(x+118,55,55,64,-90,180,'ink',{L:70})});
+/* each letter is drawn around its own left edge. The straight letters are 276 tall, the O and the C 284: 4 more on each side, so the eye sees them equal */
+const R=x=>({Rs:q(x+32,0,64,276,'ink'),Rb:a(x+112,-48,58,64,-90,180,'ink',{L:64}),Rl:q(x+127.38,76,78.5,124,'ink',{sl:.71})});
+const B=x=>({Bs:q(x+32,0,64,276,'ink'),Bu:a(x+112,-53,53,64,-90,180,'ink',{L:64}),Bl:a(x+120,53,53,64,-90,180,'ink',{L:72})});
 const O=(x,f)=>a(x+142,0,110,64,-90,359.99,f), C=x=>a(x+142,0,110,64,45,270,'ink');
-const T=x=>({Tb:q(x+115,-110,230,64,'ink'),Ts:q(x+115,0,64,284,'ink')});
+const T=x=>({Tb:q(x+115,-106,230,64,'ink'),Ts:q(x+115,0,64,276,'ink')});
 /* the word on one line: a C is open on its right, so the space after it is tighter */
 const WIDE=2097,word=()=>({...R(0),O1:O(221,'b'),C1:C(525),C2:C(779),O2:O(1033,'a'),...B(1343),O3:O(1569,'c'),...T(1867)});
 function nameScene(){
