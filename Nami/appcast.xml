@@ -13,6 +13,16 @@
         <description>Updates of Nami</description>
         <language>en</language>
         <item>
+            <title>Nami 1.8.0</title>
+            <pubDate>Wed, 30 Dec 2026 15:51:21 GMT</pubDate>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://roccobot.github.io/Nami/notes/1.8.0-en.html</sparkle:releaseNotesLink>
+            <sparkle:releaseNotesLink xml:lang="it">https://roccobot.github.io/Nami/notes/1.8.0-it.html</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/Roccobot/Nami/releases/download/v1.8.0/Nami-1.8.0.zip" sparkle:edSignature="+bemwzHfqsRnLGELBkCInLAXs7ElFf/JGOCpIgIjPFvhghKATgywMYlmUl6DorlcJq8sjNzdvsMJP+uZwThbAA==" length="21523918" type="application/octet-stream"/>
+        </item>
+        <item>
             <title>Nami 1.7.0</title>
             <pubDate>Tue, 29 Dec 2026 21:34:33 GMT</pubDate>
             <sparkle:version>7</sparkle:version>
