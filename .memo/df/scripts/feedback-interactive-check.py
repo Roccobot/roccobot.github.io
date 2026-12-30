@@ -505,6 +505,16 @@ def check_keyboard_focus(path):
             || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(el.type));
         return {box: [box.left, box.top, box.width, box.height], ring, shadow: getComputedStyle(shown).boxShadow,
                 field, visible: el.matches(':focus-visible')}; }"""
+    settle = """async (el) => { const frames = () => new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)));
+        await frames();
+        for (let turn = 0, last = null; turn < 10; turn += 1) {
+            el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            await frames();
+            const top = el.getBoundingClientRect().top;
+            if (top === last) return;
+            last = top;
+        } }"""
     margin = 8
 
     def walk(scheme, width):
@@ -536,8 +546,10 @@ def check_keyboard_focus(path):
                 name = reached['name']
                 focused = page.evaluate_handle('document.activeElement')
                 # The page answers a scroll on the next frame (Altro's height, the keys of the
-                # pill): two frames, or the two shots below catch it moving.
-                page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
+                # pill): two frames, or the two shots below catch it moving. Near the end of a short
+                # page Altro gets shorter and can leave the control under its edge, so the control
+                # is brought back until it holds still.
+                focused.evaluate(settle)
                 now = focused.evaluate(state)
                 if not now['visible']:
                     problems.append(f'{name}: raggiunto col Tab ma senza :focus-visible')
