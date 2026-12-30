@@ -110,6 +110,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     def save(page):
         page.locator('#floating-save').click()
         expect(page.locator('#saved')).to_have_text('Salvato su cloud.')
+    def holds(page,question):
+        """Waits until a question the page answers with a promise is true. `wait_for_function` does
+        not: it takes the promise itself for a yes, and goes on whatever the answer is."""
+        end=time.monotonic()+15
+        while not page.evaluate(question):
+            assert time.monotonic()<end, question
+            page.wait_for_timeout(50)
     # --- An old page left open, and a round left without sending it ---
     # An old page is the page of today served as the round 0.9.0; the round it reads again from its
     # own address, to know whether it is an old one, is today's. The round 0.9.0 has to be the first
@@ -371,7 +378,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     sync(second)
     # The line says the same words before and after, so the wait is on the revision, and on the end of
     # the reload: the revision moves before the new draft takes the place of the old one.
-    second.wait_for_function('() => window.feedbackRemote.hasUpdates().then(updates => !updates && !syncing)')
+    holds(second,'() => window.feedbackRemote.hasUpdates().then(updates => !updates && !syncing)')
     expect(second.locator('#saved')).to_have_text('Salvato su cloud.')
     # Files go to storage once; metadata saves do not re-upload them.
     put_files=[]
@@ -579,7 +586,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     assert exported(pending.value)['notes']=="Scritto in un'altra scheda"
     assert len(asked)==1 and 'ne sono state salvate altre' in asked[0][1], asked
     expect(altro_editor(third)).to_have_text('Scritto in questa scheda')
-    third.wait_for_function('() => readKept().then(copies => !copies.length)')
+    holds(third,'() => readKept().then(copies => !copies.length)')
     asked.clear()
     third.reload()
     expect(third.locator('#save')).to_be_enabled()
