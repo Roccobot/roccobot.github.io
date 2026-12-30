@@ -772,6 +772,111 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     else:
         third.evaluate('draft.notes="a".repeat(100000);changed();hydrate();')
     expect(third.locator('#saved')).to_have_text('Salvato su cloud.')
+    # --- Files given while the page reads another device's answers ---
+    # The picker of a phone closes, the page comes back to the front and looks for the other device's
+    # answers, and the files arrive meanwhile: they wait, and join those answers.
+    if using_proof:
+        third.evaluate('id=>{entry(id).comment="Breve";changed();hydrate();}',first_id)
+    else:
+        third.evaluate('draft.notes="";changed();hydrate();')
+    third.locator('#floating-save').click()
+    third.wait_for_function('() => revision===persistedRevision')
+    # Holds the answers once they have come, until `release()`.
+    second.evaluate('''() => {
+      const load = feedbackRemote.load;
+      window.holding = false;
+      feedbackRemote.load = async (...given) => {
+        const answers = await load(...given);
+        if (window.holding) await new Promise((done) => { window.release = () => { window.release = null; done(); }; });
+        return window.asRead ? window.asRead(answers) : answers;
+      };
+    }''')
+    def settled(target):
+        holds(target,'() => window.feedbackRemote.hasUpdates().then(updates => !updates && !syncing && revision===persistedRevision)')
+    def note(name):
+        return {'name':name,'mimeType':'text/plain','buffer':name.encode()}
+    def extra_files(target):
+        return [file['name'] for file in cloud(target)['extra']['images']]
+    sync(second)
+    settled(second)
+    present=extra_files(second)
+    taking=second.locator('#extra-section')
+    def other_device(text):
+        """The other device writes, and this page starts to read it and stops halfway, locked."""
+        altro_editor(third).fill(text)
+        save(third)
+        second.evaluate('window.holding=true')
+        sync(second)
+        second.wait_for_function('() => Boolean(window.release)')
+        expect(taking.locator('.images')).to_be_disabled()
+    other_device('Dal dispositivo accanto')
+    taking.locator('.images').set_input_files([note('scelto.txt')])
+    # A second batch, dropped before the first one is in.
+    taking.dispatch_event('drop',{'dataTransfer':second.evaluate_handle('''() => {
+      const data=new DataTransfer(); data.items.add(new File(["trascinato"],"trascinato.txt",{type:"text/plain"})); return data; }''')})
+    second.wait_for_timeout(100)
+    expect(taking.locator('.image-list figure')).to_have_count(len(present))
+    second.evaluate('() => { window.holding=false; window.release(); }')
+    expect(taking.locator('.image-list figure')).to_have_count(len(present)+2)
+    expect(altro_editor(second)).to_have_text('Dal dispositivo accanto')
+    expect(taking.locator('.images')).to_be_enabled()
+    settled(second)
+    assert extra_files(second)==present+['scelto.txt','trascinato.txt'], extra_files(second)
+    assert notes(second)=='Dal dispositivo accanto', notes(second)
+    # The other way round: the page starts reading the other device while it reads the files.
+    sync(third)
+    settled(third)
+    altro_editor(third).fill('Scritto mentre legge i file')
+    save(third)
+    second.evaluate('''() => {
+      const read = Blob.prototype.arrayBuffer;
+      Blob.prototype.arrayBuffer = async function () {
+        if (this instanceof File) await new Promise((done) => { window.readOn = done; });
+        return read.call(this);
+      };
+      window.readAsBefore = () => { Blob.prototype.arrayBuffer = read; window.readOn(); };
+    }''')
+    taking.locator('.images').set_input_files([note('lento.txt')])
+    second.wait_for_function('() => Boolean(window.readOn)')
+    sync(second)
+    expect(altro_editor(second)).to_have_text('Scritto mentre legge i file')
+    second.evaluate('window.readAsBefore()')
+    expect(taking.locator('.image-list figure')).to_have_count(len(present)+3)
+    settled(second)
+    assert extra_files(second)==present+['scelto.txt','trascinato.txt','lento.txt'], extra_files(second)
+    assert notes(second)=='Scritto mentre legge i file', notes(second)
+    # A file chosen with Importa waits as well, and is what stays.
+    sync(third)
+    settled(third)
+    altro_editor(third).fill('Dal file importato')
+    save(third)
+    with third.expect_download() as pending:
+        third.locator('#export').click()
+    pending.value.save_as(str(kept))
+    other_device('Scritto dopo il file')
+    asked=dialogs(second)
+    second.locator('#import').set_input_files(str(kept))
+    second.wait_for_timeout(200)
+    assert asked==[], asked
+    second.evaluate('() => { window.holding=false; window.release(); }')
+    expect(second.locator('#action-message')).to_contain_text('Risposte importate e ripristinate.')
+    assert len(asked)==1, asked
+    expect(altro_editor(second)).to_have_text('Dal file importato')
+    settled(second)
+    assert notes(second)=='Dal file importato', notes(second)
+    # The answers turn out to be of a later round: the files have no place here, and the page says so.
+    sync(third)
+    settled(third)
+    other_device('Prima del giro nuovo')
+    taking.locator('.images').set_input_files([note('tardi.txt')])
+    second.evaluate('''(round) => {
+      window.asRead = (answers) => ({...answers, version: round});
+      feedbackRemote.publishedRound = async () => round;
+      window.holding=false; window.release();
+    }''',BACK)
+    expect(second.locator('.toast.is-visible')).to_have_text('File non allegati: ricarica la pagina e allegali di nuovo.')
+    expect(second.locator('#saved')).to_have_text('È uscito il giro '+BACK+': ricarica la pagina')
+    expect(taking.locator('.images')).to_be_disabled()
     third_context.close()
     second_context.close()
     anonymous_context=browser.new_context()
@@ -795,4 +900,4 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temporary:
     anonymous_context.close()
     assert not errors,errors
     browser.close()
-print('Cloud locale: due dispositivi isolati, sincronizzazione, Supabase locale e PostgreSQL reale, conflitto senza sovrascrittura, SVG/ZIP originali, caricamento unico, JSON, copia di sicurezza nel browser ripresa dopo un ricaricamento, copia rimasta nel browser dopo un conflitto offerta come file, pagina di un giro precedente fermata prima di toccare il giro nuovo, giro lasciato senza invio offerto una volta sola, giro pubblicato per errore e ritirato, riga di stato dopo invii, modifiche, errori e sessione scaduta, testo troppo lungo nominato, risposta del salvataggio persa e ritrovata nel cloud, salvataggio senza risposta chiuso dal tempo massimo, un solo invio per due tocchi, accesso riservato ed errore di rete verificati.')
+print('Cloud locale: due dispositivi isolati, sincronizzazione, Supabase locale e PostgreSQL reale, conflitto senza sovrascrittura, SVG/ZIP originali, caricamento unico, JSON, copia di sicurezza nel browser ripresa dopo un ricaricamento, copia rimasta nel browser dopo un conflitto offerta come file, pagina di un giro precedente fermata prima di toccare il giro nuovo, giro lasciato senza invio offerto una volta sola, giro pubblicato per errore e ritirato, riga di stato dopo invii, modifiche, errori e sessione scaduta, testo troppo lungo nominato, risposta del salvataggio persa e ritrovata nel cloud, salvataggio senza risposta chiuso dal tempo massimo, un solo invio per due tocchi, file scelti, trascinati e importati durante la lettura di un altro dispositivo, accesso riservato ed errore di rete verificati.')

@@ -72,8 +72,15 @@ let draft = blank(),
   persistedRevision = 0,
   pendingSaves = 0,
   remoteReady = false,
-  syncing = false;
+  // The answers are being read, at the start or from the cloud: until then nothing joins them.
+  syncing = false,
+  answersRead = Promise.resolve(),
+  // How many times Importa or Azzera put other answers in the place of these.
+  replacements = 0;
 const remote = window.feedbackRemote;
+async function answersReady() {
+  while (syncing) await answersRead;
+}
 // The save status line in the strip.
 const saved = document.querySelector("#saved");
 function entry(id) {

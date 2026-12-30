@@ -712,25 +712,42 @@ async function readAttachment(file) {
 }
 const unreadable = () => refusal("non è leggibile.", "File non leggibili");
 // The files that can join do, in their order; the message names the others and says why.
-async function attachFiles(card, files) {
+/* The files given to the page are taken one batch after the other, and wait while it reads the
+   answers of another device: its controls are locked then, but the files of a picker come all the
+   same, and on a phone the return from the picker is what makes the page look for those answers.
+   They join the answers that are there afterwards. `files` can be a function that makes them when
+   their turn comes. */
+let filesTaken = Promise.resolve();
+function attachFiles(card, files) {
+  filesTaken = filesTaken.then(() => takeFiles(card, files));
+  return filesTaken;
+}
+async function takeFiles(card, given) {
   const inputs = imageInputs(card);
-  const input = inputs[0];
-  if (!loaded || !input || inputs.some(item => item.disabled) || !files.length) return;
-  const initialDraft = draft, initialEntry = attachmentEntry(card);
+  if (!inputs.length || Array.isArray(given) && !given.length) return;
   inputs.forEach(item => { item.disabled = true; });
+  // A page that is not in force, or that could not read its answers, takes no files.
+  const ready = async () => {
+    await answersReady();
+    if (!loaded || otherRound) throw Error("File non allegati: ricarica la pagina e allegali di nuovo.");
+  };
   try {
+    await ready();
+    const before = replacements;
+    const files = typeof given === "function" ? await given() : given;
     const read = await Promise.all(files.map(file => readAttachment(file).catch(error => ({ name: file.name, error: error.many ? error : unreadable() }))));
-    if (draft !== initialDraft || attachmentEntry(card) !== initialEntry)
-      throw Error("Le risposte sono state sostituite: allega nuovamente i file.");
+    await ready();
+    if (replacements !== before) throw Error("Le risposte sono state sostituite: allega nuovamente i file.");
+    const { images } = attachmentEntry(card);
     const refused = [];
     let added = 0;
     for (const file of read) {
-      const error = file.error || noRoomFor(file, initialEntry.images.length, usedAttachmentBytes());
+      const error = file.error || noRoomFor(file, images.length, usedAttachmentBytes());
       if (error) {
         refused.push({ name: file.name, error });
         continue;
       }
-      initialEntry.images.push(file);
+      images.push(file);
       added++;
     }
     if (added) {
@@ -743,7 +760,7 @@ async function attachFiles(card, files) {
     report(error.message, true);
   } finally {
     inputs.forEach(item => {
-      item.disabled = false;
+      item.disabled = !loaded || Boolean(otherRound);
       item.value = "";
     });
   }
@@ -777,14 +794,13 @@ async function decodeClipboardImage(source) {
  * all of them were 'clipboard.png', and a click on one wrote into the comment a name that was the
  * name of every other.
  */
-async function clipboardImage(event, card) {
-  const data = event.clipboardData;
-  if (!data) return null;
+function pastedImage(data) {
   const item = Array.from(data.items || []).find(candidate =>
     candidate.kind === "file" && /^image\//i.test(candidate.type));
-  const source = item?.getAsFile?.() ||
+  return item?.getAsFile?.() ||
     Array.from(data.files || []).find(file => /^image\//i.test(file.type));
-  if (!source) return null;
+}
+async function clipboardImage(source, card) {
   const taken = attachmentEntry(card).images.map(image => /^appunti-(\d+)\./.exec(image.name)?.[1]).filter(Boolean).map(Number);
   const name = extension => `appunti-${Math.max(0, ...taken) + 1}.${extension}`;
   const kept = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}[source.type.toLowerCase()];
@@ -838,9 +854,11 @@ window.feedbackPasteImage = (event, target) => {
     attachFiles(card, files);
     return true;
   }
-  clipboardImage(event, card)
-    .then(file => attachFiles(card, [file]))
-    .catch(error => report(error.message, true));
+  // Read now, since the clipboard is empty after the event; named when its turn comes, or two
+  // images pasted one after the other would take the same number.
+  const source = pastedImage(data);
+  if (source) attachFiles(card, async () => [await clipboardImage(source, card)]);
+  else report("Impossibile leggere l'immagine dagli appunti.", true);
   return true;
 };
 document.addEventListener("paste", event => {
@@ -1309,8 +1327,12 @@ async function importFile(input) {
     } else raw = parse(await file.text());
     if (raw?.project !== spec.project) throw Error(foreign);
     const incoming = validate(raw);
+    // Another device's answers, read meanwhile, would take the place of the file's.
+    await answersReady();
+    if (otherRound) throw Error("Ricarica la pagina e importa di nuovo il file.");
     if (!confirmImport(incoming)) return;
     draft = incoming;
+    replacements++;
     // An import is a save, and a save alone never sends the round (6.29, H17): a JSON exported
     // right after 'Invia' would otherwise put a send in the history that nobody made.
     draft.completed = null;
@@ -1340,6 +1362,7 @@ async function reset() {
   )
     return;
   draft = blank();
+  replacements++;
   revision++;
   hydrate();
   if (!await saveThen(() => report(remote ? "Bozza cloud azzerata." : "Risposte del browser azzerate.")))

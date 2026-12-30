@@ -73,7 +73,8 @@ async function offerCopy({ draft: copy, at }, existing) {
     : "In questo browser ci sono risposte del giro " + copy.version + ", del " + when + ", che non sono arrivate al cloud. Vuoi esportarle in un file prima di scartarle?") ||
     await exportZip(copy, copy.version);
 }
-(async () => {
+syncing = true;
+answersRead = (async () => {
   try {
     if (remote) {
       const existing = await remote.load(validate);
@@ -141,6 +142,7 @@ async function offerCopy({ draft: copy, at }, existing) {
       tellReason(error.message);
     }
   } finally {
+    syncing = false;
     loaded = remote ? remoteReady : true;
     alignDocumentVersion();
     hydrate();
@@ -171,8 +173,11 @@ function clearSyncError() {
   if (syncError && saved.textContent === syncError) showSaved();
   syncError = "";
 }
-async function refreshRemote() {
+function refreshRemote() {
   if (!remote || !remoteReady || otherRound || syncing || pendingSaves || document.hidden) return;
+  answersRead = readAgain();
+}
+async function readAgain() {
   if (revision !== persistedRevision) {
     // Edits an expired session stopped leave as soon as it is valid again, also from another tab.
     if (!remote.signedOut() || saveTimer !== null) return;

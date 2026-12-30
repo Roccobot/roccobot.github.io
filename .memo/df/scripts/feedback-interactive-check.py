@@ -3835,8 +3835,20 @@ def check_attachments(page, temporary):
         expect(notes_card.locator('img')).to_have_count(count)
     pasted = page.evaluate('draft.extra.images.slice(-2).map(image => [image.name, image.type])')
     assert pasted == [['appunti-1.jpg', 'image/jpeg'], ['appunti-2.gif', 'image/gif']], pasted
+    # Two images pasted one right after the other are both taken, each with its number.
+    notes_card.locator('.rich-editor').first.evaluate('''(box) => {
+        const gif = Uint8Array.from(atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='), c => c.charCodeAt(0));
+        for (let time = 0; time < 2; time++) {
+            const data = new DataTransfer(); data.items.add(new File([gif], 'image.gif', {type: 'image/gif'}));
+            box.focus();
+            box.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: data}));
+        }
+    }''')
+    expect(notes_card.locator('img')).to_have_count(6)
+    pasted = page.evaluate('draft.extra.images.slice(-2).map(image => image.name)')
+    assert pasted == ['appunti-3.gif', 'appunti-4.gif'], pasted
     # Out again, so the counts further down stay the ones they were written for.
-    for count in [3, 2]:
+    for count in [5, 4, 3, 2]:
         notes_card.locator('.image-list figure').last.get_by_role('button', name='Elimina', exact=True).click()
         expect(notes_card.locator('img')).to_have_count(count)
     notes_card.locator('.images').set_input_files({'name': 'notes.zip', 'mimeType': 'application/x-zip-compressed', 'buffer': archive.read_bytes()})
