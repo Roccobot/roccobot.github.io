@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>What's new in Nami 1.10.0</title>
+<style>
+  /* The download page's colors, light and dark, at the size of Sparkle's update window. */
+  :root{color-scheme:light dark;
+    --bg:light-dark(#FAFBFC,#0F1622);--fg:light-dark(#172335,#EEF2F8);
+    --muted:light-dark(#626E7F,#A3AFC0);--code:light-dark(#F1F4F8,#1C2738)}
+  html{background:var(--bg);color:var(--fg)}
+  body{margin:0 auto;max-width:42rem;padding:1rem 1.25rem 1.5rem;
+    font:14px/1.5 system-ui,-apple-system,sans-serif}
+  h1{font-size:1.15rem;margin:0 0 .75rem}
+  ul{margin:0 0 1rem;padding-left:1.25rem}
+  li{margin:.35rem 0;text-wrap:pretty}
+  p{margin:.5rem 0;text-wrap:pretty}
+  p.small{color:var(--muted);font-size:.9em}
+  .nw{white-space:nowrap}
+  code{font:.92em ui-monospace,Menlo,monospace;background:var(--code);padding:0 .25em;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>What's new in Nami 1.10.0</h1>
+<ul>
+<li><strong>Edit/Annotate</strong> (⌘E, or the File menu): draw on an image and save a copy. Arrows, lines, shapes, text, pills, blurred panels and a second image on top, plus seven photo adjustments. The original is never changed.</li>
+<li><strong>The toolbar hides by itself over images and videos</strong>, and comes back when the pointer rests at the top for 0.6 seconds. The three window buttons stay. Over the thumbnails it is always visible, unless you turn on '<span class="nw">Auto-hide</span>'.</li>
+<li><strong>One bar at the bottom</strong>, the same under the thumbnails and under an image: the facts of the file on the left, the tabs at the center, the size in pixels and a slider on the right. Under the thumbnails the slider changes their size, and with two or more items selected a turquoise pill says how many they are and how much they weigh.</li>
+<li><strong>Tabs at the bottom</strong>, in full screen too, always in the same place. Drag a tab to reorder it, or out of the window to open it on its own.</li>
+<li><strong>The path at the bottom</strong>: click a folder to open it, or the pencil that appears under the pointer to type another path. It gets shorter when there is little room. Rest the pointer on a tab to see a path that is cut short, or the one of an image.</li>
+<li><strong>Faster images</strong>: AVIF, RAW, PNG, WebP, TIFF, PSD and JPEG 2000 are read once, and every zoom after that is immediate. The image you select is prepared before you open it, and nothing freezes at 100%.</li>
+<li><strong>Thumbnails are saved on the disk</strong>: folders you have already seen open at once, even after a restart. They take up to 1 GB, and the ones you haven't opened for the longest time go first. You can change the limits in Settings, under Advanced.</li>
+<li><strong>New keys</strong>: G, J and C switch between grid, justified and waterfall views. X and 9 fit the image to the window, Z and 0 show it at 100%. ⌘L opens the layout.</li>
+<li><strong>Hold a thumbnail for a second</strong> to select everything in the folder.</li>
+<li><strong>Video</strong>: volume goes up to 200%, and the buttons next to play move 10 seconds, like the arrow keys.</li>
+<li><strong>File conversion</strong>: zooming the preview is smooth on large images too, text can have a rounded background behind each line, and a watermark with no file is asked for when you start.</li>
+<li><strong>Information</strong>: the aspect ratio appears when it is a familiar one, such as 3:2 or 16:9.</li>
+<li><strong>Get Info</strong> is in the File menu too, <strong>Sort Order</strong> in the View menu, and ⌘G opens its field at the center of the window.</li>
+</ul>
+<ul>
+<li>AVIF, HEIC, TIFF, PNG and JPEG images with more than 8 bits per channel no longer show the checkerboard when they have no transparency.</li>
+<li>The checkerboard has the same strength on light and dark themes.</li>
+<li>The first row of thumbnails is no longer blurred while the toolbar is hidden.</li>
+<li>In the file conversion window, the Help menu no longer brings back the other menus, and 'About Nami' and 'Official Website' can be used.</li>
+</ul>
+<p class="small">If you have version 1.2.1 or later, Nami offers this update on its own. Signed with a Developer ID and notarized by Apple. Requires macOS 12 or later on a Mac with Apple Silicon.</p>
+</body>
+</html>
