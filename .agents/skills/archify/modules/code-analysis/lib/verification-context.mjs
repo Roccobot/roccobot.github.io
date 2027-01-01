@@ -1,15 +1,29 @@
-import { createHash } from 'node:crypto';
-import { stableJson } from './analysis.mjs';
+import { documentDigest } from './snapshot.mjs';
 
-export function analysisDigest(doc) {
-  return createHash('sha256').update(stableJson(doc)).digest('hex');
-}
+export { documentDigest as analysisDigest };
 
 // Supplemental source is already bound by the evidence and report digests.
 // Duplicate copies of those bytes do not change a task's capture identity.
+// An external category mapping only regroups imported findings, so the
+// identity is computed as if the source had no mapping.
 export function taskAnalysisDigest(doc) {
   const { externalEvidence, ...capture } = doc;
-  return analysisDigest(capture);
+  const external = capture.analysis?.external;
+  if (Array.isArray(external) && external.some(source => source && Object.hasOwn(source, 'categories'))) {
+    capture.analysis = { ...capture.analysis, external: external.map(source => {
+      if (!source || !Object.hasOwn(source, 'categories')) return source;
+      const { categories, ...rest } = source;
+      return rest;
+    }) };
+  }
+  if (Array.isArray(capture.diagnostics) && capture.diagnostics.some(d => d?.external && Object.hasOwn(d.external, 'category'))) {
+    capture.diagnostics = capture.diagnostics.map(d => {
+      if (!d?.external || !Object.hasOwn(d.external, 'category')) return d;
+      const { category, ...external } = d.external;
+      return { ...d, dimension: 'conventions', external };
+    });
+  }
+  return documentDigest(capture);
 }
 
 const sha = /^[a-f0-9]{64}$/;
@@ -24,7 +38,7 @@ export function verificationContext(previous, current, review) {
 
   const snapshot = (doc) => ({
     snapshotId: doc.repository.snapshotId,
-    analysisSha256: analysisDigest(doc),
+    analysisSha256: documentDigest(doc),
   });
   const reports = (doc) => new Map((doc.analysis?.external || []).map((source) => [source.id, source.reportSha256]));
   const beforeReports = reports(previous), afterReports = reports(current);

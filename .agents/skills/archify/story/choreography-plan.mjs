@@ -56,6 +56,10 @@ export function validatePortableSourcePath(filePath, pointer = '/story/detail/pa
   }
 }
 
+export function splitStorySourceLines(text) {
+  return text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
+}
+
 export function readLocalSourceLines(filePath, { baseDir, repoRoot, requireSource = false, onRead } = {}) {
   validatePortableSourcePath(filePath);
   const roots = [repoRoot, baseDir].filter(Boolean);
@@ -73,7 +77,7 @@ export function readLocalSourceLines(filePath, { baseDir, repoRoot, requireSourc
       });
     }
     onRead?.(candidate);
-    return text.split(/\r?\n/);
+    return splitStorySourceLines(text);
   }
   if (requireSource) {
     failChoreography('story/source-not-found', 'views', `Could not read source file "${filePath}" from ${repoRoot || baseDir || 'workspace'}.`, {
@@ -506,6 +510,12 @@ export function normalizeChoreographySpec(rawSpec, {
     if (rawSpec.callouts || view.callouts) {
       viewCallouts[view.id] = { ...(rawSpec.callouts || {}), ...(view.callouts || {}) };
     }
+    if (view.pinHeaders && view.type !== 'sequence') {
+      failChoreography('story/pin-headers-type', 'views', `story view "${view.id}" sets pinHeaders, but ${view.type} diagrams have no participant header row.`, {
+        subject: { view: view.id, type: view.type },
+        supportedFixes: ['remove pinHeaders from views that are not sequence diagrams'],
+      });
+    }
   }
 
   return {
@@ -518,6 +528,7 @@ export function normalizeChoreographySpec(rawSpec, {
     statusBadges: rawSpec.statusBadges || 'auto',
     callouts: rawSpec.callouts || null,
     viewCallouts,
+    pinHeaders: (rawSpec.views || []).filter((view) => view.pinHeaders).map((view) => view.id),
     duration,
     loop: rawSpec.loop !== false,
     allowStructuralTrace: Boolean(rawSpec.allowStructuralTrace),
