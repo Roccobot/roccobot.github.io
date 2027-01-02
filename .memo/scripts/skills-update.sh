@@ -43,6 +43,10 @@ SOLO_A_MANO=(
   understand-explain understand-figma understand-knowledge understand-onboard archify-pr
   grilling
 )
+# Skill di un pacchetto che non si vogliono: si scaricano col pacchetto e si scartano prima della
+# copia, quindi non entrano nel repo. `understand-publish` carica il grafo di un progetto su un
+# servizio esterno a pagamento (understand-anything.com).
+ESCLUSE=(understand-publish)
 # 'VoltAgent/awesome-design-md' non c'è di proposito: non porta nessun SKILL.md, quindi non è
 # una skill ma una raccolta di documenti.
 PACCHETTI=(
@@ -115,6 +119,8 @@ if [ ! -d "$FRESCHE" ] || [ -z "$(ls -A "$FRESCHE")" ]; then
   echo "nessuna skill scaricata: il repo non è stato toccato" >&2
   exit 1
 fi
+
+for n in "${ESCLUSE[@]}"; do rm -rf "${FRESCHE:?}/$n"; done
 
 for d in "$FRESCHE"/*/; do
   n="$(basename "$d")"

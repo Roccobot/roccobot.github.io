@@ -21,25 +21,7 @@ Extracts business domain knowledge — domains, business flows, and process step
 
 Set `PROJECT_ROOT` to the current working directory.
 
-**Worktree redirect.** If `PROJECT_ROOT` is inside a git worktree (not the main checkout), redirect output to the main repository root. Worktrees managed by Claude Code are ephemeral — the data directory (`.ua/`, or legacy `.understand-anything/`) written there is destroyed when the session ends, taking the domain graph with it (issue #133). Detect a worktree by comparing `git rev-parse --git-dir` against `git rev-parse --git-common-dir`; in a normal checkout or submodule they resolve to the same path, in a worktree they differ and the parent of `--git-common-dir` is the main repo root.
-
-```bash
-COMMON_DIR=$(git -C "$PROJECT_ROOT" rev-parse --git-common-dir 2>/dev/null)
-GIT_DIR=$(git -C "$PROJECT_ROOT" rev-parse --git-dir 2>/dev/null)
-if [ -n "$COMMON_DIR" ] && [ -n "$GIT_DIR" ]; then
-  COMMON_ABS=$(cd "$PROJECT_ROOT" && cd "$COMMON_DIR" 2>/dev/null && pwd -P)
-  GIT_ABS=$(cd "$PROJECT_ROOT" && cd "$GIT_DIR" 2>/dev/null && pwd -P)
-  if [ -n "$COMMON_ABS" ] && [ "$COMMON_ABS" != "$GIT_ABS" ]; then
-    MAIN_ROOT=$(dirname "$COMMON_ABS")
-    if [ -d "$MAIN_ROOT" ] && [ "${UNDERSTAND_NO_WORKTREE_REDIRECT:-0}" != "1" ]; then
-      echo "[understand-domain] Detected git worktree at $PROJECT_ROOT"
-      echo "[understand-domain] Redirecting output to main repo root: $MAIN_ROOT"
-      echo "[understand-domain] (Set UNDERSTAND_NO_WORKTREE_REDIRECT=1 to keep PROJECT_ROOT as the worktree.)"
-      PROJECT_ROOT="$MAIN_ROOT"
-    fi
-  fi
-fi
-```
+**Preserve the requested source.** Keep `PROJECT_ROOT` at the requested worktree or subdirectory for every source read, graph lookup, Git metadata read, and publication. Do not replace it with the main checkout. After successful publication, export the worktree's artifacts into a separate durable archive using the preservation helper in Phase 5.
 
 Use `$PROJECT_ROOT` (not the bare CWD) for every reference to "the current project" / `<project-root>` in subsequent phases.
 
@@ -98,6 +80,8 @@ fi
 
 Use `$PLUGIN_ROOT` for every reference to agent definitions in subsequent phases.
 
+Run `node "$PLUGIN_ROOT/scripts/check-core-build.mjs"` before reading or generating analysis artifacts. A failed check stops this invocation; follow its rebuild diagnostic and require a successful check before restarting. Existing compiled files alone do not establish that the installed core matches the source.
+
 ### Phase 1: Detect Existing Graph
 
 1. Check if `$UA_DIR/knowledge-graph.json` exists
@@ -137,6 +121,13 @@ The preprocessing script does NOT produce a domain graph — it produces **raw m
 
 ### Phase 3: Derive from Existing Graph (Path 2)
 
+Read `$PLUGIN_ROOT/skills/graph-retrieval.md`. For focused questions about an
+entry point, entity, or business rule while deriving domains, run
+`node "$PLUGIN_ROOT/scripts/query-graph.mjs" --project "$PROJECT_ROOT" --
+"<question>"`. Include freshness warnings and pass relevant retrieved evidence,
+`PROJECT_ROOT`, and `PLUGIN_ROOT` to the domain analyzer along with the complete
+graph context below. A ranked query does not establish domain coverage.
+
 1. Read `$UA_DIR/knowledge-graph.json`
 2. Format the graph data as structured context:
    - All nodes with their types, names, summaries, and tags
@@ -154,13 +145,56 @@ The preprocessing script does NOT produce a domain graph — it produces **raw m
 
 ### Phase 5: Validate and Save
 
-1. Read the domain analysis output
-2. Validate using the standard graph validation pipeline (the schema now supports domain/flow/step types)
-3. If validation fails, log warnings but save what's valid (error tolerance)
-4. Save to `$UA_DIR/domain-graph.json`
-5. Clean up `$UA_DIR/intermediate/domain-analysis.json` and `$UA_DIR/intermediate/domain-context.json`
+1. Keep the generated candidate at `$UA_DIR/intermediate/domain-analysis.json`. The compiled-core preflight in Phase 0 must have succeeded; a missing or stale build stops publication without changing the candidate or baseline.
+2. Publish through the bundled helper:
+   ```bash
+   node "$PLUGIN_ROOT/skills/understand-domain/domain-curation.mjs" apply \
+     --dir "$UA_DIR" --root "$PROJECT_ROOT" \
+     --input "$UA_DIR/intermediate/domain-analysis.json" \
+     --note "capture before /understand-domain"
+   ```
+   The helper validates the candidate and the current saved files using the core schema, checks hierarchy and reference integrity, captures pending manual edits, and merges them with the candidate. Only the helper writes `domain-graph.json`, `domain-graph.generated.json`, and `domain-curated.json`. Keep the live graph intact until this command succeeds.
+3. If the command fails, stop publication and keep the candidate and all existing files. Correct the reported input or reference problem before retrying. A pending transaction requires the recovery procedure below. Do not continue to cleanup or dashboard launch after failure.
+4. Report the successful result, including:
+   - `adoptedLegacy`: an existing graph had no generated baseline. Its complete contents are protected as curated analysis, including existing project metadata. The fresh generated baseline is saved separately for review.
+   - `possibleDuplicates`: generated flows or domains may describe a curated node under another ID. Keep both until a person reconciles their identities.
+   - `needsReview`: a protected code location is missing, outside the project, or beyond the current file length. Preserve the node and its `needs-review` tag.
+   - `backup`: a durable transaction record containing the exact previous and newly published files.
+5. After successful publication, run `node "$PLUGIN_ROOT/scripts/preserve-worktree-artifacts.mjs" "$PROJECT_ROOT"`. For a linked worktree, report the immutable archive path under Git's common directory. It survives worktree removal without replacing the main checkout's graph. If preservation fails, report the error and keep the worktree and published files intact. Then clean up `$UA_DIR/intermediate/domain-analysis.json` and `$UA_DIR/intermediate/domain-context.json`.
+
+### Curated analysis (manual deep dives)
+
+Locate the relevant domain, flow, or step with
+`node "$PLUGIN_ROOT/scripts/query-graph.mjs" --project "$PROJECT_ROOT" --graph domain -- "<question>"`.
+Then run the same helper with `--mode explain -- "<node-id>"` for its complete
+neighborhood. Use these IDs and relationships as evidence when editing, and
+apply the curation commands below to preserve ownership.
+
+Manual improvements are stored in `$UA_DIR/domain-curated.json` together with the generated baseline, the last published graph, field edits, deletions, and ownership information:
+
+- After editing `domain-graph.json`, run `node "$PLUGIN_ROOT/skills/understand-domain/domain-curation.mjs" capture --dir "$UA_DIR" --root "$PROJECT_ROOT" --note "<what changed>"`. Phase 5 also captures pending edits automatically. The first capture can adopt a graph without a baseline.
+- A capture records changes since the last published graph. Repeated captures leave generated fields under generator control. Curated fields, nested metadata, removed fields, deleted nodes, and deleted edges survive later regenerations. Restoring an edited value to the current generated baseline releases that edit.
+- List fields retain manual additions, removals, and ordering while accepting new generated items. Removal records survive a generator temporarily omitting an item.
+- Editing a flow or its step membership protects its full ordered step list and step contents. Editing an individual step protects its parent flow, domain, and connecting edges. Curated edges retain their endpoints. Generation cannot silently discard these references.
+- `node "$PLUGIN_ROOT/skills/understand-domain/domain-curation.mjs" status --dir "$UA_DIR"` reports ownership and whether the live graph matches the last publication. Repeating `apply` without a candidate is a no-op when it is already published; new generated output must use `--input`.
+- Commit `domain-graph.json`, `domain-graph.generated.json`, and `domain-curated.json` together. The baseline copy must match the baseline stored in curated state. Keep `.domain-curation-history/` while its backups are needed; the helper does not automatically delete history.
+
+### Interrupted publication
+
+The helper stages all three files in `.domain-curation-transaction/`, writes each through a synced temporary file and rename, and publishes `domain-graph.json` last. Dashboard and viewer readers consume this complete graph file and see either the previous graph or the new graph. Commands that require the full curation state refuse to run while a transaction is pending.
+
+After the original publication process has stopped, complete a pending transaction with:
+
+```bash
+node "$PLUGIN_ROOT/skills/understand-domain/domain-curation.mjs" recover --dir "$UA_DIR"
+```
+
+Recovery accepts files matching the recorded previous or next contents. If a person has edited a file since staging, recovery stops and preserves that edit and the transaction record. Preserve and reconcile the edit before retrying recovery. A successful transaction moves into `.domain-curation-history/` with its complete before and after contents. Corrupt JSON, unsupported state versions, and inconsistent baselines require repair of the saved files; they are never treated as absent curation.
 
 ### Phase 6: Launch Dashboard
 
 1. Auto-trigger `/understand-dashboard` to visualize the domain graph
 2. The dashboard will detect `domain-graph.json` and show the domain view by default
+3. Answer domain follow-up questions using `scripts/query-graph.mjs --graph domain`
+   as described in `skills/graph-retrieval.md`; the domain query works even when
+   no structural graph exists.

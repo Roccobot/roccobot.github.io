@@ -153,7 +153,7 @@
   reader.appendChild(overview);
   var findingById = {}; (data.findings || []).forEach(function (f) { findingById[f.id] = f; });
   var overviewMode = 'summary', listScroll = 0, findingReturn = null, reading = { kind: 'overview' };
-  var filters = { source: 'all', category: 'all', severity: 'all', status: 'open', search: '', unverified: false, page: 0 };
+  var filters = { source: 'all', category: 'all', severity: 'all', status: 'open', search: '', rule: '', unverified: false, page: 0 };
   var filterKey = 'archify-findings:' + (data.repository.root || '') + ':' + location.pathname;
   try { var restored = JSON.parse(sessionStorage.getItem(filterKey)); if (restored) Object.keys(filters).forEach(function (key) { if (typeof restored[key] === typeof filters[key]) filters[key] = restored[key]; }); } catch (error) { /* Storage is optional for offline reports. */ }
   var entryById = {}; ((data.overview && data.overview.findings) || []).forEach(function (e) { entryById[e.id] = e; });
@@ -354,12 +354,18 @@
     return parts.join(' · ') + tr(" across ") + plural(checks.length, 'check') + tr(". Open one for its findings.");
   }
   function indicatorValue(c, indicator) {
-    if (locale !== 'zh-CN') return indicator.value;
+    if (!Object.keys(data.ui && data.ui.messages || {}).length) return indicator.value;
     var findings = (indicator.findings || []).map(function (id) { return findingById[id]; }).filter(Boolean);
-    if (indicator.key === 'cycle') return findings.length ? tr('{count} recorded cycles; inspect source evidence. Runtime failure is unverified.', { count: findings.length }) : tr('No recorded cycle; runtime behavior is unverified.');
+    if (indicator.key === 'cycle') {
+      if (!findings.length) return tr(indicator.value === 'none' ? 'No recorded cycle; runtime behavior is unverified.' : indicator.value);
+      var params = { count: findings.length };
+      if (indicator.value.endsWith('; file cycles not checked')) return tr('{count} recorded cycles; file cycles not checked.', params);
+      if (indicator.value.endsWith('; no open file-cycle findings')) return tr('{count} recorded cycles; no open file-cycle findings.', params);
+      return tr('{count} recorded cycles; inspect source evidence. Runtime failure is unverified.', params);
+    }
     if (indicator.key === 'instability') return indicator.instability == null ? tr('No edges') : tr('{value} · fan-in {incoming} / fan-out {outgoing}', { value: indicator.instability, incoming: indicator.fanIn, outgoing: indicator.fanOut });
-    if (indicator.key === 'conventions' || indicator.key === 'external-review') return tr('{count} findings from {tools}', { count: findings.length, tools: [...new Set(findings.map(function (f) { return f.external.tool; }))].join(', ') });
-    return findings.length ? findings.map(findingWhat).join('；') : tr(indicator.value);
+    if (indicator.key === 'conventions' || indicator.key === 'external-review' || indicator.key === 'imported-boundary') return tr('{count} findings from {tools}', { count: findings.length, tools: [...new Set(findings.map(function (f) { return f.external.tool; }))].join(', ') });
+    return findings.length ? findings.map(findingWhat).join(tr('; ')) : tr(indicator.value);
   }
   function show(id) {
     findingReturn = null;
@@ -489,16 +495,20 @@
     var fixes = (f.supportedFixes || []).length ? '<div class="ev fixes">' + f.supportedFixes.map(function (x) { return '<div>· ' + esc(x) + '</div>'; }).join('') + '</div>' : '';
     return (compact ? '' : nextStepHtml(f)) + '<div class="finding ' + esc(f.severity) + '">' + ev + ("<details class=\"technical\">" + "<summary>" + tr("Rule details and alternatives") + "</summary>" + "<b>") + esc(f.code) + '</b> · ' + esc(tr(f.severity)) + (f.id ? ' · ' + esc(f.id) : '') + '<p>' + esc(f.message) + '</p>' + fixes + '</details></div>';
   }
-  // Source excerpt for one file:line, from the windows embedded at overlay time.
-  function showCode(file, line, why, tone, full, rangeStart, rangeEnd, match, snapshot, sourcePair, returnFocus, returnPage) {
+  // Reuse the latest loaded file when switching between its excerpt and full text.
+  var loadedSource = null;
+  function showCode(file, line, why, tone, full, rangeStart, rangeEnd, match, snapshot, sourcePair, returnFocus, returnPage, updateOnly = false) {
     var sourceParent = returnPage || (sourcePair ? tr("Files") : readerView || tr("Component"));
-    readerPage(tr("Source"));
+    if (!updateOnly) readerPage(tr("Source"));
     function captured(sources, sourceFile) {
       return sourceFile && Object.hasOwn(sources || {}, sourceFile) ? sources[sourceFile] : null;
     }
     var pr = data.pullRequest;
     var before = pr && (sourcePair ? sourcePair.base : file), after = sourcePair ? sourcePair.head : file;
     var snip = snapshot === 'base' ? captured(pr && pr.beforeSources, file) : captured(data.snippets, file);
+    var sourceId = snip && snip.sourceId;
+    var loadingSource = sourceId && loadedSource?.id !== sourceId && typeof window.__archifyReadCapturedSource === 'function';
+    if (sourceId) snip = loadedSource?.id === sourceId ? loadedSource.snippet : null;
     line = Number.isInteger(line) && line > 0 ? line : null;
     var h = ("<div class=\"grip\">" + "<button class=\"close\" aria-label=\"" + tr("Close") + "\">" + "×" + "</button>" + "<button type=\"button\" class=\"source-back back\">" + "← ") + sourceParent + ("</button>" + "<div class=\"k\">" + tr("Source · ")) + (line ? tr("line ") + line : (full ? tr("full file") : tr("file preview")) + tr(" · no specific finding line")) + '</div><h3>' + esc(file) + '</h3></div>';
     if (pr) h += '<div class="pr-source-sides">' +
@@ -509,7 +519,9 @@
       '<span>' + esc(tr(pr.local ? (snapshot === 'base' ? 'Showing pinned base source' : 'Showing pinned head source') : (snapshot === 'base' ? 'Showing merge-base source' : 'Showing PR head source'))) + '</span>' +
       (sourcePair ? '<code class="pr-source-pin">' + esc(snapshot === 'base' ? pr.baseSHA : pr.headSHA) + '</code>' : '') + '</div>';
     if (why) h += '<div class="why">' + esc(why) + '</div>';
-    if (!snip) {
+    if (loadingSource) {
+      h += '<div class="why captured-source-status" role="status">' + esc(tr("Loading captured source…")) + '</div>';
+    } else if (!snip) {
       h += ("<div class=\"why\" style=\"margin-top:10px\">" + tr("Source is unavailable in this report. Re-analyze with the local service, or read this file in your editor.") + "</div>");
     } else {
       var changes = snip.changes;
@@ -540,9 +552,12 @@
       });
       h += '</pre>';
     }
+    var focusBack = (sourcePair || returnFocus) && (!updateOnly || codePane.contains(document.activeElement));
     codePane.innerHTML = h;
-    codePane.hidden = false;
-    document.documentElement.setAttribute('data-bauify-source', 'on');
+    if (!updateOnly) {
+      codePane.hidden = false;
+      document.documentElement.setAttribute('data-bauify-source', 'on');
+    }
     if (pr) codePane.querySelectorAll('[data-pr-side]').forEach(function (button) {
       button.addEventListener('click', function () {
         var target = button.dataset.prSide;
@@ -569,9 +584,21 @@
       event.stopPropagation();
       backToSourceParent();
     } : null;
-    if (sourcePair || returnFocus) codePane.querySelector('.source-back').focus();
+    if (focusBack) codePane.querySelector('.source-back').focus();
     var hit = codePane.querySelector('.ln.hit');
     if (hit) codePane.scrollTop = Math.max(0, hit.offsetTop - codePane.offsetTop - codePane.clientHeight / 2);
+    if (loadingSource) {
+      var status = codePane.querySelector('.captured-source-status');
+      var isCurrent = function () { return status.isConnected && !codePane.hidden; };
+      var canRetry = function () { return isCurrent() && !readerCollapsed && (!flyMode || flyOpen); };
+      window.__archifyReadCapturedSource(sourceId, canRetry).then(function (snippet) {
+        if (!isCurrent()) return;
+        loadedSource = { id: sourceId, snippet: snippet };
+        showCode(file, line, why, tone, full, rangeStart, rangeEnd, match, snapshot, sourcePair, returnFocus, sourceParent, true);
+      }).catch(function () {
+        if (isCurrent()) status.textContent = tr("Could not load captured source. Reopen the file to retry.");
+      });
+    }
   }
   function showDetail(c, key) {
     reading = { kind: 'indicator', id: c.id, key: key };
@@ -586,7 +613,9 @@
     h += '<div class="k">' + esc(c.label) + '</div><h3><i class="bauify-' + ind.status + '"></i>' + esc(tr(ind.label)) + '</h3>';
     var externalGroup = fl.length && fl.every(function (f) { return f.external; });
     h += '<div class="level"><b>' + esc(tr(lvl.name)) + '</b> — ' + esc(indicatorValue(c, ind)) + (ind.status === 'neutral' || externalGroup ? '' : '<br>' + esc(lvl.text)) + '</div>';
-    if (!externalGroup) h += ("<details class=\"relationship\">" + "<summary>" + tr("Relationships and metrics") + "</summary>") + diagram(c, key, fl) + '</details>';
+    if (!externalGroup && (key !== 'cycle' || fl.length || ind.value === 'none')) {
+      h += ("<details class=\"relationship\">" + "<summary>" + tr("Relationships and metrics") + "</summary>") + diagram(c, ind, fl) + '</details>';
+    }
     h += ("<div class=\"k\">" + tr("Findings · ")) + fl.length + '</div>';
     if (!fl.length) h += '<div class="ev">' + (key === 'instability' ? tr("Instability measures dependency direction: out / (in + out). 0 = no outgoing dependencies, 1 = no incoming dependents. It is not a failure probability or a quality verdict.") : tr("No finding for this indicator; this is not a safety guarantee.")) + '</div>';
     fl.forEach(function (f) { h += '<div data-evidence-owner="' + esc(f.id) + '">' + (f.external ? findingListRow(f) : quickHandoff(f) + evidencePreview(f) + findingCard(f) + taskHtml(f)) + '</div>'; });
@@ -614,10 +643,8 @@
   var LANGS = { py: 'Python', ts: 'JS/TS', java: 'Java', go: 'Go', rust: 'Rust', c: 'C', cpp: 'C++' };
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
   function plural(n, word) {
-    if (locale === 'zh-CN') {
-      var units = { file: ' 个文件', module: ' 个模块', function: ' 个函数', finding: ' 条发现', import: ' 条导入', line: ' 行', check: ' 项检查', source: ' 个来源', layer: ' 个层', rule: ' 条规则', entry: ' 个条目', 'other module': ' 个其他模块', 'internal file': ' 个内部文件', 'matching token': ' 个匹配词元', 'dependency record': ' 条依赖记录', 'error-level finding': ' 条错误级发现' };
-      return n + (units[word] || ' ' + tr(word));
-    }
+    var unit = tr('unit:' + word);
+    if (unit !== 'unit:' + word) return n + unit;
     return n + ' ' + word + (n === 1 ? '' : 's');
   }
   function toneOf(severity) { return severity === 'error' ? 'red' : severity === 'warning' ? 'amber' : 'blue'; }
@@ -705,7 +732,7 @@
   function showFindings(source) {
     findingReturn = null;
     reading = { kind: 'findings' };
-    if (typeof source === 'string') { filters.source = source; filters.category = 'all'; filters.severity = 'all'; filters.status = 'open'; filters.unverified = false; filters.search = ''; filters.page = 0; listScroll = 0; }
+    if (typeof source === 'string') { filters.source = source; filters.category = 'all'; filters.severity = 'all'; filters.status = 'open'; filters.unverified = false; filters.search = ''; filters.rule = ''; filters.page = 0; listScroll = 0; }
     overviewMode = 'findings'; clearPick(); readerPage(tr("Findings")); root.removeAttribute('data-bauify-source');
     panel.hidden = detail.hidden = codePane.hidden = true; overview.hidden = false; setFocus([]);
     renderFindingList(); overview.scrollTop = listScroll;
@@ -720,12 +747,13 @@
       (dimensions.length > 1 ? ("<select aria-label=\"" + tr("Finding category") + "\">") + option('all', tr("All categories")) + dimensions.map(function (d) { return option(d, CATEGORIES[d] || d); }).join('') + '</select>' : '') +
       ("<select aria-label=\"" + tr("Finding severity") + "\">") + option('all', tr("All levels")) + option('error', tr("Error")) + option('warning', tr("Warning")) + option('info', tr("Info")) + '</select>' +
       ("<select aria-label=\"" + tr("Finding review status") + "\">") + option('open', tr("Open")) + option('accepted', tr("Accepted")) + option('changed', tr("Needs re-review")) + option('all', tr("All statuses")) + '</select></div>' +
-      '<div class="finding-list-count"><span role="status" aria-live="polite"></span>' + (sources.length ? '<label><input type="checkbox" class="unverified-filter"' + (filters.unverified ? ' checked' : '') + (">" + " " + tr("Unverified reports only") + "</label>") : '') + '</div><div class="finding-list"></div><div class="finding-pagination"></div>';
+      '<div class="finding-list-count"><span role="status" aria-live="polite"></span>' + (filters.rule ? '<button type="button" class="text-action clear-rule">' + esc(tr("Rule {rule} · show all", { rule: filters.rule })) + '</button>' : '') + (sources.length ? '<label><input type="checkbox" class="unverified-filter"' + (filters.unverified ? ' checked' : '') + (">" + " " + tr("Unverified reports only") + "</label>") : '') + '</div><div class="finding-list"></div><div class="finding-pagination"></div>';
     overview.querySelector('.findings-back').addEventListener('click', showOverview);
     var sourcesButton = overview.querySelector('.view-sources'); if (sourcesButton) sourcesButton.addEventListener('click', showSources);
     var controls = [[tr("Finding source"), 'source'], [tr("Finding category"), 'category'], [tr("Finding severity"), 'severity'], [tr("Finding review status"), 'status']];
     controls.forEach(function (pair) { var control = overview.querySelector('[aria-label="' + pair[0] + '"]'); if (!control) { filters[pair[1]] = 'all'; return; } control.value = filters[pair[1]]; if (!control.value) filters[pair[1]] = control.value = pair[1] === 'status' ? 'open' : 'all'; control.addEventListener('change', function () { filters[pair[1]] = control.value; filters.page = 0; renderFindingRows(); }); });
     overview.querySelector('#finding-search').addEventListener('input', function (event) { filters.search = event.target.value; filters.page = 0; renderFindingRows(); });
+    var clearRule = overview.querySelector('.clear-rule'); if (clearRule) clearRule.addEventListener('click', function () { filters.rule = ''; filters.page = 0; renderFindingList(); });
     var checkbox = overview.querySelector('.unverified-filter'); if (checkbox) checkbox.addEventListener('change', function () { filters.unverified = checkbox.checked; filters.page = 0; renderFindingRows(); });
     renderFindingRows();
   }
@@ -737,19 +765,42 @@
         (filters.category === 'all' || filters.category === f.dimension) && (filters.severity === 'all' || filters.severity === f.severity) &&
         (filters.status === 'all' || filters.status === 'open' && !accepted || filters.status === 'accepted' && accepted || filters.status === 'changed' && changed) &&
         (!filters.unverified || f.external && f.external.binding !== 'verified') &&
+        (!filters.rule || f.external && (f.external.ruleId === filters.rule || String(f.external.ruleId || '').startsWith(filters.rule + '/'))) &&
         (!query || [f.code, f.message, findingTitle(f), findingWhat(f), findingWhere(f), f.external && f.external.ruleId, f.external && f.external.tool].join(' ').toLowerCase().includes(query));
     });
     filters.page = Math.max(0, Math.min(filters.page, Math.ceil(matches.length / 40) - 1));
     var start = filters.page * 40, end = Math.min(start + 40, matches.length);
     overview.querySelector('.finding-list-count > span').textContent = plural(matches.length, 'finding') + (matches.length > 40 ? ' · ' + (start + 1) + '–' + end : '');
     var selectedSources = externalSources().filter(function (source) { return filters.source === 'external' || filters.source === 'source:' + source.id; });
-    var emptyReports = !query && selectedSources.length && selectedSources.every(function (source) { return !data.findings.some(function (f) { return f.external && f.external.sourceId === source.id; }); });
+    var emptyReports = !query && !filters.rule && selectedSources.length && selectedSources.every(function (source) { return !data.findings.some(function (f) { return f.external && f.external.sourceId === source.id; }); });
     overview.querySelector('.finding-list').innerHTML = matches.length ? matches.slice(start, end).map(findingListRow).join('') : '<div class="finding-empty"><b>' + (emptyReports ? tr("No diagnostics in this report") : data.findings.length ? tr("No matching findings") : tr("No diagnostics in this analysis")) + '</b><p>' + (emptyReports || !data.findings.length ? tr("See Sources and Coverage for what was checked.") : tr("Change a filter or search term to see more.")) + ("</p>" + "<button type=\"button\" class=\"text-action reset-filters\">" + tr("Reset filters") + "</button>" + "</div>");
     overview.querySelectorAll('[data-finding]').forEach(function (button) { button.addEventListener('click', function () { listScroll = overview.scrollTop; showFinding(button.getAttribute('data-finding'), 'findings'); }); });
-    var reset = overview.querySelector('.reset-filters'); if (reset) reset.addEventListener('click', function () { filters.source = filters.category = filters.severity = 'all'; filters.status = 'all'; filters.search = ''; filters.unverified = false; filters.page = 0; renderFindingList(); });
+    var reset = overview.querySelector('.reset-filters'); if (reset) reset.addEventListener('click', function () { filters.source = filters.category = filters.severity = 'all'; filters.status = 'all'; filters.search = ''; filters.rule = ''; filters.unverified = false; filters.page = 0; renderFindingList(); });
     var pagination = overview.querySelector('.finding-pagination');
     pagination.innerHTML = matches.length > 40 ? '<button type="button" data-page="-1"' + (!filters.page ? ' disabled' : '') + (">" + tr("Previous") + "</button>" + "<span>" + tr("Page ")) + (filters.page + 1) + tr(" of ") + Math.ceil(matches.length / 40) + '</span><button type="button" data-page="1"' + (end === matches.length ? ' disabled' : '') + (">" + tr("Next") + "</button>") : '';
     pagination.querySelectorAll('button').forEach(function (button) { button.addEventListener('click', function () { filters.page += Number(button.getAttribute('data-page')); renderFindingRows(); overview.scrollTop = 0; }); });
+  }
+  // What the report states about each rule. Passed and not-applicable come only
+  // from explicit results; declared rules without a result are only counted.
+  var RULE_OUTCOMES = { failed: tr("Failed"), suppressed: tr("Suppressed in source"), notApplicable: tr("Not applicable"), passed: tr("Passed") };
+  function ruleOutcomesHtml(source) {
+    var o = source.ruleOutcomes; if (!o) return '';
+    var c = o.counts || {}, total = (c.failed || 0) + (c.suppressed || 0) + (c.notApplicable || 0) + (c.passed || 0);
+    var parts = [tr("{count} reported", { count: total })];
+    if (c.failed) parts.push(tr("{count} failed", { count: c.failed }));
+    if (c.suppressed) parts.push(tr("{count} suppressed", { count: c.suppressed }));
+    if (c.passed) parts.push(tr("{count} passed", { count: c.passed }));
+    if (c.notApplicable) parts.push(tr("{count} not applicable", { count: c.notApplicable }));
+    if (o.unreported) parts.push(tr("{count} declared without a result", { count: o.unreported }));
+    return '<details class="rule-outcomes"><summary>' + esc(tr("Rules · ") + parts.join(' · ')) + '</summary>' +
+      (o.reported || []).map(function (r) {
+        var label = esc(RULE_OUTCOMES[r.outcome] || r.outcome);
+        return '<div class="rule-outcome ' + esc(r.outcome) + '"><code>' + esc(r.ruleId) + '</code>' + (r.outcome === 'failed'
+          ? '<button type="button" class="text-action rule-findings" data-source="' + esc(source.id) + '" data-rule="' + esc(r.ruleId) + '">' + label + '</button>' : '<span>' + label + '</span>') + '</div>';
+      }).join('') +
+      (o.truncated ? '<p class="ev">' + esc(tr("{count} more reported rules are counted above but not listed.", { count: o.truncated })) + '</p>' : '') +
+      (o.unreported ? '<p class="ev">' + esc(tr("Rules declared without a result are not shown as passed: the report does not say they were checked.")) + '</p>' : '') +
+      (!c.passed && !c.notApplicable ? '<p class="ev">' + esc(tr("No rule here resolved to passed or not applicable.")) + '</p>' : '') + '</details>';
   }
   function showSources() {
     findingReturn = null;
@@ -760,11 +811,12 @@
       var count = data.findings.filter(function (f) { return f.external && f.external.sourceId === source.id; }).length;
       var coverage = source.coverage || {}, complete = coverage.complete === true ? 'complete' : coverage.complete === false ? 'incomplete' : tr("not declared");
       return '<section class="external-source"><div class="findings-heading"><h4>' + esc(source.tool + ' · ' + source.id) + '</h4><span class="ev">' + esc(source.toolVersion || tr("Version not supplied")) + '</span></div><div class="ev">' + plural(count, 'diagnostic') + ' · ' + esc(source.format) + ("</div>" + "<dl class=\"external-facts\">" + "<div>" + "<dt>" + tr("Import") + "</dt>" + "<dd>") + (source.status === 'partial' ? tr("Partial · review import notices") : tr("Imported")) + ("</dd>" + "</div>" + "<div>" + "<dt>" + tr("Report binding") + "</dt>" + "<dd>") + esc(bindingLabel(source.binding)) + ("</dd>" + "</div>" + "<div>" + "<dt>" + tr("Declared scope") + "</dt>" + "<dd>") + (coverage.files && coverage.files.length ? plural(coverage.files.length, 'file') + ' · ' : '') + esc(complete) + '</dd></div></dl>' +
-        (count === 0 ? ("<p class=\"ev\">" + tr("This report contains no diagnostics. Coverage is limited to its declared scope.") + "</p>") : '') +
+        (count === 0 ? ("<p class=\"ev\">" + tr("This report contains no diagnostics. Coverage is limited to its declared scope.") + "</p>") : '') + ruleOutcomesHtml(source) +
         ("<details>" + "<summary>" + tr("Import details") + "</summary>" + "<dl class=\"external-facts\">" + "<div>" + "<dt>" + tr("Source ID") + "</dt>" + "<dd>") + esc(source.id) + ("</dd>" + "</div>" + "<div>" + "<dt>" + tr("Report") + "</dt>" + "<dd>") + esc(source.reportFile || tr("Not recorded")) + ("</dd>" + "</div>" + "<div>" + "<dt>" + tr("Suppressed") + "</dt>" + "<dd>") + (source.suppressed || 0) + '</dd></div></dl>' + (source.notices || []).map(function (n) { return '<p class="ev">' + esc(n.message) + '</p>'; }).join('') + '</details><button type="button" class="text-action source-findings" data-source="' + esc(source.id) + ("\">" + tr("View findings") + "</button>" + "</section>");
     }).join('') + ("<p class=\"ev\">" + tr("Run the source tool to update its report, then re-analyze. Importing a report does not rerun its rules.") + "</p>");
     overview.querySelector('.sources-back').addEventListener('click', function () { if (parent === 'findings') showFindings(); else showOverview(); });
     overview.querySelectorAll('.source-findings').forEach(function (button) { button.addEventListener('click', function () { showFindings('source:' + button.getAttribute('data-source')); }); });
+    overview.querySelectorAll('.rule-findings').forEach(function (button) { button.addEventListener('click', function () { showFindings('source:' + button.getAttribute('data-source')); filters.rule = button.getAttribute('data-rule'); filters.status = 'all'; renderFindingList(); }); });
     overview.scrollTop = 0;
   }
   function coverageHtml(c) {
@@ -772,8 +824,8 @@
     var lines = [];
     var files = c.files || {};
     lines.push((LANGS[c.language] || c.language || tr("Unknown language")) + (files.analyzed !== null && files.analyzed !== undefined ? ' · ' + plural(files.analyzed, 'file') + tr(" analyzed") : '') +
-      (files.excludedByRole ? ' · ' + files.excludedByRole + ' ' + (files.excludedRoles || []).map(function (role) { return locale === 'zh-CN' ? tr(role) : role; }).join('/') + tr(" files left out") : ''));
-    (c.otherLanguages || []).forEach(function (x) { lines.push(tr("Not analyzed: ") + plural(x.files, (LANGS[x.adapter] || x.adapter) + tr(" file")) + tr(" (one language per run)")); });
+      (files.excludedByRole ? ' · ' + files.excludedByRole + ' ' + (files.excludedRoles || []).map(function (role) { return tr(role); }).join('/') + tr(" files left out") : ''));
+    (c.otherLanguages || []).forEach(function (x) { lines.push(tr("Not analyzed: ") + tr('{count} {language} ' + (x.files === 1 ? 'file' : 'files'), { count: x.files, language: LANGS[x.adapter] || x.adapter }) + tr(" (one language per run)")); });
     if (files.translationUnits !== undefined) lines.push(plural(files.translationUnits, 'translation unit') + tr(' in the compilation database') + (files.notCompiled ? ' · ' + plural(files.notCompiled, 'source file') + tr(' without a command') : ''));
     var pe = files.parseErrors || [];
     if (pe.length) lines.push(plural(pe.length, 'file') + tr(" could not be parsed: ") + pe.slice(0, 3).join(', ') + (pe.length > 3 ? ' …' : ''));
@@ -932,9 +984,13 @@
     var fileCycles = data.findings.filter(function (f) { return f.code === 'coupling/import-cycle'; }).length;
     var moduleCycles = data.findings.filter(function (f) { return f.code === 'coupling/cycle'; }).length;
     var boundaryViolations = data.findings.filter(function (f) { return f.code === 'architecture/boundary'; }).length;
+    // Rules of external tools that the analysis config maps to the boundary category.
+    var importedBoundaries = data.findings.filter(function (f) { return f.external && f.external.category === 'architecture/boundary'; }).length;
+    var nativeBoundaries = !o.coverage.boundaries || !o.coverage.boundaries.rules ? null : rules.indexOf('architecture/boundary') !== -1 ? fmt(boundaryViolations) : tr('Not checked');
+    var boundaryText = importedBoundaries ? (nativeBoundaries === null ? '' : nativeBoundaries + ' · ') + tr('{count} imported', { count: fmt(importedBoundaries) }) : nativeBoundaries === null ? tr('Not configured') : nativeBoundaries;
     if (data.pullRequest) h += '<details class="pr-head-checks"><summary>' + esc(tr('PR head checks · {errors} error-level findings', { errors: errors })) + '</summary>';
     h += '<section class="health-summary" aria-label="' + esc(tr('Structural signals')) + '"><div class="health-primary ' + (errors ? 'attention' : 'positive') + '"><b>' + fmt(o.counts.findings) + '</b><span>' + esc(tr('findings')) + '</span><i>' + esc(!rules.length ? tr('No checks ran') : errors ? tr('{count} errors', { count: errors }) : tr('No errors')) + '</i></div>';
-    h += '<div class="health-facts"><span>' + esc(tr('Import cycles')) + '<b>' + (rules.indexOf('coupling/import-cycle') !== -1 ? fmt(fileCycles) : tr('Not checked')) + '</b></span><span>' + esc(tr('Module cycles')) + '<b>' + (rules.indexOf('coupling/cycle') !== -1 ? fmt(moduleCycles) : tr('Not checked')) + '</b></span><span>' + esc(tr('Boundary violations')) + '<b>' + (!o.coverage.boundaries || !o.coverage.boundaries.rules ? tr('Not configured') : rules.indexOf('architecture/boundary') !== -1 ? fmt(boundaryViolations) : tr('Not checked')) + '</b></span></div>';
+    h += '<div class="health-facts"><span>' + esc(tr('Import cycles')) + '<b>' + (rules.indexOf('coupling/import-cycle') !== -1 ? fmt(fileCycles) : tr('Not checked')) + '</b></span><span>' + esc(tr('Module cycles')) + '<b>' + (rules.indexOf('coupling/cycle') !== -1 ? fmt(moduleCycles) : tr('Not checked')) + '</b></span><span>' + esc(tr('Boundary violations')) + '<b>' + esc(boundaryText) + '</b></span></div>';
     if (o.counts.acceptedErrors) h += '<p class="scope-line">' + esc(tr('{open} open · {accepted} accepted error-level findings', { open: o.counts.error, accepted: o.counts.acceptedErrors })) + '</p>';
     // A thin ring is still a finding, not an all-clear: say what each ring weight means.
     if (svg) h += '<p class="halo-legend" aria-label="' + esc(tr('Diagram rings')) + '"><span><i class="heavy"></i>' + esc(tr('Concentrated')) + '</span><span><i class="thin"></i>' + esc(tr('Has findings')) + '</span><span><i class="dashed"></i>' + esc(tr('Not analyzed')) + '</span></p>';
@@ -1028,11 +1084,67 @@
     overview.querySelectorAll('[data-finding]').forEach(function (el) { el.addEventListener('click', function () { showFinding(el.getAttribute('data-finding')); }); });
     wireTasks(overview);
   }
+  function copyTextToClipboard(text, container) {
+    function mountTarget(preferred) {
+      var topDialog = preferred && typeof preferred.closest === 'function' ? preferred.closest('dialog[open]') : null;
+      if (topDialog) return topDialog;
+      var openDialog = typeof document.querySelector === 'function' ? document.querySelector('dialog[open]') : null;
+      if (openDialog) return openDialog;
+      return document.body;
+    }
+    function fallbackCopy() {
+      var previousFocus = document.activeElement;
+      var field = document.createElement('textarea');
+      var copied = false;
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.setAttribute('aria-hidden', 'true');
+      field.setAttribute('tabindex', '-1');
+      field.style.position = 'fixed';
+      field.style.left = '-9999px';
+      field.style.top = '0';
+      field.style.width = '1px';
+      field.style.height = '1px';
+      field.style.opacity = '0';
+      field.style.pointerEvents = 'none';
+      var host = mountTarget(container);
+      if (!host) return false;
+      try {
+        host.appendChild(field);
+        if (typeof field.focus === 'function') {
+          try { field.focus({ preventScroll: true }); } catch (_) { try { field.focus(); } catch (_) {} }
+        }
+        if (typeof field.select === 'function') field.select();
+        if (typeof field.setSelectionRange === 'function') field.setSelectionRange(0, text.length);
+        var hasSelection = typeof field.selectionStart === 'number' && typeof field.selectionEnd === 'number'
+          ? field.selectionStart === 0 && field.selectionEnd >= text.length
+          : true;
+        if (hasSelection && typeof document.execCommand === 'function') {
+          copied = Boolean(document.execCommand('copy'));
+        }
+      } catch (_) {
+        copied = false;
+      } finally {
+        if (typeof field.remove === 'function') field.remove();
+        if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+          try { previousFocus.focus({ preventScroll: true }); } catch (_) { try { previousFocus.focus(); } catch (_) {} }
+        }
+      }
+      return copied;
+    }
+    var policy = document.permissionsPolicy || document.featurePolicy;
+    var allowed = !policy || typeof policy.allowsFeature !== 'function' || policy.allowsFeature('clipboard-write');
+    if (allowed && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        return Promise.resolve(navigator.clipboard.writeText(text)).then(function () { return true; }).catch(fallbackCopy);
+      } catch (_) {}
+    }
+    return Promise.resolve(fallbackCopy());
+  }
   async function copyText(text, status, preview, success, box) {
     preview.value = text;
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error(tr("Clipboard unavailable"));
-      await navigator.clipboard.writeText(text);
+    var copied = await copyTextToClipboard(text, box || overview);
+    if (copied) {
       status.textContent = '';
       var source = status.id === 'start-status' ? overview.querySelector('.start-copy') : overview.querySelector('.brief-copy');
       if (source && source.querySelector('svg')) confirmCopy(source);
@@ -1040,7 +1152,7 @@
         var action = box.querySelector('.quick-copy, .task-copy');
         if (action && action.querySelector('svg')) confirmCopy(action);
       }
-    } catch (error) {
+    } else {
       if (box) { box.hidden = false; box.open = true; }
       preview.focus(); preview.select(); status.textContent = tr('Automatic copy unavailable. Select the text below to copy it manually.');
     }
@@ -1071,6 +1183,7 @@
       var snip = (data.snippets || {})[loc.file];
       h += '<div class="inline-evidence duplicate-location">' + ref(loc.file, loc.line, '', tr("Read both matched ranges and their callers before changing code."), toneOf(f.severity), loc.line, loc.endLine, match);
       if (!snip) { h += ("<div class=\"ev\">" + tr("Source unavailable in this report. Open the file in your editor or re-analyze.") + "</div>" + "</div>"); return; }
+      if (snip.sourceId) { h += '</div>'; return; }
       if (!Number.isInteger(loc.column) || !Number.isInteger(loc.endColumn)) h += ("<div class=\"ev\">" + tr("Exact highlight unavailable: this result has no column coordinates.") + "</div>");
       var start = Math.max(0, loc.line - 1), end = Math.min(snip.lines.length, loc.endLine);
       h += ("<pre aria-label=\"" + tr("Matched code in ") + "") + esc(loc.file) + '">';
@@ -1099,6 +1212,7 @@
       var h = '<div class="inline-evidence">' + ref(loc.file, focus, '', tr("Captured source evidence. Read the complete context before editing."), toneOf(f.severity), loc.startLine, loc.endLine);
       if (focus !== loc.startLine) h += '<p class="ev">' + esc(tr("The excerpt highlights line {line}, where nesting is deepest. The function starts at line {start}.", { line: focus, start: loc.startLine })) + '</p>';
       if (!snip) return h + ("<div class=\"ev\">" + tr("Source unavailable in this report. Open the file in your editor or re-analyze.") + "</div>" + "</div>");
+      if (snip.sourceId) return h + '</div>';
       var start = Math.max(0, focus - 5), end = Math.min(snip.lines.length, start + 9);
       h += ("<pre aria-label=\"" + tr("Code excerpt from ") + "") + esc(loc.file) + '">';
       snip.lines.slice(start, end).forEach(function (text, i) { var n = start + i + 1; h += '<span class="evidence-line' + (n === focus ? ' focus-line' : '') + '"><span class="line-number">' + n + '  </span>' + esc(text) + '</span>'; });
@@ -1117,7 +1231,7 @@
       var position = loc.file + (loc.line ? ':' + loc.line + (loc.column ? ':' + loc.column : '') : tr(" · position not verified"));
       var h = '<div class="inline-evidence external-evidence">' + (loc.line ? ref(loc.file, loc.line, '', tr("Location reported by ") + f.external.tool + tr(". Read the current code before editing."), toneOf(f.severity), loc.line, loc.endLine || loc.line, match) : fileLink(loc.file)) + '<div class="ev external-position">' + esc(position) + '</div>';
       if (!snip) h += ("<p class=\"ev\">" + tr("Source is unavailable in this report. Read this file in your editor.") + "</p>");
-      else {
+      else if (!snip.sourceId) {
         var start = loc.line ? Math.max(0, loc.line - 3) : 0, end = Math.min(snip.lines.length, start + 5);
         h += ("<pre aria-label=\"" + tr("Code excerpt from ") + "") + esc(loc.file) + '">';
         snip.lines.slice(start, end).forEach(function (text, i) { var n = start + i + 1; h += '<span class="evidence-line' + (n === loc.line ? ' focus-line' : '') + '"><span class="line-number">' + n + '  </span>' + duplicateText(text, n, match) + '</span>'; });
@@ -1215,12 +1329,13 @@
       refresh.addEventListener('click', prepare);
       var copyTask = async function () {
         var p = await prepare(); if (!p || !box.isConnected) return;
-        try {
-          if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error(tr("Clipboard unavailable"));
-          await navigator.clipboard.writeText(p.markdown);
+        var copied = await copyTextToClipboard(p.markdown, box);
+        if (copied) {
           if (quickCopy) confirmCopy(quickCopy);
           else say(tr('Copied AI task. Paste it into your coding AI. ') + describe(p));
-        } catch (error) { box.open = true; preview.focus(); preview.select(); say(tr("Automatic copy unavailable. The task text is selected; press Ctrl+C or copy it manually. ") + describe(p)); }
+        } else {
+          box.open = true; preview.focus(); preview.select(); say(tr("Automatic copy unavailable. The task text is selected; press Ctrl+C or copy it manually. ") + describe(p));
+        }
       };
       copy.addEventListener('click', copyTask);
       if (quickCopy) quickCopy.addEventListener('click', copyTask);
@@ -1381,9 +1496,10 @@
   function svgOpen(w, hgt) {
     return '<svg class="diagram" viewBox="0 0 ' + w + ' ' + hgt + '" role="img"><defs><marker id="bauify-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/></marker></defs>';
   }
-  function diagram(c, key, fl) {
+  function diagram(c, indicator, fl) {
+    var key = indicator.key;
     if (key === 'cycle') return cycleDiagram(c, fl);
-    if (key === 'hub') return hubDiagram(c, fl);
+    if (key === 'hub') return hubDiagram(c, fl, indicator.status !== 'neutral');
     if (key === 'boundary') return boundaryDiagram(fl);
     if (key === 'complexity') return complexityDiagram(fl);
     return instabilityDiagram(c);
@@ -1466,7 +1582,7 @@
       (f.evidence.kind === 'structural' ? tr("Structural Java source dependencies. Class initialization order and runtime failure were not assessed.") : f.evidence.kind !== 'eager' ? tr("This dependency component contains deferred, conditional, or type-only edges. The drawing does not prove import-time safety.") : tr("Module-scope dependency cycle. Inspect execution order and binding access; a graph alone does not prove failure.")) + '</div></details>';
   }
   // Star: dependents on the left, dependencies on the right.
-  function hubDiagram(c, fl) {
+  function hubDiagram(c, fl, checked) {
     var f = fl[0];
     var left, right, centre;
     if (f) { left = f.evidence.dependents || []; right = f.evidence.dependencies || []; centre = f.subject.module; }
@@ -1487,7 +1603,9 @@
     right.slice(0, 12).forEach(function (m, i) { var p = { x: W - 70, y: 20 + i * rowH + bh / 2 }; svg += gutterArrow(mid.x + bw / 2 + 2, mid.y, p.x - bw / 2 - 4, p.y); boxes += nodeRect(p.x, p.y, bw, bh, short(m)); });
     svg += boxes;
     svg += nodeRect(mid.x, mid.y, bw, bh, centre, 'focus') + '</svg>';
-    return svg + ("<div class=\"caption\">" + tr("Left: modules that depend on it (fan-in ")) + left.length + tr("). Right: modules it depends on (fan-out ") + right.length + ').' + (f ? tr(" Threshold ") + f.evidence.threshold.fanIn + ' / ' + f.evidence.threshold.fanOut + tr(" from config.") : tr(" Below the hub threshold.")) +
+    var threshold = f ? tr(" Threshold ") + f.evidence.threshold.fanIn + ' / ' + f.evidence.threshold.fanOut + tr(" from config.")
+      : checked ? tr(" Below the hub threshold.") : '';
+    return svg + '<div class="caption">' + tr("Left: modules that depend on it (fan-in ") + left.length + tr("). Right: modules it depends on (fan-out ") + right.length + ').' + threshold +
       ("</div>" + "<details>" + "<summary>" + tr("What does high coupling mean?") + "</summary>" + "<div class=\"caption\">" + tr("A hub is a module that is both widely depended on (fan-in) and depends widely (fan-out). Changes may affect dependents or require coordination with dependencies. This is a design signal, not a proven bug. Check whether its dependents cluster by responsibility before deciding to split.") + "</div>" + "</details>") + (f ? hubSources(c, f) : '');
   }
   // Two bars: imports coming in vs going out, and where I = out / (in + out) lands.
@@ -1727,7 +1845,21 @@
     if (copy) copy.addEventListener('click', function () {
       var text = tr('{from} → {to}: {count} imports in the code', { from: compLabel(from), to: compLabel(to), count: e.weight }) + (undrawn ? tr(', not drawn on the architecture diagram') : '') + '.\n' + e.evidence.map(function (v) { return '- ' + v.file + ':' + (v.line || '?') + ' → ' + v.to; }).join('\n');
       var status = panel.querySelector('.fly-status');
-      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { status.textContent = tr('Copied'); }, function () { status.textContent = tr('Automatic copy unavailable. Select the text below to copy it manually.'); var area = document.createElement('textarea'); area.readOnly = true; area.className = 'task-preview'; area.value = text; status.after(area); area.select(); });
+      copyTextToClipboard(text, panel).then(function (copied) {
+        if (copied) {
+          status.textContent = tr('Copied');
+          return;
+        }
+        status.textContent = tr('Automatic copy unavailable. Select the text below to copy it manually.');
+        var area = status.nextElementSibling && status.nextElementSibling.tagName === 'TEXTAREA'
+          ? status.nextElementSibling
+          : document.createElement('textarea');
+        area.readOnly = true;
+        area.className = 'task-preview';
+        area.value = text;
+        if (!area.isConnected) status.after(area);
+        area.select();
+      });
     });
     var heading = panel.querySelector('h3'); heading.tabIndex = -1; heading.focus({ preventScroll: true });
   }

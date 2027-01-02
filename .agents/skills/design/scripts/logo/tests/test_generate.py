@@ -386,6 +386,90 @@ class UberllmGenerationTests(unittest.TestCase):
             )
 
 
+class WorldRouterGenerationTests(unittest.TestCase):
+    def setUp(self):
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.dir = Path(temp_dir.name)
+
+    @staticmethod
+    def _answer(data):
+        return {"data": [{"b64_json": base64.b64encode(data).decode("ascii")}]}
+
+    @patch.object(logo_generate, "_json_request")
+    def test_worldrouter_posts_once_with_a_size_and_saves_the_image(self, json_request):
+        json_request.return_value = self._answer(PNG)
+        output = str(self.dir / "logo.png")
+
+        saved = logo_generate._generate_with_worldrouter(
+            "logo prompt", output, "16:9", "worldrouter-key", "gpt-image-2"
+        )
+
+        json_request.assert_called_once_with(
+            f"{logo_generate.WORLDROUTER_API_BASE}/images/generations",
+            "worldrouter-key",
+            method="POST",
+            payload={
+                "model": "gpt-image-2",
+                "prompt": "logo prompt",
+                "n": 1,
+                "size": "2048x1152",
+            },
+            timeout=logo_generate.WORLDROUTER_TIMEOUT,
+        )
+        self.assertEqual(saved, output)
+        self.assertEqual(Path(saved).read_bytes(), PNG)
+
+    def test_worldrouter_sizes_cover_every_aspect_ratio(self):
+        self.assertEqual(
+            set(logo_generate.WORLDROUTER_SIZES), set(logo_generate.ASPECT_RATIOS)
+        )
+        for size in logo_generate.WORLDROUTER_SIZES.values():
+            width, height = (int(edge) for edge in size.split("x"))
+            self.assertEqual((width % 16, height % 16), (0, 0))
+            self.assertGreaterEqual(width * height, 655_360)
+
+    @patch.object(logo_generate, "_download_image")
+    @patch.object(logo_generate, "_json_request")
+    def test_worldrouter_downloads_a_returned_url(self, json_request, download):
+        json_request.return_value = {"data": [{"url": "https://cdn.example.com/a.jpg"}]}
+        download.side_effect = lambda url, path, name: Path(path).write_bytes(JPEG)
+
+        with patch("sys.stdout", new_callable=io.StringIO):
+            saved = logo_generate._generate_with_worldrouter(
+                "logo prompt", str(self.dir / "logo.png"), "1:1", "k", "m"
+            )
+
+        download.assert_called_once_with(
+            "https://cdn.example.com/a.jpg", str(self.dir / "logo.png"), "WorldRouter"
+        )
+        self.assertEqual(saved, str(self.dir / "logo.jpg"))
+        self.assertEqual(Path(saved).read_bytes(), JPEG)
+        self.assertFalse((self.dir / "logo.png").exists())
+
+    @patch.object(logo_generate, "_json_request")
+    def test_worldrouter_rejects_missing_or_non_image_data(self, json_request):
+        for answer, message in (
+            ({"data": []}, "did not return an image"),
+            ({"data": [{}]}, "did not return an image"),
+            ({"data": [{"b64_json": "not base64!"}]}, "invalid image data"),
+            (self._answer(b"<html>"), "not a PNG, JPEG or WebP"),
+        ):
+            with self.subTest(message=message):
+                json_request.return_value = answer
+                with self.assertRaisesRegex(RuntimeError, message):
+                    logo_generate._generate_with_worldrouter(
+                        "logo prompt", str(self.dir / "logo.png"), "1:1", "k", "m"
+                    )
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    def test_worldrouter_requires_api_key(self):
+        with self.assertRaisesRegex(RuntimeError, "WORLDROUTER_API_KEY not set"):
+            logo_generate._generate_with_worldrouter(
+                "logo prompt", "logo.png", "1:1", None, "gpt-image-2"
+            )
+
+
 class GeminiImageTypeTests(unittest.TestCase):
     def setUp(self):
         self.client = Mock()
@@ -517,6 +601,43 @@ class ExitStatusTests(unittest.TestCase):
 
     def test_list_styles_exits_0(self):
         self._run_main("--list-styles")
+
+
+class BatchPromptTests(unittest.TestCase):
+    def _prompts(self, *args):
+        """Run main() in batch mode and return the prompts sent to the provider."""
+        with tempfile.TemporaryDirectory() as output_dir, patch.object(
+            sys, "argv", ["generate.py", "--output-dir", output_dir, *args]
+        ), patch.object(logo_generate.time, "sleep"), patch.object(
+            logo_generate, "_generate_with_gemini", return_value="logo.png"
+        ) as request, patch("sys.stdout", new_callable=io.StringIO):
+            logo_generate.main()
+        return [sent.args[0] for sent in request.call_args_list]
+
+    def test_batch_uses_the_given_industry(self):
+        for industry in ("food", "tech"):
+            with self.subTest(industry=industry):
+                prompts = self._prompts(
+                    "--brand", "Demo", "--industry", industry, "--batch", "9"
+                )
+
+                self.assertEqual(len(prompts), 9)
+                for prompt in prompts:
+                    for key, text in logo_generate.INDUSTRY_PROMPTS.items():
+                        self.assertEqual(text in prompt, key == industry)
+
+    def test_batch_without_industry_adds_no_industry_text(self):
+        for prompt in self._prompts("--brand", "Demo", "--batch", "9"):
+            for text in logo_generate.INDUSTRY_PROMPTS.values():
+                self.assertNotIn(text, prompt)
+
+    def test_lettermark_variant_uses_the_first_letter_of_the_brand(self):
+        prompts = self._prompts("--brand", "Bella Bakery", "--batch", "9")
+        [prompt] = [prompt for prompt in prompts if "lettermark" in prompt]
+
+        self.assertIn("Logo for 'Bella Bakery':", prompt)
+        self.assertIn("Stylized first letter of the brand name as monogram", prompt)
+        self.assertNotIn("letter 'U'", prompt)
 
 
 if __name__ == "__main__":

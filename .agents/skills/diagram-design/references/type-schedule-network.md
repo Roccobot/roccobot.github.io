@@ -32,7 +32,8 @@ are credible, dependencies complete or a real project feasible.
 
 ## Layout grammar
 
-Use an accessible SVG with `viewBox="0 0 1200 H"`, H between 368 and 1248, using
+Use an accessible SVG with `viewBox="0 0 1200 H"`, H between 692 and 1248 (the
+summary rows sit at y=660 and y=688 and must stay inside the viewport), using
 the shared static page shell shown by the examples. Tasks of one precedence rank
 share x; rank is the longest predecessor chain, increasing left to right. Rank
 spacing is at least box width plus 40px. Multiple starts/ends are valid.
@@ -110,10 +111,12 @@ float. The example's durations are illustrative, not a measured project plan.
 
 ## Verification boundary
 
-Run `python3 scripts/verify-schedule-network.py --all` and
-`python3 scripts/test-verify-schedule-network.py`. The common skin, accessibility,
-render and geometry gates still apply. The new checker only claims Schedule
-network files; sibling visual types retain their own checks.
+Run `python3 <repo-root>/scripts/verify-schedule-network.py --all` and
+`python3 <repo-root>/scripts/test-verify-schedule-network.py` from a repository
+checkout; both live in the repo's `scripts/`, not in the installed skill. The
+common skin, accessibility, render and geometry gates still apply. The new
+checker only claims Schedule network files; sibling visual types retain their
+own checks.
 
 Task border strokes must remain visible, including their effective stroke
 opacity. The Schedule network subset has no standalone `<line>` marks; use
