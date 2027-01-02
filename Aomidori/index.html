@@ -247,6 +247,21 @@
     .con-schermata .schermata{margin-top:calc(var(--icona) * 100 / 1024)}
   }
 
+  /* The film between the header and the facts (assets/film.js): on a computer the macOS cut, 16:9,
+     on a phone the Android one, 4:5. It opens and closes on the page's own background, so it has
+     no border. The slot has its height from the start, so nothing moves when the script arrives. */
+  .filmato{position:relative; margin:56px auto 0; width:100%}
+  .filmato[hidden]{display:none}
+  .filmato canvas{display:block; width:100%; aspect-ratio:16/9; border-radius:20px}
+  .filmato.telefono{margin-top:40px; max-width:min(480px,72vh)}
+  .filmato.telefono canvas{aspect-ratio:4/5; border-radius:16px}
+  .filmato-tasto{
+    position:absolute; right:8px; bottom:8px; width:44px; height:44px; padding:10px; cursor:pointer;
+    color:var(--text-body); background:none; border:0; opacity:0.6;
+  }
+  .filmato-tasto:hover,.filmato-tasto:focus-visible{opacity:1}
+  .filmato-tasto svg{display:block; width:24px; height:24px}
+
   .fatti{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px var(--fatti-spazio); padding:56px 0 0}
   .fatto{
     display:flex; gap:var(--glifo-spazio); align-items:flex-start;
@@ -351,6 +366,15 @@
   <figure class="schermata" id="schermata" hidden></figure>
   </div>
 
+  <!-- The film of the two directions: up and down in the chapter, sideways between the chapters.
+       Hidden without JavaScript; what it shows is also in the first fact below. -->
+  <figure class="filmato" id="filmato" hidden>
+    <canvas id="filmato-tela"></canvas>
+    <button type="button" class="filmato-tasto" id="filmato-tasto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="filmato-segno" d="M9 6v12M15 6v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </figure>
+
   <div class="fatti">
     <div class="fatto">
       <!-- A page that scrolls: a sheet with lines and a down arrow. -->
@@ -443,6 +467,7 @@
       android: 'In arrivo su Android', scaricaAndroid: 'Scarica Aomidori per Android',
       sistemaAndroid: 'Android 12 o successivo, ARM64.',
       schermata: 'Aomidori con un libro aperto',
+      filmato: { ferma: 'Ferma l\'animazione', avvia: 'Avvia l\'animazione' },
       fatti: [
         ['Un capitolo, una pagina', 'Ogni capitolo di un libro scorre in verticale come una pagina web. Niente impaginazione: per cambiare capitolo usi le frecce sul Mac e due dita su Android.'],
         ['Il tuo CSS comanda', 'Il tuo stile scavalca tutta la tipografia del libro. Sul Mac si ricarica appena lo salvi.'],
@@ -479,6 +504,7 @@
       android: 'Coming soon to Android', scaricaAndroid: 'Download Aomidori for Android',
       sistemaAndroid: 'Android 12 or later, ARM64.',
       schermata: 'Aomidori with a book open',
+      filmato: { ferma: 'Pause the animation', avvia: 'Play the animation' },
       fatti: [
         ['One chapter, one page', 'Each chapter of a book scrolls vertically like a web page. No pagination: on Mac the arrow keys change chapter, on Android a two-finger swipe does.'],
         ['Your CSS rules', 'Your style can override the book\'s whole typography. On Mac it reloads as soon as you save it.'],
@@ -657,6 +683,7 @@
     el('sottotitolo').textContent = lega(T.sottotitolo).replace(/ (\S+)$/, NB + '$1');
     el('claim').textContent = lega(T.claim);
     mostraSchermata(T);
+    aggiornaFilmato(T);
     disegnaRegalo(T.regalo);
     // The system's name tied to the word before: on a 320 px phone a label wraps as
     // `per macOS`, never `macOS` alone.
@@ -715,6 +742,46 @@
     document.body.classList.remove('con-schermata');
   }
 
+  // The film (assets/film.js, generated: its sources are not in this repo). It follows the page's
+  // theme and language, plays only while it is in sight and stands still, on its last picture,
+  // where the visitor asks for less motion. Its version goes up by one whenever the file changes.
+  /* global AomidoriFilm */
+  var VERSIONE_FILMATO = 1;
+  var filmato = null, filmatoVa = false, filmatoStato = '';
+  var mqTelefono = window.matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)');
+  function opzioniFilmato() { return { theme: temaInVigore(), lang: stato.lingua, format: mqTelefono.matches ? 'tall' : 'wide' }; }
+  function segnoFilmato(T) {
+    el('filmato-segno').setAttribute('d', filmatoVa ? 'M9 6v12M15 6v12' : 'M8.5 6v12l9-6z');
+    el('filmato-tasto').title = filmatoVa ? T.filmato.ferma : T.filmato.avvia;
+    el('filmato-tasto').setAttribute('aria-label', filmatoVa ? T.filmato.ferma : T.filmato.avvia);
+  }
+  function aggiornaFilmato(T) {
+    var o = opzioniFilmato(), nuovo = o.theme + o.lang + o.format;
+    el('filmato').classList.toggle('telefono', o.format === 'tall');
+    segnoFilmato(T);
+    if (filmato && nuovo !== filmatoStato) filmato.set(o);
+    filmatoStato = nuovo;
+  }
+  function senzaFilmato() { el('filmato').hidden = true; filmato = null; }
+  function apriFilmato() {
+    var script = document.createElement('script');
+    el('filmato').hidden = false;
+    script.onload = function () {
+      var o = opzioniFilmato();
+      o.onframe = function (t, va) { if (va !== filmatoVa) { filmatoVa = va; segnoFilmato(TESTI[stato.lingua]); } };
+      // A browser that cannot draw it shows the page without the film.
+      try { filmato = AomidoriFilm.mount(el('filmato-tela'), o); filmato.ready.catch(senzaFilmato); } catch (e) { senzaFilmato(); }
+    };
+    script.onerror = senzaFilmato;
+    script.src = 'assets/film.js?v=' + VERSIONE_FILMATO;
+    document.body.appendChild(script);
+  }
+  el('filmato-tasto').addEventListener('click', function () {
+    if (!filmato) return;
+    if (filmato.playing) filmato.pause(); else filmato.play();
+  });
+  if (mqTelefono.addEventListener) mqTelefono.addEventListener('change', function () { aggiornaFilmato(TESTI[stato.lingua]); });
+
   el('lingua').addEventListener('click', function () {
     stato.lingua = (stato.lingua === 'it') ? 'en' : 'it';
     disegna();
@@ -741,6 +808,7 @@
 
   applicaTema();
   disegna();
+  apriFilmato();
   cercaAndroid();
   apriRegalo();
 })();
